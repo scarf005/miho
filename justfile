@@ -27,6 +27,9 @@ rust-web:
 import:
     #!/usr/bin/env bash
     set -uo pipefail
+    # Keep Godot from importing what builds and checks write to build/.
+    mkdir -p build
+    touch build/.gdignore
     # Keep the import marks in .godot: removing .godot removes them too, and the next run imports again.
     out=.godot/miho
     mkdir -p "$out"
@@ -176,19 +179,40 @@ web version="": rust-web
     v={{ quote(trim_start_match(version, "v")) }}
     [[ "$v" =~ ^[0-9A-Za-z._-]*$ ]] || { echo "error: a version holds only 0-9, A-Z, a-z, '.', '_' and '-': $v" >&2; exit 1; }
     mkdir -p build/web
-    [ -e build/project.bak ] || cp project.godot build/project.bak
-    trap 'mv build/project.bak project.godot' EXIT
-    # The title shows the version (Banner.show).
-    [ -z "$v" ] || sed -i "/^\[application\]$/a config/version=\"$v\"" project.godot
+    {{ just_executable() }} export-tree "$v"
     # The template from `just web-template` is used when it exists, else the official one.
     # Its fallback text server reads no ICU data, and the editor packs a file of that name in place of its own.
     if [ -f "{{ template }}" ]; then
-        [ -e build/export_presets.bak ] || cp export_presets.cfg build/export_presets.bak
-        trap 'mv build/project.bak project.godot; mv build/export_presets.bak export_presets.cfg; rm -f icudt_godot.dat' EXIT
-        sed -i 's|^custom_template/release=.*|custom_template/release="{{ template }}"|' export_presets.cfg
-        printf 0 > icudt_godot.dat
+        sed -i 's|^custom_template/release=.*|custom_template/release="{{ template }}"|' build/export/export_presets.cfg
+        printf 0 > build/export/icudt_godot.dat
+    elif [ -e build/export/icudt_godot.dat ]; then
+        gio trash build/export/icudt_godot.dat
     fi
-    {{ godot }} --headless --path . --export-release Web build/web/index.html
+    {{ godot }} --headless --path build/export --export-release Web build/web/index.html
+
+# Make build/export the project to export from, with the version the title shows (Banner.show)
+# and the download builds carry. It links to every file of the checkout but project.godot and
+# export_presets.cfg, and it holds copies of those two with the version written in.
+[private]
+export-tree version:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    v={{ quote(version) }}
+    out=build/export
+    mkdir -p "$out"
+    # Keep Godot from importing what builds and checks write to build/.
+    touch build/.gdignore
+    for f in * .[!.]*; do
+        case "$f" in .git | project.godot | export_presets.cfg) ;; *) ln -sfn "$PWD/$f" "$out/$f" ;; esac
+    done
+    cp project.godot export_presets.cfg "$out/"
+    [ -n "$v" ] || exit 0
+    code=$(awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }' <<<"$v")
+    sed -i "/^\[application\]$/a config/version=\"$v\"" "$out/project.godot"
+    sed -i -e "s|^version/name=.*|version/name=\"$v\"|" -e "s|^version/code=.*|version/code=$code|" \
+        -e "s|^application/short_version=.*|application/short_version=\"$v\"|" -e "s|^application/version=.*|application/version=\"$v\"|" \
+        -e "s|^application/file_version=.*|application/file_version=\"$v.0\"|" -e "s|^application/product_version=.*|application/product_version=\"$v.0\"|" \
+        "$out/export_presets.cfg"
 
 # Build the Godot 4.7.2 web template without 3D, advanced GUI and unused modules (about 15 min on 8 cores, 12 GB).
 web-template:
@@ -252,29 +276,21 @@ dist version platform: rust import
     v={{ quote(trim_start_match(version, "v")) }}
     [[ "$v" =~ ^[0-9A-Za-z._-]+$ ]] || { echo "error: a version holds only 0-9, A-Z, a-z, '.', '_' and '-': $v" >&2; exit 1; }
     {{ just_executable() }} --justfile "{{ justfile() }}" --working-directory . rust-dist {{ platform }}
-    code=$(awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }' <<<"$v")
+    {{ just_executable() }} --justfile "{{ justfile() }}" --working-directory . export-tree "$v"
     out=build/dist
     conf=
     mkdir -p "$out"
-    cp export_presets.cfg "$out/presets.bak"
-    cp project.godot "$out/project.bak"
-    trap 'mv "$out/presets.bak" export_presets.cfg; mv "$out/project.bak" project.godot; [ -z "$conf" ] || gio trash "$conf"' EXIT
-    # The title shows the version (Banner.show).
-    sed -i "/^\[application\]$/a config/version=\"$v\"" project.godot
-    sed -i -e "s|^version/name=.*|version/name=\"$v\"|" -e "s|^version/code=.*|version/code=$code|" \
-        -e "s|^application/short_version=.*|application/short_version=\"$v\"|" -e "s|^application/version=.*|application/version=\"$v\"|" \
-        -e "s|^application/file_version=.*|application/file_version=\"$v.0\"|" -e "s|^application/product_version=.*|application/product_version=\"$v.0\"|" \
-        export_presets.cfg
+    trap '[ -z "$conf" ] || gio trash "$conf"' EXIT
     case "{{ platform }}" in
         linux)
             mkdir -p "$out/linux"
-            {{ godot }} --headless --path . --export-release Linux
+            {{ godot }} --headless --path build/export --export-release Linux
             (cd "$out/linux" && zip -X -q -r -FS ../miho-linux.zip .) ;;
         windows)
             mkdir -p "$out/windows"
-            {{ godot }} --headless --path . --export-release Windows
+            {{ godot }} --headless --path build/export --export-release Windows
             (cd "$out/windows" && zip -X -q -r -FS ../miho-windows.zip .) ;;
-        macos) {{ godot }} --headless --path . --export-release macOS ;;
+        macos) {{ godot }} --headless --path build/export --export-release macOS ;;
         android)
             conf=$(mktemp -d -p "${XDG_CACHE_HOME:-$HOME/.cache}")
             if [ -z "${MIHO_ANDROID_KEYSTORE:-}" ]; then
@@ -286,7 +302,7 @@ dist version platform: rust import
                 set -- "$MIHO_ANDROID_KEYSTORE" "${MIHO_ANDROID_KEYSTORE_USER:?}" "${MIHO_ANDROID_KEYSTORE_PASSWORD:?}"
             fi
             XDG_CONFIG_HOME=$conf GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$1 GODOT_ANDROID_KEYSTORE_RELEASE_USER=$2 \
-                GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$3 {{ godot }} --headless --path . --export-release Android ;;
+                GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$3 {{ godot }} --headless --path build/export --export-release Android ;;
         *) echo "error: unknown platform {{ platform }}" >&2; exit 1 ;;
     esac
 
