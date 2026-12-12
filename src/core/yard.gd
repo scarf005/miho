@@ -27,6 +27,7 @@ static func make(w: World, r: Rect2i, rng: RandomNumberGenerator) -> bool:
 	if r.size.x < LEAST.x or r.size.y < LEAST.y:
 		return false
 	var doors := EventRooms.doorways(w, r)
+	var spare := Vacancy.mask(w, {clear = FloorGen.START_CLEAR})
 	var ends := [false, true]
 	FloorGen.shuffle(rng, ends)
 	for flip: bool in ends:
@@ -34,7 +35,10 @@ static func make(w: World, r: Rect2i, rng: RandomNumberGenerator) -> bool:
 		if doors.any(func(p): return Grid.cheb(p, guard) <= CLEAR):
 			continue
 		var layout := _layout(r, guard, flip)
-		if not w.open_floor(guard) or layout.keys().any(func(p): return w.tile(p) != World.FLOOR):
+		if (
+			spare[Grid.index(guard)] == 0
+			or layout.keys().any(func(p): return w.tile(p) != World.FLOOR)
+		):
 			continue
 		var before := w.tiles.duplicate()
 		for p: Vector2i in layout:

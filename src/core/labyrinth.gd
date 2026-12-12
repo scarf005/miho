@@ -467,7 +467,9 @@ static func settle(w: World, plan: Dictionary) -> void:
 			kind = row[1]
 			break
 	var dist := _walk_from_door(w, m)
-	var open := _free_tiles(w, m).filter(func(p): return dist[Grid.index(p)] >= GUARD_FAR)
+	var open := _free_tiles(w, m, FloorGen.START_CLEAR).filter(
+		func(p): return dist[Grid.index(p)] >= GUARD_FAR
+	)
 	FloorGen.shuffle(w.rng, open)
 	for p: Vector2i in open.slice(0, w.rng.randi_range(GUARDS.x, GUARDS.y)):
 		FloorGen._arrive(w, kind, p)
@@ -480,15 +482,15 @@ static func patrol_point(w: World, s: Dictionary) -> Vector2i:
 
 
 ## The tiles of a maze (a site or a plan's maze) a creature may stand on and walk to, off its
-## island.
-static func _free_tiles(w: World, m: Dictionary) -> Array:
+## island, more than `clear` tiles from the start (Vacancy.mask).
+static func _free_tiles(w: World, m: Dictionary, clear := -1) -> Array:
+	var spare := Vacancy.mask(w, {clear = clear})
 	var out := []
 	var area: Rect2i = m.area
 	for y in range(area.position.y + 1, area.end.y - 1):
 		for x in range(area.position.x + 1, area.end.x - 1):
 			var p := Vector2i(x, y)
 			var away: bool = not m.island.has_area() or not m.island.grow(ISLAND_IN).has_point(p)
-			var clear := not w.traps.has(p) and not w.peaches.has(p) and w.tile(p) != World.TALISMAN
-			if away and clear and w.vacant(p):
+			if away and spare[Grid.index(p)] == 1:
 				out.append(p)
 	return out

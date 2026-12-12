@@ -172,6 +172,8 @@ const TIMES := {
 	},
 	Cards.WATER: {World.SHALLOW: 4.0, World.REEDS: 3.0, World.STRAW: 0.0, World.CENSER: 0.0},
 }
+## `_opts` by the tile kind a row lays on.
+static var _by_kind := {}
 
 
 ## Lays every row's patches for this storey, by its `element`, in the rooms but `goal`.
@@ -209,19 +211,16 @@ static func count(row: Dictionary, depth: int, rng: RandomNumberGenerator, times
 
 ## The tile numbers `row` may start on: free tiles of `row.on` in a room but `goal`.
 static func _spots(w: World, row: Dictionary, goal: Rect2i) -> PackedInt32Array:
-	var blocked: Array = w.gas.keys() + w.traps.keys() + [w.start, w.stairs, w.elixir]
-	return Native.room_tiles(w.rooms, goal, w.tiles, row.on, blocked, Grid.W)
+	var spare := Vacancy.mask(w, _opts(row))
+	return Native.room_tiles(w.rooms, goal, spare, 1, w.gas.keys(), Grid.W)
 
 
-static func _free(w: World, p: Vector2i, row: Dictionary) -> bool:
-	return w.tile(p) == row.on and _clear(w, p)
-
-
-## Whether nothing but its kind keeps `p` from a patch: no gas or plate, not a way in or out.
-static func _clear(w: World, p: Vector2i) -> bool:
-	return (
-		not w.gas.has(p) and not w.traps.has(p) and p != w.start and p != w.stairs and p != w.elixir
-	)
+## Vacancy.mask's options for a patch of `row`: a tile of `row.on`, even under a creature,
+## and not the start.
+static func _opts(row: Dictionary) -> Dictionary:
+	if not _by_kind.has(row.on):
+		_by_kind[row.on] = {ground = Vacancy.only(row.on), standing = &"any", clear = 0}
+	return _by_kind[row.on]
 
 
 static func _put(w: World, row: Dictionary, p: Vector2i) -> void:
@@ -250,7 +249,10 @@ static func lay(
 			break
 	var laid: Array[Vector2i] = [at]
 	var ring: Array[Vector2i] = [at]
+	# A tile with no gas that the mask holds is free; a tile laid is not, for this row.
+	var spare := Vacancy.mask(w, _opts(row))
 	_put(w, row, at)
+	spare[Grid.index(at)] = 0
 	var chance: int = row.grow[0]
 	while chance > 0 and not ring.is_empty():
 		var next: Array[Vector2i] = []
@@ -258,10 +260,12 @@ static func lay(
 			for d in SIDES:
 				if (
 					room.has_point(p + d)
-					and _free(w, p + d, row)
+					and spare[Grid.index(p + d)] == 1
+					and not w.gas.has(p + d)
 					and dice.randi_range(1, 100) <= chance
 				):
 					_put(w, row, p + d)
+					spare[Grid.index(p + d)] = 0
 					next.append(p + d)
 		laid.append_array(next)
 		ring = next

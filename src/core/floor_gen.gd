@@ -204,6 +204,8 @@ const OPEN_DOORS := 0.3
 
 ## The tile kinds Native.doorways and Native.doorway deal in.
 static var _door_kinds := PackedByteArray([World.WALL, World.FLOOR, World.DOOR, World.DOOR_OPEN])
+## Vacancy.mask's options for a bare tile: plain floor, not the start.
+static var _bare_opts := {ground = Vacancy.only(World.FLOOR), clear = 0}
 
 
 ## Builds the storey on `skeleton` (Skeletons.pick when none is given); returns the
@@ -755,9 +757,10 @@ static func _features(w: World, goal: Rect2i, element: StringName) -> void:
 				for p in pond:
 					w.tiles[Grid.index(p)] = World.FLOOR
 		elif roll < rooms.x + rooms.y + rooms.z:
+			var bare := Vacancy.mask(w, _bare_opts)
 			for y in range(r.position.y, r.end.y):
 				for x in range(r.position.x, r.end.x):
-					if _bare(w, Vector2i(x, y)):
+					if bare[Grid.index(Vector2i(x, y))] == 1:
 						w.tiles[Grid.index(Vector2i(x, y))] = World.BOARD
 
 
@@ -768,10 +771,11 @@ static func _drum(w: World) -> void:
 		return
 	w._changed()
 	var spots: Array[Vector2i] = []
+	var bare := Vacancy.mask(w, _bare_opts)
 	for r in w.rooms:
 		for y in range(r.position.y, r.end.y):
 			for x in range(r.position.x, r.end.x):
-				if _bare(w, Vector2i(x, y)) and w.lit(Vector2i(x, y)):
+				if bare[Grid.index(Vector2i(x, y))] == 1 and w.lit(Vector2i(x, y)):
 					spots.append(Vector2i(x, y))
 	if spots.is_empty():
 		return
@@ -784,6 +788,7 @@ static func _drum(w: World) -> void:
 ## A patch of `t` covering about a third of room r, grown tile by tile from a random one.
 static func _blob(w: World, r: Rect2i, t: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
+	var bare := Vacancy.mask(w, _bare_opts)
 	var p := (
 		r.position
 		+ Vector2i(w.rng.randi_range(0, r.size.x - 1), w.rng.randi_range(0, r.size.y - 1))
@@ -791,24 +796,12 @@ static func _blob(w: World, r: Rect2i, t: int) -> Array[Vector2i]:
 	for i in r.get_area():
 		if out.size() >= r.get_area() / 3:
 			break
-		if r.has_point(p) and _bare(w, p) and not out.has(p):
+		if r.has_point(p) and bare[Grid.index(p)] == 1 and not out.has(p):
 			w.tiles[Grid.index(p)] = t
 			out.append(p)
 		var from := p if out.is_empty() else out[w.rng.randi_range(0, out.size() - 1)]
 		p = from + Grid.DIRS[w.rng.randi_range(0, 7)]
 	return out
-
-
-## Plain floor that is not the start, the stairs, the elixir or the trail's exit.
-static func _bare(w: World, p: Vector2i) -> bool:
-	return (
-		w.tile(p) == World.FLOOR
-		and p != w.start
-		and p != w.stairs
-		and p != w.elixir
-		and p != w.trail_end
-		and not w.traps.has(p)
-	)
 
 
 ## The bands of `kinds`: for each group, its creatures that walk (Bestiary.bands)
@@ -864,7 +857,7 @@ static func _place(w: World, kind: StringName) -> Actor:
 		return null
 	var spot := Vector2i(-1, -1)
 	if info.get("boss", false):
-		spot = nearest_free(w, w.elixir + Vector2i(0, 1))
+		spot = nearest_free(w, w.elixir + Vector2i(0, 1), PackedByteArray(), {clear = START_CLEAR})
 	elif info.get("move", &"static") == &"static":
 		spot = _by_lantern(w)
 	if spot.x < 0:
@@ -881,19 +874,13 @@ static func _arrive(w: World, kind: StringName, at: Vector2i) -> Actor:
 
 static func _by_lantern(w: World) -> Vector2i:
 	var dist: PackedInt32Array = Grid.search(w.start, Masks.floor_of(w)).dist
+	var spare := Vacancy.mask(w, {clear = START_CLEAR})
 	var spots: Array[Vector2i] = []
 	var i := w.tiles.find(World.LANTERN)
 	while i >= 0:
 		for d in Grid.DIRS:
 			var p: Vector2i = Grid.at(i) + d
-			if (
-				w.vacant(p)
-				and not w.traps.has(p)
-				and p != w.stairs
-				and p != w.elixir
-				and dist[Grid.index(p)] >= FOE_DISTANCE
-				and Grid.cheb(p, w.start) > START_CLEAR
-			):
+			if Grid.inside(p) and spare[Grid.index(p)] == 1 and dist[Grid.index(p)] >= FOE_DISTANCE:
 				spots.append(p)
 		i = w.tiles.find(World.LANTERN, i + 1)
 	if spots.is_empty():
@@ -909,21 +896,9 @@ static func _random_spot(
 ) -> Vector2i:
 	var open := Masks.floor_of(w) if ground == Tiles.walk else Masks.wade(w)
 	var dist: PackedInt32Array = Grid.search(w.start, open).dist
-	var free := Grid.mask(
-		w.tiles,
-		ground,
-		Masks.odd(w) + w.peaches + [w.stairs, w.elixir],
-		func(p):
-			return (
-				p != w.stairs
-				and p != w.elixir
-				and not w.peaches.has(p)
-				and not w.traps.has(p)
-				and w.vacant(p, ground)
-			)
-	)
+	var spare := Vacancy.mask(w, {ground = ground, clear = START_CLEAR})
 	var spots := Native.spots(
-		w.rooms, free, dist, min_dist, w.start, START_CLEAR, near, BAND_SPREAD, Grid.W
+		w.rooms, spare, dist, min_dist, w.start, -1, near, BAND_SPREAD, Grid.W
 	)
 	if spots.is_empty():
 		return Vector2i(-1, -1)
@@ -939,18 +914,21 @@ static func patrol_point(w: World, a: Actor) -> Vector2i:
 	return _centre(w.rooms[w.rng.randi_range(0, w.rooms.size() - 1)])
 
 
-## The free tile with no plate nearest `from` across the `open` tiles (floor
-## when none are given), `from` itself when it is one of them, or (-1, -1).
-static func nearest_free(w: World, from: Vector2i, open := PackedByteArray()) -> Vector2i:
+## The tile nearest `from` across the `open` tiles (floor when none are given) that is
+## free by `opts` (Vacancy.mask), `from` itself when it is one of them, or (-1, -1). By
+## default the stairs, the elixir and a peach count as free: Miho arrives on them.
+static func nearest_free(
+	w: World, from: Vector2i, open := PackedByteArray(), opts := {items = true}
+) -> Vector2i:
+	var spare := Vacancy.mask(w, opts)
 	var counts := open.is_empty() or Grid.inside(from) and open[Grid.index(from)] == 1
-	if counts and w.vacant(from) and not w.traps.has(from):
+	if counts and Grid.inside(from) and spare[Grid.index(from)] == 1:
 		return from
 	var mask := open if not open.is_empty() else Masks.floor_of(w)
 	var dist: PackedInt32Array = Grid.search(from, mask).dist
 	var best := -1
 	for i in dist.size():
-		var free := w.vacant(Grid.at(i)) and not w.traps.has(Grid.at(i))
-		if dist[i] > 0 and free and (best < 0 or dist[i] < dist[best]):
+		if dist[i] > 0 and spare[i] == 1 and (best < 0 or dist[i] < dist[best]):
 			best = i
 	return Grid.at(best) if best >= 0 else Vector2i(-1, -1)
 

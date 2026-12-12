@@ -9,6 +9,8 @@ extends RefCounted
 const LEAST := Vector2i(5, 3)
 ## The 해태 sleeps this far (Chebyshev) from every way in, or farther.
 const FAR := 3
+## The 해태's ground for Vacancy.mask: every tile kind, as the boards cover them all.
+static var _boarded := Grid.table(func(_t): return true)
 
 
 ## Boards the whole of room r and lays the 해태 to sleep at its farthest tile;
@@ -18,13 +20,14 @@ static func make(w: World, r: Rect2i) -> bool:
 	var doors := EventRooms.doorways(w, r)
 	if r.size.x < LEAST.x or r.size.y < LEAST.y or doors.is_empty():
 		return false
+	var spare := Vacancy.mask(w, {ground = _boarded, clear = FloorGen.START_CLEAR})
 	var best := Vector2i(-1, -1)
 	var far := FAR - 1
 	for y in range(r.position.y, r.end.y):
 		for x in range(r.position.x, r.end.x):
 			var p := Vector2i(x, y)
 			var d: int = doors.map(func(q): return Grid.cheb(p, q)).min()
-			if d > far:
+			if d > far and spare[Grid.index(p)] == 1:
 				best = p
 				far = d
 	if best.x < 0:

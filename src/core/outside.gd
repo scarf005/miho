@@ -77,9 +77,11 @@ static func lay(w: World) -> void:
 	var sky := _sky(w)
 	var gate := Vector2i(-1, -1)
 	var path: Array[Vector2i] = []
+	# Where Miho may start: she may stand there already.
+	var spare := Vacancy.mask(w, {standing = &"miho"})
 	for e in _entrances(w):
 		var found := trail(e.start, sky)
-		if found.size() > 1 and _free(w, e.inside):
+		if found.size() > 1 and spare[Grid.index(e.inside)] == 1:
 			gate = _gate(e)
 			path = found
 			w.start = e.inside
@@ -143,17 +145,6 @@ static func noise(chance: float, rng: RandomNumberGenerator) -> PackedByteArray:
 ## The tile the pavilion's way out leads through: the door in its wall, else the trail's first tile.
 static func _gate(e: Dictionary) -> Vector2i:
 	return e.door if e.door.x >= 0 else e.start
-
-
-## Whether nothing stands on `p`: no creature but Miho, plate, peach or jar.
-static func _free(w: World, p: Vector2i) -> bool:
-	var a := w.actor_at(p)
-	return (
-		(a == null or a == w.player())
-		and not w.traps.has(p)
-		and p not in w.peaches
-		and not w.jars.has(p)
-	)
 
 
 ## Where the trail may start, nearest Miho first, each {start, door, inside}: the sky tile by
