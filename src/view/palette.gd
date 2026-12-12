@@ -219,17 +219,17 @@ static func shot_color(spell: Spell, faction: int) -> Color:
 	return SIDE[faction]
 
 
-## The glyph and colour of what lies on tile p over its terrain, or empty.
-static func item(w: World, p: Vector2i) -> Array:
-	var scroll := Scrolls.card_at(w, p)
-	if scroll != &"":
-		return [SCROLL, CARD[scroll]]
-	if w.peaches.has(p):
-		return PEACH
-	if Jars.spots(w).has(p):
-		return KIMCHI
-	if p == w.elixir:
-		return ELIXIR
-	if p == w.down:
-		return DOWN
-	return STAIRS if p == w.stairs else []
+## What lies on the tiles of `w` over their terrain, tile -> its glyph and colour: on one
+## tile a scroll before a peach, kimchi, the elixir and the stairs down and up.
+static func items(w: World) -> Dictionary:
+	var out := {}
+	for site: Dictionary in w.sites:
+		if site.kind == &"scroll" and not out.has(site.at):
+			out[site.at] = [SCROLL, CARD[site.card]]
+	for p in w.peaches:
+		out.get_or_add(p, PEACH)
+	for p in Jars.spots(w):
+		out.get_or_add(p, KIMCHI)
+	for at: Array in [[w.elixir, ELIXIR], [w.down, DOWN], [w.stairs, STAIRS]]:
+		out.get_or_add(at[0], at[1])
+	return out

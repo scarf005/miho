@@ -85,6 +85,7 @@ func draw_tiles(light: PackedVector3Array, me_pos: Vector2i) -> void:
 	var zone := t.zone
 	var known_only := t.debug.is_empty()
 	var below := Storeys.below(world)
+	var items := Palette.items(world)
 	for i in world.tiles.size():
 		var p := Grid.at(i)
 		if world.known[i] == 0 and vis[i] == 0 and known_only or not t.in_view(p):
@@ -97,7 +98,7 @@ func draw_tiles(light: PackedVector3Array, me_pos: Vector2i) -> void:
 		if world.bodies.has(p) and world.bodies[p].met:
 			glyph = Palette.BODY[0]
 			fg = Palette.BODY[1]
-		var item := Palette.item(world, p)
+		var item: Array = items.get(p, [])
 		if not item.is_empty():
 			glyph = item[0]
 			fg = item[1]
