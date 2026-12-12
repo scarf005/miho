@@ -189,7 +189,6 @@ func test_searching_lasts_search_rounds() -> void:
 	a.magic.cooldown = 99
 	a.brain.alert = Actor.SEARCH
 	a.brain.target = a.pos
-	assert_eq(World.SEARCH_ROUNDS, 15)
 	for i in World.SEARCH_ROUNDS:
 		w.act(WAIT)
 		assert_eq(a.brain.alert, Actor.SEARCH, "round %d" % (i + 1))

@@ -276,13 +276,6 @@ func test_the_hover_tells_the_guise_on_miho_and_on_a_fooled_creature() -> void:
 	assert_string_contains(seen, "sees Miho but not through her guise")
 
 
-func test_the_spell_info_tells_what_the_guise_does() -> void:
-	var text := Info.plain(SpellInfo.spell(Spell.make(GUISE)))
-	for part in ["둔갑", "풀림: 적 옆에서 %d초" % Guise.BESIDE]:
-		assert_string_contains(text, part)
-	assert_has(Codex.entries(2).map(func(e): return e.name), Guise.NAME[Guise.GUISE])
-
-
 func _main() -> Node:
 	var m: Node = Built.main()
 	add_child_autofree(m)

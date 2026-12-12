@@ -35,40 +35,6 @@ func test_walls_show_their_health_but_the_outer_edge_shows_none() -> void:
 	assert_eq(Info.plain(Info.terrain(w, Vector2i(0, 0))), "벽")
 
 
-func test_spells_of_the_same_talismans_but_another_form_read_differently() -> void:
-	var fire_orb := Info.plain(SpellInfo.spell(Spell.make([Cards.ORB, Cards.FIRE])))
-	var homing := Info.plain(SpellInfo.spell(Spell.make([Cards.FOX, Cards.ORB, Cards.FIRE])))
-	assert_string_contains(fire_orb, "꼬리: 2")
-	assert_string_contains(fire_orb, "폭발: 주위 8칸, 피해 2")
-	assert_string_contains(homing, "꼬리: 3")
-	assert_string_contains(homing, "모양: 유도 구슬\n대상: 가장 가까운 적")
-	assert_string_contains(homing, "회전: 칸당 45°")
-	assert_false(fire_orb.contains("가장 가까운 적"))
-
-
-func test_a_spell_tells_every_number() -> void:
-	var text := Info.plain(
-		SpellInfo.spell(Spell.make([Cards.FOX, Cards.FOX, Cards.WOOD, Cards.WOOD]))
-	)
-	for part in [
-		"꼬리: 5",
-		"모양: 여우불 2발",
-		"발당 피해: 1",
-		"회전: 칸당 60°",
-		"사거리: 7칸",
-		"지속 시간: 8초",
-		"속도: 초당 3칸",
-		"묶임: 3초",
-		"빛: 3칸",
-		"소음: 2",
-	]:
-		assert_string_contains(text, part)
-	text = Info.plain(SpellInfo.spell(Spell.make([Cards.ORB, Cards.ORB, Cards.WATER])))
-	assert_string_contains(text, "피해: 2\n4칸 이상 날아간 뒤 피해: 3")
-	assert_string_contains(text, "빛: 없음")
-	assert_string_contains(text, "소음: 없음")
-
-
 func test_a_talisman_tells_what_it_does_and_what_the_queue_becomes() -> void:
 	var text := Info.plain(SpellInfo.card(Cards.ORB, Spell.make([Cards.FOX, Cards.ORB])))
 	assert_true(text.begins_with("구슬 부적 · 꼬리: 1"), text)

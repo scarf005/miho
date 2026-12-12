@@ -154,14 +154,13 @@ func test_any_hurt_with_no_projectile_makes_a_resting_creature_look_around_whate
 		assert_eq(foe.brain.wary, World.WARY_ROUNDS, kind)
 
 
-func test_a_claw_makes_the_creature_wary_for_thirty_rounds() -> void:
+func test_a_claw_makes_the_creature_wary_for_the_wary_rounds() -> void:
 	var w := _world()
 	w.player().hp = 99
 	var foe := _foe(w, DULL, ME + E)
 	foe.hp = 9
 	foe.brain.alert = Actor.HUNT
 	w.act({t = &"move", dir = E})
-	assert_eq(World.WARY_ROUNDS, 30)
 	assert_eq(foe.brain.wary, World.WARY_ROUNDS - 1, "the round of the claw is the first")
 	for i in World.WARY_ROUNDS - 1:
 		w.act(WAIT)

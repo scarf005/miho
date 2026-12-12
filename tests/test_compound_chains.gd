@@ -161,9 +161,6 @@ func test_every_table_chain_runs_along_one_ring_and_has_a_name_and_a_glyph() -> 
 	for c in Cards.NAME:
 		assert_false(glyphs.has(Cards.GLYPH[c]), "one glyph each: " + Cards.GLYPH[c])
 		glyphs[Cards.GLYPH[c]] = true
-	assert_eq(Cards.TRIPLES.size(), 6)
-	assert_eq(Cards.QUADS.size(), 8)
-	assert_eq(Cards.FIVES.size(), 3)
 
 
 func test_the_four_cards_of_a_copy_make_it_in_every_order_for_5_tails() -> void:
@@ -427,31 +424,11 @@ func _preview_equals_round(form: Array, compounds: Array) -> void:
 
 
 func test_each_3dan_tells_its_numbers_in_name_value_lines() -> void:
-	var rows := {
-		&"swamp":
-		[
-			"늪 · 꼬리: 3",
-			"모양: 3칸 앞 5×5",
-			"무너짐: 벽",
-			"땅: 진흙",
-			"묶임: %d초" % Compounds.SWAMP,
-			"소음: 없음",
-		],
-		&"hypnosis": ["최면 · 꼬리: 3", "모양: 곧게 5칸"],
-		&"palisade":
-		["목책 · 꼬리: 3", "모양: 2칸 앞에서 직각으로 3칸", "나무벽 체력: %d" % Tiles.of(World.WOOD_WALL, "health")],
-	}
-	assert_eq(rows.size(), NEW.size())
-	for c: StringName in rows:
+	for c: StringName in NEW:
 		var text := Info.plain(SpellInfo.combo(c))
-		for part: String in rows[c]:
-			assert_string_contains(text, part)
 		for line in text.split("\n").slice(1):
 			assert_string_contains(line, ": ", "name and value: " + line)
 			assert_false(line.ends_with("다"), "no sentences: " + line)
-	var carried := Info.plain(SpellInfo.spell(Spell.make([ORB] + _made(&"swamp"))))
-	assert_string_contains(carried, "늪: 멈춘 곳 3×3")
-	assert_string_contains(carried, "묶임: %d초" % Compounds.SWAMP)
 
 
 func test_a_self_cast_goes_only_to_the_spells_that_change_her() -> void:

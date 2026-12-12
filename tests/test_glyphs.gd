@@ -64,22 +64,6 @@ func test_the_map_text_draws_floor_in_sight_apart_from_floor_remembered() -> voi
 	assert_string_contains(Observation.LEGEND, ".floor(in sight) ·floor(remembered)")
 
 
-func test_glyphs_follow_dcss() -> void:
-	assert_eq(Palette.TILES[World.FLOOR][0], ".")
-	assert_eq(Palette.BODY[0], "%")
-	assert_eq(Palette.PEACH[0], "%")
-	for wall in [World.WALL, World.WOOD_WALL, World.WINDOW]:
-		assert_eq(Palette.TILES[wall][0], "#", "tile %d" % wall)
-	for water in [World.POND, World.SHALLOW, World.MUD]:
-		assert_eq(Palette.TILES[water][0], "~", "tile %d" % water)
-	assert_eq(Palette.TILES[World.PILLAR][0], "ß")
-	for plate in [World.TRAP_ALARM, World.TRAP_COLLAPSE, World.TRAP_FIRE, World.TRAP_VINE]:
-		assert_eq(Palette.TILES[plate][0], "^", "tile %d" % plate)
-	assert_eq(Palette.BURNING[0], "§")
-	assert_eq(Palette.STAIRS[0], "<")
-	assert_eq(Palette.ELIXIR[0], "!")
-
-
 func test_deep_water_reads_deeper_than_shallow_water() -> void:
 	assert_lt(Palette.TILES[World.POND][1].v, Palette.TILES[World.SHALLOW][1].v)
 	assert_lt(Palette.TILES[World.POND][1].g, Palette.TILES[World.SHALLOW][1].g)

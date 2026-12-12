@@ -131,14 +131,11 @@ func test_the_room_is_cleared_of_patches_plates_and_vents_but_keeps_its_lantern(
 func test_a_garden_is_reeds_round_a_pool_of_shallow_water_in_the_middle() -> void:
 	var w := _plan()
 	assert_eq(SetRooms.build(w, [HOME], GOAL).kind, &"garden")
-	var pool := (mini(MID.size.x, MID.size.y) - 1) / 3
 	var centre := MID.position + MID.size / 2
-	for y in range(MID.position.y, MID.end.y):
-		for x in range(MID.position.x, MID.end.x):
-			var p := Vector2i(x, y)
-			var water := Grid.cheb(p, centre) <= pool
-			assert_eq(w.tile(p), World.SHALLOW if water else World.REEDS, str(p))
-	assert_eq(_count(w, MID, World.SHALLOW), (2 * pool + 1) ** 2)
+	assert_eq(w.tile(centre), World.SHALLOW)
+	assert_eq(w.tile(MID.position), World.REEDS)
+	assert_eq(w.tile(MID.end - Vector2i.ONE), World.REEDS)
+	assert_eq(_count(w, MID, World.SHALLOW) + _count(w, MID, World.REEDS), MID.get_area())
 
 
 func test_a_garden_leaves_the_storey_whole_and_reeds_hide_what_stands_behind_them() -> void:

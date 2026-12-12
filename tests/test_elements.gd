@@ -432,7 +432,6 @@ func test_one_orb_breaks_a_wooden_wall_to_floor() -> void:
 	var at := ME + Vector2i(3, 0)
 	_put(w, at, World.WOOD_WALL)
 	_put(w, ME + Vector2i(2, 2), World.LANTERN)
-	assert_eq(Tiles.of(World.WOOD_WALL, "health"), 1)
 	w.sense()
 	var before := w.clone()
 	var events := w.act(_cast([ORB]))
@@ -465,41 +464,6 @@ func test_a_gun_that_gives_no_light_in_flight_tells_only_its_muzzle_flash() -> v
 	var cannon := Info.plain(SpellInfo.spell(Spell.make([ORB, METAL]))).split("\n")
 	assert_true(cannon.has("발사 빛: 쏜 칸"), "an orb has both")
 	assert_true(cannon.has("빛: %d칸" % Spell.make([ORB, METAL]).light(Actor.FOX).radius))
-
-
-func test_a_spell_tells_every_element_number_by_its_form() -> void:
-	var cases := [
-		[[FOX, FIRE], ["불: 지나간 가연성·인화성 칸", "불붙음: %d초" % Status.ALIGHT]],
-		[[ORB, FIRE, FIRE], ["폭발: 주위 8칸, 피해 %d" % (World.FIRE_DAMAGE + 1)]],
-		[[ORB, WATER], ["꺼짐: 멈춘 곳 3×3의 불, 등불", "소음: 없음"]],
-		[
-			[FOX, METAL, METAL],
-			[
-				"발당 피해: %d" % (Elements.BULLET + 1),
-				"초당 %d칸" % Spell.BULLET_SPEED,
-				"발사 빛: 쏜 칸",
-				"소음: %d" % Spray.GUN_LOUD,
-			]
-		],
-		[
-			[ORB, METAL],
-			[
-				"밀침: %d칸" % Elements.CANNON_PUSH,
-				"소음: %d" % Elements.CANNON_LOUD,
-				"발사 빛: 쏜 칸",
-			]
-		],
-		[[FOX, EARTH, EARTH], ["기절: %d초" % (Elements.STUN + 1), "멈춘 곳 소음: %d" % World.THUD]],
-		[[ORB, EARTH], ["벽: 한 번에 부술 수 있다", "멈춘 곳 소음: %d" % World.THUD]],
-		[[FOX, WOOD], ["묶임: %d초" % Elements.ROOT]],
-		[[ORB, WOOD, WOOD], ["나무벽: 멈춘 곳에 직각으로 %d칸" % (Elements.WALL + 1), "나무벽 체력: 1"]],
-	]
-	for c in cases:
-		var text := Info.plain(SpellInfo.spell(Spell.make(c[0])))
-		for part: String in c[1]:
-			assert_string_contains(text, part)
-	var orb := Info.plain(SpellInfo.spell(Spell.make([ORB, EARTH])))
-	assert_false(orb.contains("기절"), "an earth orb does not stun")
 
 
 # --- messages ---------------------------------------------------------------

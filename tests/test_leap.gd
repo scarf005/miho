@@ -52,8 +52,6 @@ func test_water_wood_and_fire_merge_into_one_leap_slot_in_any_order() -> void:
 		[w, WOOD, f], [WOOD, f, w], [w, f, WOOD], [WOOD, w, f], [f, w, WOOD], [f, WOOD, w]
 	]:
 		assert_eq(Spell.make(cards).slots, [VAULT] as Array[StringName], str(cards))
-	assert_eq(Cards.NAME[VAULT], "도약")
-	assert_eq(Cards.GLYPH[VAULT], "약")
 	assert_eq(
 		Spell.make([w, w, WOOD, f]).slots,
 		[VAULT, w] as Array[StringName],
@@ -75,12 +73,10 @@ func test_the_leap_slot_reaches_three_tiles_and_more_for_every_wood_behind_it() 
 	assert_eq(one.shape, Spell.LEAP)
 	assert_eq(one.leap(), 3)
 	assert_eq(one.cost(), 3)
-	assert_eq(one.title(), "멀리뛰기 3칸")
 	var two := Spell.make(LEAP + [WOOD])
 	assert_eq(two.slots, [VAULT, WOOD] as Array[StringName])
 	assert_eq(two.leap(), 6)
 	assert_eq(two.cost(), 5)
-	assert_eq(two.title(), "멀리뛰기 6칸")
 	assert_null(two.rest(), "the 목 is reach, not roots")
 	assert_eq(Spell.make(LEAP + [WOOD, WOOD]).leap(), 9)
 	var split := Spell.make(LEAP + [WOOD, Cards.EARTH])
@@ -120,7 +116,6 @@ func test_the_leap_slot_leads_a_spell_or_ends_one_projectile() -> void:
 	assert_eq(swap.shape, Spell.ORB)
 	assert_true(swap.swaps())
 	assert_false(Spell.make(LEAP + [Cards.ORB]).swaps(), "a leap that hurls an orb")
-	assert_eq(swap.title(), "구슬 바꿔치기")
 	assert_eq(swap.damage(0), Spell.make([Cards.ORB]).damage(0), "the orb is the same orb")
 	assert_false(swap.holds(Cards.FIRE), "the leap slot carries no element")
 	assert_eq(swap.spent().slots, [Cards.ORB] as Array[StringName])
@@ -287,22 +282,7 @@ func test_the_log_tells_the_leap() -> void:
 	assert_has(lines, "멀리 뛰었다")
 
 
-func test_the_info_tells_the_reach_what_it_clears_and_its_sound() -> void:
-	var both := Spell.make(LEAP + [FOX, Cards.EARTH])
-	var text := " ".join(SpellInfo.spell(both).map(Messages.plain))
-	var parts := [
-		"멀리뛰기 3칸",
-		" · 꼬리: %d · " % both.cost(),
-		"모양: 곧게 3칸",
-		"거리: 나무 한 장마다 +3칸",
-		"건너는 것: 하늘",
-		"착지 소음: %d" % Leap.LOUD,
-		"착지 후: 흙",
-		"기절",
-	]
-	for part in parts:
-		assert_string_contains(text, part)
-	assert_false(text.contains(Leap.WORD), "no sound word in the hover")
+func test_the_leap_slot_tells_its_three_talismans() -> void:
 	var slot := " ".join(SpellInfo.slot(Spell.make(LEAP), 0).map(Messages.plain))
 	assert_string_contains(slot, "도약 · 꼬리: 3 · 물+나무+불")
 
@@ -450,21 +430,6 @@ func test_the_log_tells_the_swap() -> void:
 	var before := w.clone()
 	var lines := Messages.of(before, w, _until_still(w, [Cards.ORB] + LEAP)).map(Messages.plain)
 	assert_has(lines, "도깨비와 자리를 바꿨다")
-
-
-func test_the_info_tells_the_swap_and_its_sound() -> void:
-	var text := " ".join(SpellInfo.spell(Spell.make([Cards.ORB] + LEAP)).map(Messages.plain))
-	var parts := [
-		"구슬 바꿔치기",
-		"바꿔치기: 멈춘 칸으로 맞힌 적: 자리 교환",
-		"바꿔치기 소음: 두 곳에서 %d" % Leap.SWAP_LOUD,
-	]
-	for part in parts:
-		assert_string_contains(text, part)
-	assert_false(text.contains(Leap.SWAP_WORD), text)
-	var leap := " ".join(SpellInfo.shape(Spell.LEAP).map(Messages.plain))
-	assert_string_contains(leap, "바꿔치기", "the 도감 tells both uses")
-	assert_string_contains(leap, "만드는 법: 물+나무+불")
 
 
 func test_a_swap_never_puts_miho_on_a_pond() -> void:

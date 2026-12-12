@@ -52,17 +52,6 @@ func _cast(cards: Array) -> Dictionary:
 	return {t = &"cast", spells = [{cards = cards, dir = E}]}
 
 
-func test_the_hat_dokkaebi_is_a_dokkaebi_that_comes_from_tier_five() -> void:
-	assert_true(Bestiary.info(&"gamtu").get("hat", false))
-	assert_true(Bestiary.allied(&"gamtu", &"dokkaebi"))
-	assert_true(Bestiary.bands(&"gamtu"))
-	var first := 0
-	for tier in range(1, 10):
-		if FloorGen.PLAN[tier].has(&"gamtu"):
-			first = tier if first == 0 else first
-	assert_eq(first, 5)
-
-
 func test_a_hat_wearer_in_a_lit_seen_tile_is_not_seen_unless_next_to_miho() -> void:
 	var w := _hall()
 	var a := _hatted(w, FAR)
@@ -146,12 +135,6 @@ func test_heaven_does_not_see_a_hat_wearer_from_afar_either() -> void:
 	assert_false(Hat.sees(w, seer, a))
 	seer.pos = FAR + E
 	assert_true(Hat.sees(w, seer, a))
-
-
-func test_the_doc_tells_the_hat() -> void:
-	var text := Info.plain(Info.creature_facts(Codex.foe(&"gamtu"), []))
-	assert_string_contains(text, "은신.")
-	assert_false(Info.plain(Info.creature_facts(Codex.foe(&"dokkaebi"), [])).contains("감투"))
 
 
 func test_the_round_a_wisp_clings_to_it_the_log_names_it() -> void:

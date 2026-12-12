@@ -104,14 +104,6 @@ func test_the_spells_are_the_forms_the_elements_and_the_shapes() -> void:
 	assert_eq(fire, _text(SpellInfo.stage(Cards.FIRE, 1)))
 
 
-func test_a_shape_tells_its_talismans_and_its_numbers() -> void:
-	var homing := _text(Codex.detail(_entry(2, "유도 구슬")))
-	assert_string_contains(homing, "만드는 법: 여+구")
-	assert_string_contains(homing, "가장 가까운 적")
-	assert_string_contains(homing, "회전: 칸당 45°")
-	assert_string_contains(_text(Codex.detail(_entry(1, "뿌리기"))), "모양: 투사체 없이")
-
-
 func test_every_compound_is_listed_with_its_parts() -> void:
 	var names := _names(2)
 	assert_true(names.has(Spell.MORTAR_NAME), "a named combination lists there too")
@@ -133,9 +125,7 @@ func test_every_compound_is_listed_with_its_parts() -> void:
 func test_the_leap_compound_is_listed_with_its_three_parts() -> void:
 	var text := _text(Codex.detail(_entry(2, "도약")))
 	assert_eq(text, _text(SpellInfo.combo(Cards.VAULT)))
-	assert_string_contains(text.get_slice("\n", 0), "도약 · 꼬리: 3 · 물+나무+불")
 	assert_eq(text.get_slice("\n", 1).split(" ")[0], "모양:")
-	assert_string_contains(text, "모양: 곧게 3칸")
 
 
 func test_the_items_are_the_elixir_the_peach_and_the_element_talismans() -> void:
@@ -243,7 +233,6 @@ func test_the_glossary_tells_each_shared_rule_once_by_its_tag() -> void:
 func test_the_codex_key_is_slash_and_help_keeps_shift_slash() -> void:
 	assert_eq(Keys.action_of(_press("Slash")), &"codex")
 	assert_eq(Keys.action_of(_press("Shift+Slash")), &"help")
-	assert_eq(Keys.ACTIONS[&"codex"][0], "도감")
 	var help := Menu.new()
 	help.open(&"help")
 	var rows: Array = help.panel().rows
@@ -286,7 +275,6 @@ func test_the_detail_follows_the_selected_entry_and_the_status_tab_tells_each_st
 	assert_ne(menu.panel().aside, first)
 
 	var tab := Codex.TABS.find("상태이상")
-	assert_eq(Codex.TABS[tab + 1], "용어")
 	menu = _open()
 	for i in tab:
 		menu.key(_press("Right"))

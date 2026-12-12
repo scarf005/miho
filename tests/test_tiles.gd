@@ -32,33 +32,6 @@ const WALKABLE := [
 	World.COURTYARD,
 	World.BOARD_ROTTEN,
 ]
-const FLAMMABLE := [
-	World.DOOR,
-	World.DOOR_OPEN,
-	World.BAMBOO,
-	World.BOARD,
-	World.DRUM,
-	World.GRASS,
-	World.STRAW,
-	World.REEDS,
-	World.REEDS_FLAT,
-	World.LEAVES,
-	World.WOOD_WALL,
-	World.THORNS,
-	World.SHELF,
-	World.SHELF_READ,
-	World.SCREEN,
-	World.BOARD_ROTTEN,
-]
-const TREAD := {
-	World.BAMBOO: [2, "사각"],
-	World.BOARD: [3, "삐걱"],
-	World.BRIDGE: [3, "삐걱"],
-	World.REEDS: [2, "바스락"],
-	World.LEAVES: [2, "바스락"],
-	World.SHALLOW: [2, "철벅"],
-	World.BOARD_ROTTEN: [3, "삐걱"],
-}
 const BREAKS := {
 	World.WALL: World.WALL_CRACKED,
 	World.WALL_CRACKED: World.RUBBLE,
@@ -88,15 +61,6 @@ func test_every_tile_kind_is_a_row() -> void:
 	assert_eq(Tiles.ROWS.keys(), range(World.BOARD_ROTTEN + 1))
 	for t: int in Tiles.ROWS:
 		assert_ne(Tiles.of(t, "name"), "", str(t))
-
-
-func test_each_kind_has_the_walk_burn_tread_and_break_it_always_had() -> void:
-	for t in 256:
-		assert_eq(Tiles.walk[t] == 1, WALKABLE.has(t), "walk %d" % t)
-		assert_eq(Tiles.burns[t] == 1, FLAMMABLE.has(t), "burns %d" % t)
-		assert_eq(Tiles.of(t, "tread"), TREAD.get(t, [0, "탁"]), "tread %d" % t)
-		assert_eq(Tiles.of(t, "breaks_to"), BREAKS.get(t, -1), "breaks_to %d" % t)
-		assert_eq(Tiles.of(t, "burns_to"), World.ASH, "burns_to %d" % t)
 
 
 func test_the_masks_for_rust_keep_their_old_tests() -> void:

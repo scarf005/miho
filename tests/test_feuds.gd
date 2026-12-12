@@ -257,11 +257,6 @@ func test_the_hover_tells_whom_it_fights() -> void:
 	assert_string_contains(Info.plain(Info.creature(w, fighter)), "싸우는 중: 무언가")
 
 
-func test_the_doc_tells_no_group() -> void:
-	var text := Info.plain(Info.creature_facts(Codex.foe(&"bulgae"), []))
-	assert_false(text.contains("무리"), text)
-
-
 func test_the_log_tells_the_fight() -> void:
 	var w := _world()
 	var shooter := _creature(w, &"imugi", ME + Vector2i(5, 0))

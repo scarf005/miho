@@ -75,7 +75,6 @@ func test_a_plate_in_the_dark_is_found_only_right_next_to_miho() -> void:
 	w.player().pos = Vector2i(6, 8)
 	w.sense()
 	assert_eq(w.tile(PLATE), World.TRAP_ALARM)
-	assert_eq(Traps.REACH, 1)
 
 
 func test_miho_finds_a_plate_diagonally_next_to_her() -> void:

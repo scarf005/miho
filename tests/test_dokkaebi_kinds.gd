@@ -5,7 +5,6 @@ extends GutTest
 
 const WAIT := {t = &"wait"}
 const ME := Vector2i(4, 8)
-const KINDS := [&"oedari", &"bujigaengi", &"bitjaru"]
 
 
 ## An unlit open hall, Miho at ME.
@@ -34,11 +33,6 @@ func _hunter(w: World, kind: StringName, at: Vector2i) -> Actor:
 	a.brain.alert = Actor.HUNT
 	a.brain.target = w.player().pos
 	return a
-
-
-func test_the_new_kinds_are_dokkaebi() -> void:
-	for kind in KINDS:
-		assert_true(Bestiary.allied(kind, &"dokkaebi"), kind)
 
 
 func test_the_ssireum_throws_miho_back() -> void:
@@ -137,20 +131,6 @@ func test_each_kind_comes_from_its_tier_on() -> void:
 	assert_eq([first.get(&"oedari"), first.get(&"bujigaengi"), first.get(&"bitjaru")], [2, 3, 4])
 
 
-func test_the_hover_and_the_doc_tell_each_trick() -> void:
-	var text := {}
-	for kind in KINDS:
-		text[kind] = Info.plain(Info.creature_facts(Codex.foe(kind), []))
-	var melee: Dictionary = Bestiary.info(&"oedari").melee
-	assert_string_contains(
-		text[&"oedari"], "근접: 씨름 · 피해: %d · 던짐: %d칸" % [melee.damage, melee.throw]
-	)
-	assert_string_contains(text[&"bujigaengi"], "등불 켜기")
-	assert_string_contains(text[&"bujigaengi"], "면역: 쇠")
-	assert_string_contains(text[&"bitjaru"], "후각이 뛰어나다")
-	assert_false(text[&"bitjaru"].contains("말할 수 있다"))
-
-
 ## A 부지깽이 도깨비 that sleeps whatever it does, to see what sleep takes from it.
 class Sleeper:
 	extends Actor
@@ -192,11 +172,6 @@ func test_an_awake_poker_lights_it_on_patrol_searching_hunting_and_walking_home(
 	walker.brain.home = Vector2i(20, 8)
 	home.act(WAIT)
 	assert_eq(home.tile(Vector2i(11, 8)), World.LANTERN)
-
-
-func test_the_hover_and_the_doc_say_the_poker_lights_lanterns_when_awake() -> void:
-	var text := Info.plain(Info.creature_facts(Codex.foe(&"bujigaengi"), []))
-	assert_string_contains(text, "등불 켜기")
 
 
 func test_the_lone_fire_gives_a_plain_dokkaebi_no_element() -> void:

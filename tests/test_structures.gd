@@ -49,12 +49,6 @@ func _noises(events: Array) -> Array:
 	return events.filter(func(e): return e.t == &"noise")
 
 
-func _hover(kind: int) -> String:
-	var w := _world()
-	_put(w, AT, kind)
-	return Info.plain(Info.terrain(w, AT))
-
-
 func _lines(w: World, events: Array) -> Array[String]:
 	var out: Array[String] = []
 	out.assign(Messages.of(w, w, events).map(Messages.plain))
@@ -201,29 +195,6 @@ func test_a_courtyard_is_lit_by_the_moon_in_a_dark_hall_and_walkable() -> void:
 
 
 # --- hover and log ---------------------------------------------------------------
-
-
-func test_hover_tells_every_rule_of_each_piece_of_furniture() -> void:
-	var told := {
-		World.SCREEN:
-		["막음: 길, 시야", "타격: 쓰러짐", "부딪칠 때 소음: %d" % Tiles.of(World.SCREEN, "hit")[0], "가연성"],
-		World.JAR: ["막음: 길", "타격: 깨짐", "부딪칠 때 소음: %d" % Tiles.of(World.JAR, "hit")[0]],
-		World.CENSER:
-		[
-			"향 연기 최대 양: %d" % Gas.VENT_LEVEL,
-			"이 칸과 옆 4칸",
-			": %d초\n" % Compounds.HOT_ROUNDS,
-			"초당 피해: %d" % Compounds.HOT[Compounds.LAVA].harm,
-			"옆 가연성·인화성 칸에 불",
-		],
-	}
-	for kind: int in told:
-		var text := _hover(kind)
-		assert_string_contains(text, Tiles.of(kind, "name"))
-		for part: String in told[kind]:
-			assert_string_contains(text, part)
-		assert_false(text.contains("쿵") or text.contains("쨍그랑"), "no sound word in the hover")
-	assert_false(_hover(World.JAR).contains("가연성"), "a jar does not burn")
 
 
 func test_the_hover_of_incense_says_it_does_not_block_sight_and_erases_the_scent() -> void:

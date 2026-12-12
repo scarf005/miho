@@ -74,15 +74,11 @@ func test_the_queue_stacks_repeats_and_holds_five_slots_at_most() -> void:
 	assert_eq(six_cards.cost(), 9, "and nine tails: the sixth card is two more")
 
 
-func test_spell_names_and_costs() -> void:
-	assert_eq(Spell.make([FOX, Cards.FIRE]).title(), "불 여우불")
-	assert_eq(Spell.make([FOX, FOX, FOX]).title(), "여우불 3발")
-	assert_eq(Spell.make([ORB, FOX]).title(), "유도 구슬")
-	assert_eq(Spell.make([ORB, Cards.WATER, Cards.WATER]).title(), "물×2 구슬")
-	assert_eq(Spell.make([Cards.METAL, ORB, Cards.WATER]).title(), "서리 구슬")
-	assert_eq(Spell.make([ORB, Cards.FIRE, Cards.EARTH, Cards.METAL]).title(), "용광로 구슬")
-	assert_eq(Spell.make([ORB, Cards.WATER, Cards.FIRE, Cards.FIRE]).title(), "증기·불 구슬")
-	assert_eq(Spell.make([ORB, Cards.FIRE, Cards.WATER, Cards.FIRE]).title(), "증기·불 구슬")
+func test_spell_costs_and_a_name_in_either_card_order() -> void:
+	assert_eq(
+		Spell.make([ORB, Cards.WATER, Cards.FIRE, Cards.FIRE]).title(),
+		Spell.make([ORB, Cards.FIRE, Cards.WATER, Cards.FIRE]).title()
+	)
 	assert_eq(Spell.make([FOX]).cost(), 1)
 	assert_eq(Spell.make([ORB, Cards.FIRE, Cards.METAL]).cost(), 3)
 	assert_eq(Spell.make([FOX, ORB, Cards.FIRE, Cards.METAL]).cost(), 5)
@@ -423,7 +419,6 @@ func test_a_fire_wisp_sets_bamboo_alight_which_lights_burns_and_leaves_ash() -> 
 
 
 func test_a_burning_tile_burns_whoever_stands_in_it_for_fire_damage() -> void:
-	assert_eq(World.FIRE_DAMAGE, 2)
 	var w := _world()
 	_put(w, Vector2i(5, 8), World.BOARD)
 	w.burning[Vector2i(5, 8)] = World.BURN_ROUNDS

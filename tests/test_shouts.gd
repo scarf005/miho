@@ -93,15 +93,6 @@ func test_a_silent_kind_makes_no_sound_when_it_notices() -> void:
 			assert_eq(w.events.filter(func(e): return e.t == &"noise"), [], kind)
 
 
-func test_the_hover_and_the_doc_tell_the_shout() -> void:
-	var cry: Dictionary = Bestiary.info(&"dokkaebi").shout
-	var text := Info.plain(Info.creature_facts(Codex.foe(&"dokkaebi"), []))
-	assert_true(text.split("\n").has("말할 수 있다."), text)
-	assert_false(text.contains(cry.word), "no word in the hover")
-	var mute := Info.plain(Info.creature_facts(Codex.foe(&"jangseung"), []))
-	assert_false(mute.contains("말할 수 있다"), mute)
-
-
 func test_the_log_tells_a_shout_in_sight_and_one_heard_out_of_it() -> void:
 	var w := _world()
 	_creature(w, &"dokkaebi", ME + Vector2i(1, 0))

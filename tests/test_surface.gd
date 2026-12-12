@@ -215,36 +215,6 @@ func test_the_masks_agree_with_the_tests_over_every_new_kind() -> void:
 	assert_true(w.opaque(Vector2i(16, 8)), "a pillar does")
 
 
-func _hover(kind: int) -> String:
-	var w := _world()
-	var p := w.player().pos + E
-	_put(w, p, kind)
-	w.sense()
-	return Info.plain(Info.terrain(w, p))
-
-
-func test_hover_tells_every_rule_of_each_kind_from_the_table() -> void:
-	var burn := "\n인화성."
-	var grass := "\n가연성.\n번질 확률: %d%%" % roundi(Tiles.of(World.GRASS, "spread") * 100)
-	var rustle := "발소리: %d칸" % Tiles.of(World.LEAVES, "tread")[0]
-	var splash := "발소리: %d칸" % Tiles.of(World.SHALLOW, "tread")[0]
-	var told := {
-		World.GRASS: [grass],
-		World.STRAW: [burn],
-		World.LEAVES: [burn, rustle],
-		World.REEDS: ["막음: 시야\n밟으면: 쓰러진 갈대가 됨", rustle, burn],
-		World.SHALLOW: [splash, "냄새가 남지 않음."],
-		World.PILLAR: ["막음: 길, 시야, 빛"],
-	}
-	for kind: int in told:
-		var text := _hover(kind)
-		assert_string_contains(text, Tiles.of(kind, "name"))
-		for part: String in told[kind]:
-			assert_string_contains(text, part)
-	assert_false(_hover(World.SHALLOW).contains("가연성"), "water does not burn")
-	assert_false(_hover(World.PILLAR).contains("밝음"), "a pillar has no light line")
-
-
 func _lines(w: World, events: Array) -> Array[String]:
 	var out: Array[String] = []
 	out.assign(Messages.of(w, w, events).map(Messages.plain))

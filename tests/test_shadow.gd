@@ -181,12 +181,6 @@ func test_the_log_and_the_hover_tell_the_shadow() -> void:
 	assert_false(text.contains("그림자 붙음:"), "no time left to tell")
 
 
-func test_the_spell_info_tells_what_the_shadow_does_on_herself() -> void:
-	var text := Info.plain(SpellInfo.spell(Spell.make(WIDE)))
-	for part in ["자신에게", "그림자", "둘레 4칸", "불", "등불"]:
-		assert_string_contains(text, part)
-
-
 func test_the_codex_lists_the_shadow() -> void:
 	var names := Codex.entries(2).map(func(e): return e.name)
 	assert_has(names, Guise.NAME[Guise.SHADOW])

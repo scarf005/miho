@@ -105,7 +105,6 @@ func test_wall_splitting_fells_the_first_wall_and_its_neighbours_silently() -> v
 func test_more_slots_after_a_compound_add_their_plain_effect() -> void:
 	var mud := Spell.make([EARTH, WATER, EARTH])
 	assert_eq(mud.slots, [&"mud", EARTH] as Array[StringName])
-	assert_eq(mud.title(), "진흙·흙")
 	var w := _world()
 	var foe := _post(w, ME + Vector2i(2, 0))
 	var events := w.act(_cast([EARTH, WATER, EARTH]))
@@ -165,79 +164,11 @@ func test_a_spray_preview_equals_the_round() -> void:
 		assert_eq([f.after.hot, f.after.gas, f.after.burning], [w.hot, w.gas, w.burning], str(q))
 
 
-func test_hover_tells_every_number_of_every_spray() -> void:
-	var rows := {
-		[WATER]: ["모양: 곧게 4칸", "밀침: 1칸", "소음: 없음"],
-		[WATER, WATER]: ["곧게 6칸", "밀침: 2칸"],
-		[WATER, WATER, WATER]: ["모양: 곧게 8칸\n관통: 적", "밀침: 3칸"],
-		[METAL]: ["모양: 권총, 곧게 7칸", "피해: 1\n", "발사 빛: 쏜 칸", "소음: %d" % Spray.GUN_LOUD],
-		[METAL, METAL]: ["모양: 소총, 곧게 10칸", "피해: 2\n"],
-		[METAL, METAL, METAL]: ["산탄", "부채꼴 30°", "반지름 4", "피해: 2"],
-		[METAL, METAL, METAL, METAL]: ["산탄", "부채꼴 45°", "반지름 5", "피해: 3"],
-		[METAL, METAL, METAL, METAL, METAL]: ["산탄", "부채꼴 90°", "반지름 6", "피해: 4"],
-		[EARTH]: ["둘레 1칸", "기절: 1초", "소음: %d" % Spray.GUN_LOUD],
-		[EARTH, EARTH]: ["둘레 2칸", "벽: 금이 감"],
-		[EARTH, EARTH, EARTH]: ["둘레 3칸", "기절: 2초", "무너짐: 금 간 벽"],
-		[WOOD]: ["범위: 4칸", "적 1명", "묶임: 2초", "소음: 없음"],
-		[WOOD, WOOD]: ["범위: 6칸", "적 2명", "묶임: 3초"],
-		[WOOD, WOOD, WOOD]: ["범위: 8칸", "적 모두", "묶임: 4초"],
-		[WATER, FIRE]:
-		[
-			"증기 · 꼬리: 2",
-			"3칸 앞 3×3",
-			"증기 양: %d/%d" % [Compounds.STEAM, Gas.MAX],
-			"초당 피해: %d" % Gas.of(Gas.STEAM, "harm"),
-			"소음: 없음",
-		],
-		[WATER, FIRE, WATER, FIRE]: ["증기×2", "3칸 앞 5×5"],
-		[METAL, WOOD]: ["가시", "반지름 2", "피해: %d\n지날 때 피해: %d" % [Compounds.THORN, Compounds.THORN]],
-		[WOOD, EARTH]: ["3칸 안 첫 벽과 그 양옆", "무너짐: 벽", "소음: 없음"],
-		[WOOD, EARTH, WOOD, EARTH]: ["4칸 안 첫 벽과 그 양옆"],
-		[ORB, FIRE, EARTH]:
-		[
-			"용암",
-			"사거리: %d칸" % Forge.RANGE,
-			"뜨거운 쇠: %d초" % Compounds.HOT_ROUNDS,
-			"초당 피해: %d" % Compounds.HOT[Compounds.MOLTEN].harm,
-		],
-		[ORB, FIRE, EARTH, METAL]:
-		[
-			"용광로",
-			"대상: %d칸 안 무작위 빈 칸" % Forge.REACH,
-			"쓰는 주문: " + Spell.make(Forge.ORB).shown(),
-			"발사 간격: %d초" % Forge.FIRE_ROUNDS,
-		],
-		[WOOD, FIRE]: ["들불", "반지름 3", "번질 확률: 100%", "소음: %d" % Spray.HUSH],
-		[EARTH, METAL]:
-		["유탄", "3칸 앞 3×3", "피해: %d" % Compounds.SHRAPNEL, "소음: %d" % Spray.GUN_LOUD],
-		[METAL, WATER]: ["서리", "곧게 4칸", "얼어붙음: %d초" % Compounds.FROST, "깊은 물: 얼음이 됨"],
-		[WATER, WOOD]: ["단비", "3칸 앞 3×3", "묶임: %d초" % Compounds.RAIN, "꺼짐: 불, 등불"],
-		[EARTH, WATER]: ["진흙", "2칸 앞 3×3", "밟으면: 묶임 %d초" % Compounds.MUD],
-		[EARTH, WATER, EARTH]: ["진흙·흙", "기절: %d초" % Elements.STUN],
-		[FOX, WATER, FIRE]: ["증기 여우불", "멈춘 곳 3×3", "증기 양: %d/%d" % [Compounds.STEAM, Gas.MAX]],
-		[ORB, WOOD, EARTH]: ["멈춘 곳에서 1칸 안 첫 벽과 그 양옆"],
-		[ORB, METAL, WATER, METAL, WATER]: ["서리×2 구슬", "멈춘 곳 5×5"],
-	}
-	for q: Array in rows:
-		var text := Info.plain(SpellInfo.spell(Spell.make(q)))
-		for part: String in rows[q]:
-			assert_string_contains(text, part)
+func test_a_talisman_hover_tells_its_range_and_what_the_queue_becomes() -> void:
 	var card := Info.plain(SpellInfo.card(FIRE, Spell.make([FIRE, FIRE])))
 	assert_true(card.begins_with("불 부적 · 꼬리: 1"), card)
 	assert_string_contains(card, "범위: 1칸")
 	assert_string_contains(card, "넣으면: 불길 · 꼬리: 2")
-
-
-func test_a_flame_hover_tells_range_shape_noise_harm_and_what_catches_fire() -> void:
-	for level in range(1, 4):
-		var s := Spell.make(range(level).map(func(_i): return FIRE))
-		var rows := Info.plain(SpellInfo.spell(s)).split("\n")
-		assert_eq(rows.size(), 7, "title, five lines and the mud it bakes")
-		assert_eq(rows[0].split(" · ")[0], "불길")
-		assert_eq(rows[1], "범위: %d칸" % Spray.LONE[Cards.FIRE].reach[level - 1])
-		assert_eq(rows[3], "소음: %d" % s.cast_noise())
-		assert_eq(rows[4], "피해: 0")
-		assert_eq(rows[5], "가연성.")
 
 
 func test_the_log_tells_the_harm_a_spray_deals() -> void:

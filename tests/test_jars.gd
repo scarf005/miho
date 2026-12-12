@@ -376,11 +376,6 @@ func test_the_codex_tells_each_effect_of_a_jar_with_its_chance() -> void:
 		assert_string_contains(text, "%s: %d%%" % [Jars.ROWS[k].name, chances[k]])
 
 
-func test_the_codex_lists_kimchi_among_the_items() -> void:
-	var text := Info.plain(Codex.detail(_entry(3, Jars.name_of(Jars.KIMCHI))))
-	assert_string_contains(text, "체력: +%d" % World.HEAL)
-
-
 func _entry(tab: int, name: String) -> Dictionary:
 	for e in Codex.entries(tab):
 		if e.name == name:

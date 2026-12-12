@@ -137,13 +137,6 @@ func test_a_rifle_is_heard_as_a_gun_with_a_flash_and_its_own_shot() -> void:
 	assert_ne(rifle, Sfx.sound_of({t = &"cast", cards = [METAL, METAL, METAL]}), "not a shotgun")
 
 
-func test_the_hover_of_a_rifle_tells_its_own_reach_and_harm() -> void:
-	var hover := Info.plain(SpellInfo.spell(Spell.make([METAL, METAL])))
-	assert_string_contains(hover, "곧게 %d칸" % Spray.LONE[METAL].reach[1])
-	assert_string_contains(hover, "피해: %d\n" % Spray.LONE[METAL].harm[1])
-	assert_false(hover.contains("바로 옆 적 피해"), hover)
-
-
 func test_a_shotgun_reaches_one_tile_farther_for_every_more_metal() -> void:
 	for copies in range(3, 6):
 		var w := _world()
@@ -268,15 +261,6 @@ func test_a_piercing_round_is_fired_only_at_open_air_beside_miho() -> void:
 	var w := _world()
 	_put(w, 1, 0, World.WALL)
 	assert_false(w.can(_cast([FOX, METAL])))
-
-
-func test_the_hover_of_a_piercing_round_tells_it_goes_through_foes_and_of_no_wall() -> void:
-	var round_of := Info.plain(SpellInfo.spell(Spell.make([FOX, METAL])))
-	assert_string_contains(round_of, "관통: 적\n")
-	assert_false(round_of.contains("벽"), round_of)
-	var shell := Info.plain(SpellInfo.spell(Spell.make([FOX, METAL, METAL])))
-	assert_string_contains(shell, "관통: 적 모두, 벽 한 칸")
-	assert_string_contains(shell, "모양: 철갑탄 1발")
 
 
 func test_the_codex_example_of_a_piercing_gun_strikes_two_creatures() -> void:

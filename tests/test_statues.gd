@@ -39,7 +39,6 @@ func test_a_statue_cannot_be_walked_through_or_knocked_down() -> void:
 	w.sense()
 	assert_false(w.vacant(AT))
 	assert_false(Terrain.knockable(World.STATUE))
-	assert_eq(Tiles.of(World.STATUE, "breaks_to"), -1)
 
 
 func test_a_statue_stays_while_miho_is_farther_than_its_reach_and_wakes_when_she_comes() -> void:

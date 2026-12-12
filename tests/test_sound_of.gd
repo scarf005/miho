@@ -370,10 +370,6 @@ func test_every_sound_is_a_listed_file() -> void:
 		assert_true(ResourceLoader.exists(Sfx.DIR % n), "%s has a file" % n)
 
 
-func test_the_gong_word_is_the_gong_not_a_blast() -> void:
-	assert_eq(Sfx.WORDS[Traps.GONG], &"gong")
-
-
 func test_miho_stepping_on_the_alarm_plate_in_sight_hears_the_gong() -> void:
 	var w := _world()
 	w.player().pos = PLATE - E

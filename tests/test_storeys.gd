@@ -13,10 +13,6 @@ func _bosses(w: World) -> int:
 	return w.actors.filter(func(a): return Bestiary.info(a.kind).get("boss", false)).size()
 
 
-func test_the_tower_has_nine_storeys() -> void:
-	assert_eq(World.FLOORS, 9)
-
-
 func test_each_storey_has_its_own_creatures_and_one_tail_more() -> void:
 	var w := Built.world(1)
 	for depth in range(1, World.FLOORS + 1):

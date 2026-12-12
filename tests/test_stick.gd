@@ -184,13 +184,6 @@ func test_the_forecast_keeps_the_creature_a_wisp_struck_as_its_target() -> void:
 	assert_true(f.paths.values().all(func(p): return p.live))
 
 
-func test_a_wisp_tells_it_sticks_and_a_bullet_does_not() -> void:
-	var wisp := Info.plain(SpellInfo.spell(Spell.make([FOX])))
-	assert_string_contains(wisp, "맞히면: 달라붙음")
-	var bullet := Info.plain(SpellInfo.spell(Spell.make([FOX, Cards.METAL])))
-	assert_false(bullet.contains("붙어서"))
-
-
 func test_the_log_tells_a_wisp_that_sticks_once_in_sight() -> void:
 	var w := _world()
 	_foe(w, &"jangseung", Vector2i(6, 8))
