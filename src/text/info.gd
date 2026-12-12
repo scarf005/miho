@@ -47,7 +47,7 @@ const CONDITIONS := {
 	"묶임": ["움직일 수 없다."],
 	"기절": ["움직일 수도, 주문을 쓸 수도 없다.", "모으던 주문: 취소"],
 	"경계": [["시간: %d초", World.WARY_ROUNDS], "수색 끝: 경계가 끝난 뒤", ["어두운 곳 시야: +%d칸", World.WARY_SIGHT]],
-	"둔갑":
+	Guise.NAME[Guise.GUISE]:
 	[
 		["풀림: 피해, 주문, 적 옆 %d초 연속", Guise.BESIDE],
 		["소음: %d", Guise.CAST_LOUD],
@@ -227,14 +227,20 @@ static func state(a: Actor) -> String:
 	return Lang.t("돌아가는 중" if a.pos != a.brain.home else STATE[Actor.REST])
 
 
-## What a creature is doing, a searcher told by what it is after: Miho's trail, as
-## Mind._track walks it, or the tile she stands on.
+## What a creature is doing, a searcher told by what it is after (`_after`).
 static func doing(w: World, a: Actor) -> String:
+	var after := _after(w, a)
+	return state(a) if after == "" else Lang.t(after)
+
+
+## What a searcher is after, as its message id: Miho's trail, as Mind._track walks it, her
+## tile, or the spot it searches. Empty for a creature that is not searching.
+static func _after(w: World, a: Actor) -> String:
 	if a.brain.alert != Actor.SEARCH or a.ally():
-		return state(a)
+		return ""
 	if a.info().get("tracks", false) and a.ailments.rooted <= 0 and Scent.next(w, a) != a.pos:
-		return Lang.t("냄새를 쫓는 중")
-	return Lang.t("당신에게 오는 중" if a.brain.target == w.player().pos else STATE[Actor.SEARCH])
+		return "냄새를 쫓는 중"
+	return "당신에게 오는 중" if a.brain.target == w.player().pos else STATE[Actor.SEARCH]
 
 
 ## How a creature stands now: its state, conditions, whether it sees Miho and
@@ -248,7 +254,7 @@ static func _situation(w: World, a: Actor) -> Array:
 	var now := Lang.t("당신을 추격 중이다") if a.brain.alert == Actor.HUNT and not a.ally() else doing(w, a)
 	if not a.fighting():
 		lines.append([[now, Palette.ALERT[maxi(a.brain.alert, 1)]]])
-		if now == Lang.t(STATE[Actor.SEARCH]):
+		if _after(w, a) == STATE[Actor.SEARCH]:
 			lines.append(labelled(_search_left(a)))
 	lines.append_array(_conditions(w, a))
 	if a.fighting():
@@ -358,7 +364,9 @@ static func _miho(w: World, a: Actor, head: Array) -> Array:
 		lines.append([[_text(FLAME_THROUGH), Palette.TEXT]])
 	if a.buffs.guise:
 		var form: String = Lang.t(Bestiary.info(a.buffs.form).name)
-		lines.append([[Lang.t("둔갑"), Palette.TEXT], [": " + form, Palette.SIDE[0]]])
+		lines.append(
+			[[Lang.t(Guise.NAME[Guise.GUISE]), Palette.TEXT], [": " + form, Palette.SIDE[0]]]
+		)
 		lines.append([[Lang.t("적 옆: %d/%d초") % [a.buffs.beside, Guise.BESIDE], Palette.DIM]])
 	elif a.buffs.prey != &"" and w.cards.has(Cards.WOOD) and w.cards.has(Cards.EARTH):
 		lines.append(

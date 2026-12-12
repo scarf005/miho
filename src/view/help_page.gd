@@ -4,7 +4,8 @@ extends RefCounted
 ## columns when the screen is wide enough (DCSS _add_formatted_keyhelp), the move keys as a
 ## square, then what the mouse and the look cursor do. Menu shows it.
 
-## The groups of the help page under the moves: a title and its actions.
+## The groups of the help page under the moves: a title and its actions. An action of
+## Keys.ACTIONS no group names joins the last (`_help_groups`).
 const HELP := [
 	[
 		"주문",
@@ -65,7 +66,7 @@ static func first_key(action: StringName) -> String:
 ## The rows of the page on a screen `width` cells wide.
 static func rows(width: int) -> Array:
 	var groups := [_moves()]
-	for group: Array in HELP:
+	for group: Array in _help_groups():
 		groups.append(_titled(group[0], _named(group[1].map(_help_row))))
 	var mouse := MOUSE.map(
 		func(m): return [[Lang.t(m[0]), Palette.TEXT], [Lang.t(m[1]), Palette.DIM]]
@@ -125,6 +126,28 @@ static func _named(lines: Array) -> Array:
 	for line: Array in lines:
 		line[0].append(0.0)
 	return Menu.aligned(lines)
+
+
+## HELP, the last group with every action no line of the page shows after its own: not a
+## move, the wait key of their square, or one of the talismans or saved spells, which share
+## a line each.
+static func _help_groups() -> Array:
+	var shown := {&"wait": true}
+	for group: Array in HELP:
+		for action: StringName in group[1]:
+			shown[action] = true
+	var rest := Keys.ACTIONS.keys().filter(
+		func(a: StringName):
+			return (
+				not shown.has(a)
+				and not Keys.MOVES.has(a)
+				and not a.begins_with("pick_")
+				and not a.begins_with("slot_")
+			)
+	)
+	var out := HELP.duplicate(true)
+	out[-1][1].append_array(rest)
+	return out
 
 
 ## An action as a line of the help page: its name and its keys. The talismans and the saved

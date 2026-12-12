@@ -117,10 +117,7 @@ static func question(w: World, d: Vector2i, touch: bool) -> String:
 
 ## `word` with 로 after a vowel or ㄹ, else 으로; the word alone in another language.
 static func toward(word: String) -> String:
-	if Lang.active() != &"ko":
-		return word
-	var c := word.unicode_at(word.length() - 1) - 0xAC00
-	return word + ("로" if c % 28 in [0, 8] else "으로")  # i18n: keep
+	return word + Lang.particle(word, "으로", "로")  # i18n: keep
 
 
 ## Whether a creature is in sight that was not at the last fresh key press.
