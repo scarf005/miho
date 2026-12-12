@@ -254,8 +254,8 @@ static func storey(w: World, skeleton := &"", concept := &"") -> Dictionary:
 
 
 ## Whether no plate shuts a tile in, the exit can be walked to with nothing to break
-## or put out on the way, the start is dark and the exit lit, and the skeleton's routes
-## still stand (Skeletons.routes_hold).
+## or put out on the way, the start is dark (`_dark_start`) and the exit lit, and the
+## skeleton's routes still stand (Skeletons.routes_hold).
 static func _sound(w: World, skeleton: StringName) -> bool:
 	w._changed()
 	var exit := w.elixir if w.depth >= World.FLOORS else w.stairs
@@ -263,7 +263,7 @@ static func _sound(w: World, skeleton: StringName) -> bool:
 	return (
 		connected(w, w.traps.keys())
 		and Grid.distance(w.start, open, exit) >= 0
-		and not w.lit(w.start)
+		and _dark_start(w)
 		and w.lit(exit)
 		and w.rooms.size() >= MIN_ROOMS
 		and Skeletons.routes_hold(w, skeleton, w.rooms[0], room_at(w, exit))
@@ -736,9 +736,15 @@ static func _lanterns(w: World, home: Array[Rect2i], goal: Rect2i, lit: float) -
 			if r == goal and not _lights(w, c, target):
 				continue
 			w.set_tile(c, World.LANTERN)
-			if connected(w) and not w.lit(w.start):
+			if connected(w) and _dark_start(w):
 				break
 			w.set_tile(c, World.FLOOR)
+
+
+## Whether Miho's start is dark. While she holds the elixir, it lights her own tile,
+## and the start counts as dark.
+static func _dark_start(w: World) -> bool:
+	return w.elixir_held or not w.lit(w.start)
 
 
 ## The rooms p stands in or in a doorway of: the start rooms of Miho at p.
