@@ -139,3 +139,21 @@ func test_walled_counts_the_tiles_off_the_board_as_plain_wall() -> void:
 		Native.walled(tiles, {Vector2i(0, 1): true}, Vector2i.ZERO, Vector2i.RIGHT, World.WALL, W)
 	)
 	assert_false(Native.walled(tiles, {}, Vector2i.ZERO, Vector2i.RIGHT, World.WALL, 0))
+
+
+## Floor at (1, 2) and (4, 2) with two walls between: one way east, 2 tiles across.
+func test_a_gap_off_the_board_or_with_too_few_kinds_is_none() -> void:
+	var tiles := _board(World.WALL)
+	tiles[2 * W + 1] = World.FLOOR
+	tiles[2 * W + 4] = World.FLOOR
+	var kinds := PackedByteArray([World.WALL, World.SKY, World.FLOOR])
+	var all := Rect2i(0, 0, W, H)
+	assert_eq(Native.gaps(tiles, all, kinds, 7, W), PackedInt32Array([2 * W + 1, 0, 2]))
+	assert_eq(Native.gaps(tiles, all, PackedByteArray(), 7, W).size(), 0)
+	assert_eq(Native.gaps(tiles, Rect2i(0, 0, 3, H), kinds, 7, W).size(), 0)
+	assert_eq(Native.gap(tiles, 2 * W + 1, 0, all, kinds, 7, W), 2)
+	assert_eq(Native.gap(tiles, 2 * W + 1, 0, all, kinds, 2, W), 0)
+	assert_eq(Native.gap(tiles, W * H, 0, all, kinds, 7, W), 0)
+	assert_eq(Native.gap(tiles, -1, 0, all, kinds, 7, W), 0)
+	assert_eq(Native.gap(tiles, 2 * W + 1, 2, all, kinds, 7, W), 0)
+	assert_eq(Native.gap(tiles, 2 * W + 1, 0, all, kinds, 7, 0), 0)

@@ -259,6 +259,73 @@ impl<H: Fn(usize) -> bool> Walls<H> {
     }
 }
 
+/// The straight ways of Askew: Askew.AREA, the tile kinds wall, sky and floor, and the
+/// longest way, Askew.GAP.
+struct Ways<'a> {
+    t: &'a [u8],
+    b: Board,
+    area: Rect2i,
+    wall: u8,
+    sky: u8,
+    floor: u8,
+    most: i32,
+}
+
+impl<'a> Ways<'a> {
+    /// None when the board or `kinds` are bad.
+    fn of(t: &'a [u8], area: Rect2i, kinds: &[u8], most: i32, width: i32) -> Option<Self> {
+        let (b, &[wall, sky, floor, ..]) = (Board::new(t.len(), width)?, kinds) else {
+            return None;
+        };
+        Some(Self {
+            t,
+            b,
+            area,
+            wall,
+            sky,
+            floor,
+            most,
+        })
+    }
+
+    /// Askew.WAYS, in the same order.
+    const WAYS: [(i32, i32); 2] = [(1, 0), (0, 1)];
+
+    /// World.tile: plain wall off the board.
+    fn tile(&self, x: i32, y: i32) -> u8 {
+        self.b.get(x, y).map_or(self.wall, |i| self.t[i])
+    }
+
+    /// Askew._gap: how many tiles of wall or sky lie from (x, y) along (dx, dy) before the
+    /// next floor, when that floor lies within `most` and a wall stands to both sides of the
+    /// wall (x, y) faces; else 0.
+    fn gap(&self, (x, y): (i32, i32), (dx, dy): (i32, i32)) -> i32 {
+        if self.tile(x + dx, y + dy) != self.wall {
+            return 0;
+        }
+        let shut = |t: u8| t == self.wall || t == self.sky;
+        for long in 1..=self.most {
+            let (ax, ay) = (x + dx * long, y + dy * long);
+            if !has(self.area, ax, ay) {
+                return 0;
+            }
+            let t = self.tile(ax, ay);
+            if t == self.floor {
+                return if self.tile(ax - dx, ay - dy) == self.wall {
+                    long - 1
+                } else {
+                    0
+                };
+            }
+            if !shut(t) || !shut(self.tile(ax + dy, ay + dx)) || !shut(self.tile(ax - dy, ay - dx))
+            {
+                return 0;
+            }
+        }
+        0
+    }
+}
+
 /// FloorGen._root.
 fn root(joined: &[usize], mut k: usize) -> usize {
     while joined[k] != k {
@@ -637,6 +704,66 @@ impl Native {
             }
         }
         PackedInt32Array::from(out.as_slice())
+    }
+
+    /// Askew._gaps: every straight way a floor tile of `tiles` starts, as 3 ints each: its
+    /// tile number, its way (0 east, 1 south) and how many tiles it crosses (Ways.gap), tile
+    /// by tile. `kinds` are the tile kinds wall, sky and floor.
+    #[func]
+    fn gaps(
+        tiles: PackedByteArray,
+        area: Rect2i,
+        kinds: PackedByteArray,
+        most: i32,
+        width: i32,
+    ) -> PackedInt32Array {
+        let Some(ways) = Ways::of(tiles.as_slice(), area, kinds.as_slice(), most, width) else {
+            return PackedInt32Array::new();
+        };
+        let mut out = Vec::new();
+        for (i, &t) in ways
+            .t
+            .iter()
+            .enumerate()
+            .take((ways.b.w * ways.b.h) as usize)
+        {
+            if t != ways.floor {
+                continue;
+            }
+            for (k, &d) in Ways::WAYS.iter().enumerate() {
+                let long = ways.gap(ways.b.at(i), d);
+                if long > 0 {
+                    out.extend([i as i32, k as i32, long]);
+                }
+            }
+        }
+        PackedInt32Array::from(out.as_slice())
+    }
+
+    /// Askew._gap: Ways.gap from tile number `at` along way `way` (0 east, 1 south), as
+    /// `gaps` takes its other inputs; 0 off the board.
+    #[func]
+    #[allow(clippy::too_many_arguments)]
+    fn gap(
+        tiles: PackedByteArray,
+        at: i32,
+        way: i32,
+        area: Rect2i,
+        kinds: PackedByteArray,
+        most: i32,
+        width: i32,
+    ) -> i32 {
+        let Some(ways) = Ways::of(tiles.as_slice(), area, kinds.as_slice(), most, width) else {
+            return 0;
+        };
+        let d = usize::try_from(way).ok().and_then(|k| Ways::WAYS.get(k));
+        let p = usize::try_from(at)
+            .ok()
+            .filter(|&i| i < (ways.b.w * ways.b.h) as usize);
+        match (p, d) {
+            (Some(i), Some(&d)) => ways.gap(ways.b.at(i), d),
+            _ => 0,
+        }
     }
 
     /// Placement._spots: tile numbers of the tiles of kind `on` in `rooms` but `skip`, in

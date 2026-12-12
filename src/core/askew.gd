@@ -19,6 +19,8 @@ const AREA := Rect2i(1, 1, Grid.W - 2, Grid.H - 2)
 const LOOPS := 6
 const GAP := 7
 const WAYS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN]
+## The tile kinds Native.gaps and Native.gap deal in.
+static var _kinds := PackedByteArray([World.WALL, World.SKY, World.FLOOR])
 
 
 static func draw(w: World) -> Dictionary:
@@ -99,14 +101,9 @@ static func _loops(w: World, links: Array) -> void:
 ## Every place a straight way can go, as [floor tile, way, tiles between], in a random order.
 static func _gaps(w: World) -> Array:
 	var gaps := []
-	for i in w.tiles.size():
-		if w.tiles[i] != World.FLOOR:
-			continue
-		var p := Grid.at(i)
-		for d: Vector2i in WAYS:
-			var long := _gap(w, p, d)
-			if long > 0:
-				gaps.append([p, d, long])
+	var found := Native.gaps(w.tiles, AREA, _kinds, GAP, Grid.W)
+	for i in range(0, found.size(), 3):
+		gaps.append([Grid.at(found[i]), WAYS[found[i + 1]], found[i + 2]])
 	FloorGen.shuffle(w.rng, gaps)
 	return gaps
 
@@ -114,23 +111,7 @@ static func _gaps(w: World) -> Array:
 ## How many tiles of wall or sky lie from `p` along `d` before the next floor, when that
 ## floor is near enough and a wall stands to both sides of the wall `p` faces; else 0.
 static func _gap(w: World, p: Vector2i, d: Vector2i) -> int:
-	if w.tile(p + d) != World.WALL:
-		return 0
-	var side := Vector2i(d.y, d.x)
-	for long in range(1, GAP + 1):
-		var at := p + d * long
-		if not AREA.has_point(at):
-			return 0
-		var t := w.tile(at)
-		if t == World.FLOOR:
-			return long - 1 if w.tile(at - d) == World.WALL else 0
-		if t != World.WALL and t != World.SKY:
-			return 0
-		var a := w.tile(at + side)
-		var b := w.tile(at - side)
-		if a != World.WALL and a != World.SKY or b != World.WALL and b != World.SKY:
-			return 0
-	return 0
+	return Native.gap(w.tiles, Grid.index(p), WAYS.find(d), AREA, _kinds, GAP, Grid.W)
 
 
 ## A way of floor `long` tiles long from `p` along `d`, its ends doorways, its sides walled
