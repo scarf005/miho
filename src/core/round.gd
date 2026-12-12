@@ -129,6 +129,9 @@ static func prune(w: World) -> void:
 
 
 static func ascend(w: World) -> void:
+	if w.forecast:
+		w.depth += 1
+		return
 	var party := Storeys.followers(w)
 	Storeys.leave(w)
 	Storeys.enter(w, w.depth + 1)
@@ -148,6 +151,9 @@ static func ascend(w: World) -> void:
 ## along, onto the trail's tile beside its exit there, else the free tile nearest the exit. Her
 ## health and tails stay as they are.
 static func trail(w: World) -> void:
+	if w.forecast:
+		w.depth = World.HOUSE if w.depth == 1 else 1
+		return
 	var party := Storeys.followers(w)
 	Storeys.leave(w)
 	Storeys.enter(w, World.HOUSE if w.depth == 1 else 1)

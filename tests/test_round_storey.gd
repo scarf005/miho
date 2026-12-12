@@ -54,3 +54,13 @@ func test_casts_no_spell_and_spends_no_tail_after_a_leap_onto_the_stairs() -> vo
 	assert_eq(w.depth, 6)
 	assert_false(events.any(func(e): return e.t == &"spawn"), "no wisp on the new storey")
 	assert_eq(w.tails, w.max_tails())
+
+
+func test_a_forecast_onto_the_stairs_tells_the_climb_and_builds_no_storey() -> void:
+	var w := _world()
+	w.stairs = ME + E
+	var f := Forecast.of(w, {t = &"move", dir = E})
+	assert_eq(f.after.depth, w.depth + 1)
+	assert_eq(f.after.tiles, w.tiles, "the storey above stays unseen")
+	assert_eq(w.depth, 5)
+	assert_false(w.storeys.has(6))

@@ -4,7 +4,8 @@ extends RefCounted
 ## crosses or each spray covers, where a leap lands, what it strikes, how much
 ## harm every creature takes, who notices Miho, where wooden walls grow and
 ## what ground a compound changes. The preview runs on what Miho knows (World.known_clone), so
-## creatures she cannot see take no part in it.
+## creatures she cannot see take no part in it. A way up the stairs or along the trail
+## ends the preview: `after` gets the new depth, and no storey is built for it.
 
 var after: World
 var events: Array[Dictionary] = []
@@ -38,6 +39,7 @@ var heated: Array[Vector2i] = []
 static func of(world: World, action: Dictionary) -> Forecast:
 	var f := Forecast.new()
 	f.after = world.known_clone()
+	f.after.forecast = true
 	for s in f.after.shots:
 		f.paths[s.id] = {
 			faction = s.faction,

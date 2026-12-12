@@ -229,6 +229,9 @@ var round_no := 0
 ## The rounds of the whole run, over every storey; `round_no` is the clock of one.
 var rounds := 0
 var outcome := &""
+## Whether this is the copy a forecast runs on (Forecast.of). On it the stairs up and the
+## trail change only the depth and build no storey (Round.ascend, Round.trail).
+var forecast := false
 var rng := RandomNumberGenerator.new()
 var events: Array[Dictionary] = []
 ## What creatures can notice this storey, and the bodies of the fallen by tile
