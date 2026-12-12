@@ -56,14 +56,18 @@ run: rust import
 # and JUnit file in build/test/shard-N. GUT skips a script that fails to load and still
 # passes, so the run fails on a failing test, a script error, a skipped script, a
 # crashed shard and a hung one (MIHO_TEST_TIMEOUT seconds). Prints the slowest tests.
-test: rust import
+# Given test scripts, it runs only those and keeps the times of the last whole run.
+test *files: rust import
     #!/usr/bin/env bash
     set -uo pipefail
     out=build/test
     mkdir -p "$out"
     touch "$out/times"
+    for f in {{ files }}; do
+        [ -f "$f" ] || { echo "error: no test script $f" >&2; exit 1; }
+    done
     jobs=${MIHO_TEST_JOBS:-$(nproc)}
-    plan=$({{ just_executable() }} test-plan "$jobs")
+    plan=$({{ just_executable() }} test-plan "$jobs" {{ files }})
     [ -n "$plan" ] || { echo "error: no test scripts" >&2; exit 1; }
     pids=()
     shards=()
@@ -113,23 +117,23 @@ test: rust import
         }
         END { printf "%d tests, %d asserts, %.1f s of test time\n", tests, a, sum }' "${dirs[@]/%//junit.xml}"
     sort -rn "$out/tests" | head -n 10 | sed 's/^/slowest: /'
-    if [ "$failed" -eq 0 ]; then
+    if [ "$failed" -eq 0 ] && [ -z {{ quote(files) }} ]; then
         rg -I '^(TIME|STOREY) ' "${dirs[@]/%//log}" > "$out/times"
     fi
-    echo "$SECONDS s on $jobs shards"
+    echo "$SECONDS s on ${#pids[@]} shards"
     exit "$failed"
 
-# Run the given test scripts alone: just test-file tests/test_curse.gd tests/test_rules.gd
-test-file +files: rust
-    {{ godot }} --headless --path . -s addons/gut/gut_cmdln.gd -gconfig= {{ prepend("-gtest=res://", files) }} -gexit
+# Run the given test scripts alone, with the checks of `just test`: just test-file tests/test_curse.gd tests/test_rules.gd
+test-file +files:
+    {{ just_executable() }} test {{ files }}
 
 # Print digests of what seeds build and play, to hold a speed change to the same result.
 digest seeds="33" rounds="40": rust
     {{ godot }} --headless --path . -s tools/storey_digest.gd -- {{ seeds }} {{ rounds }}
 
-# Print which shard runs which test script, from the times of the last run: just test-plan 10
-test-plan jobs:
-    @LC_ALL=C wc -l tests/test_*.gd | rg -v ' total$' | awk -v times=build/test/times -v jobs={{ jobs }} -f tools/test_plan.awk
+# Print which shard runs which test script (all, or the ones given), from the times of the last run: just test-plan 10
+test-plan jobs *files:
+    @LC_ALL=C wc -l {{ if files == "" { "tests/test_*.gd" } else { files } }} | rg -v ' total$' | awk -v times=build/test/times -v jobs={{ jobs }} -f tools/test_plan.awk
 
 # Run `just test` in a transient unit that holds the suite lock while other sessions share the machine;
 # prints its CPU time: just test-unit miho-x /path/to/log, and a last argument 1 for a serial run.
