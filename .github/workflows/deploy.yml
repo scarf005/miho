@@ -21,6 +21,7 @@ jobs:
 
   downloads:
     runs-on: ubuntu-latest
+    env: { MIHO_CARGO_TARGET: rust/target }
     strategy:
       fail-fast: false
       matrix:

@@ -6,14 +6,34 @@ nightly := env_var_or_default("MIHO_NIGHTLY", "nightly-2026-05-03")
 emsdk := env_var_or_default("MIHO_EMSDK", data_directory() / "emsdk-4.0.20")
 template_src := env_var_or_default("MIHO_GODOT_SRC", data_directory() / "godot-4.7.2-src")
 template := env_var_or_default("MIHO_WEB_TEMPLATE", data_directory() / "miho-web-template.zip")
+cargo_target := env_var_or_default("MIHO_CARGO_TARGET", cache_directory() / "miho" / "target")
 
 # List recipes.
 default:
     @just --list
 
-# Build the Rust extension (rust/) for the desktop.
+# Build the Rust extension (rust/) for the desktop, in a cargo target dir all checkouts share
+# (MIHO_CARGO_TARGET), and copy the library to rust/target/release, where native.gdextension loads it.
 rust:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    target={{ quote(cargo_target) }}
+    mkdir -p "$target" rust/target/release
+    export CARGO_TARGET_DIR=$target
+    # One build at a time, so that the library copied is the one this checkout built.
+    exec 9>"$target/.miho-lock"
+    flock 9
+    # Cargo takes the crate another checkout built last as fresh when this checkout's sources are
+    # older than it, so the crate is built again after a build of another checkout.
+    if [ "$(cat "$target/.miho-checkout" 2>/dev/null)" != "$PWD" ]; then
+        cargo clean --release --quiet -p miho_native --manifest-path rust/Cargo.toml
+    fi
     cargo build --release --quiet --manifest-path rust/Cargo.toml
+    echo "$PWD" > "$target/.miho-checkout"
+    from=$target/release/libmiho_native.so to=rust/target/release/libmiho_native.so
+    [ "$(realpath "$from")" != "$(realpath -m "$to")" ] || exit 0
+    # A new file in place of the old one, so a Godot that has the old one loaded keeps it whole.
+    cmp -s "$from" "$to" || { cp "$from" "$to.tmp" && mv -f "$to.tmp" "$to"; }
 
 # Build the Rust extension for the web, as an Emscripten side module.
 rust-web:
