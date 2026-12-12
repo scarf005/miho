@@ -367,7 +367,7 @@ bench: rust
     {{ godot }} --headless --path . -s tools/bench_example.gd
     {{ godot }} --headless --path . -s tools/bench_term.gd
 
-# List what each 도감 example does in its window as markdown rows; MISS marks one that does not show what its entry says.
+# List what each 도감 example does in its window as markdown rows, and exit 1 if a row is a MISS (an example that does not show what its entry says).
 audit-codex: rust import
     {{ godot }} --headless --path . -s tools/audit_codex.gd
 

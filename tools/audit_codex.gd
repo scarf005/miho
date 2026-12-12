@@ -5,7 +5,7 @@ extends SceneTree
 ## or healed (`moves`), and whether it did what it should.
 ## For a creature's spell, `landed` counts what reached Miho in rounds with no blow of the
 ## creature's. `probe` is the harm the spell does to a creature that stands still in a bare hall.
-## godot --headless --path . -s tools/audit_codex.gd
+## godot --headless --path . -s tools/audit_codex.gd; exits 1 when a row is a MISS.
 
 const STATUSES := [&"wet", &"alight", &"frozen", &"rooted", &"stunned", &"blind"]
 const FX := [
@@ -49,6 +49,8 @@ const HEAD := (
 	+ "| tiles+gas | moves | allies | fx | landed | probe | result |"
 )
 
+var _missed := false
+
 
 func _init() -> void:
 	print(HEAD)
@@ -61,7 +63,7 @@ func _init() -> void:
 					var label: String = parts[i].get("label", str(i))
 					var name: String = e.name + (" r%d" % rank if tab == 0 else "")
 					_row(Codex.TABS[tab], name, label, SpellScene.ready(parts[i]), rank, tab)
-	quit()
+	quit(1 if _missed else 0)
 
 
 ## The harm the spell of `cards` does to a tough creature that stands still, 3 or 5 tiles
@@ -106,6 +108,7 @@ func _row(
 			ok = run.foe > 0
 		else:
 			should = "status, tiles or ally" if probed == 0 else "buff on Miho"
+	_missed = _missed or not ok
 	print(
 		(
 			"| %s | %s | %s | %s | %d | %d | %s | %d | %d | %d | %d | %s | %d | %s | %d | %s | %s |"
