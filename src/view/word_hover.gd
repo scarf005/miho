@@ -10,9 +10,10 @@ extends RefCounted
 
 
 ## The hover lines of the entry of the word under `local`, a point in the space
-## of term `t`, or none.
+## of term `t`, or none: a creature as it comes on the storey shown.
 static func at(t: Term, local: Vector2) -> Array:
-	return Keywords.entry(word_at(t, local))
+	var rank := Bestiary.rank(t.world.storey()) if t.world != null else 1
+	return Keywords.entry(word_at(t, local), rank)
 
 
 ## The word under `local` that has an entry of its own to show, or empty: the

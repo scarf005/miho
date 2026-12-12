@@ -165,3 +165,15 @@ func test_an_english_name_is_a_word_in_any_case_and_not_inside_a_longer_one() ->
 	Lang.use(&"ko")
 	Lang.locked = true
 	TranslationServer.set_locale("ko")
+
+
+func test_a_creature_in_the_log_tells_what_its_entry_tells_on_the_storey_shown() -> void:
+	var t := _term()
+	var w := Codex.stage()
+	w.depth = 7
+	t.world = w
+	t.log_lines = [[[["도깨비가 ", Palette.TEXT]], 1.0]]
+	var k := Codex.foes().find(&"dokkaebi")
+	var hover := WordHover.at(t, _over(Term.MAP.x + 0.5, 0))
+	assert_eq(hover, Codex.detail(Codex.entries(0, Bestiary.rank(7))[k]))
+	assert_ne(hover, Codex.detail(Codex.entries(0, 1)[k]), "it differs on storey 1")

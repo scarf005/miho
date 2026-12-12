@@ -42,7 +42,7 @@ const _NO_START := "。、，．」』）】〕！？：；ー・ぁぃぅぇぉ
 ## when first needed.
 static var _tables := {}
 ## language -> what the 도감 lists (_entries), and the last entry looked up as
-## [language, (tab, index), lines], which a pointer over one word asks for again.
+## [[language, (tab, index), part, rank], lines], which a pointer over one word asks for again.
 static var _listed := {}
 static var _last := []
 
@@ -169,8 +169,8 @@ static func terms() -> Array:
 	return _entries().names.keys()
 
 
-## What the 도감 lists, made on first use in each language: the entries of each
-## tab, name -> where it is as (tab, index), and the RegEx that finds the names
+## What the 도감 lists, made on first use in each language: name -> where its entry is as
+## (tab, index), the parts recipes name, and the RegEx that finds the names
 ## whole, or with a particle after them, in a text.
 static func _entries() -> Dictionary:
 	var code := Lang.key()
@@ -202,10 +202,7 @@ static func _entries() -> Dictionary:
 			sorted[name] = at[name]
 		var particles := PARTICLES if code == &"ko" else ""
 		_listed[code] = {
-			tabs = tabs,
-			names = sorted,
-			stages = stages,
-			find = _regex(names.map(_escape), particles)
+			names = sorted, stages = stages, find = _regex(names.map(_escape), particles)
 		}
 	return _listed[code]
 
@@ -243,21 +240,21 @@ static func part_of(word: String) -> int:
 	return _entries().stages.get(_key(word).get_slice(RECIPES, 0), [null, 0])[1]
 
 
-## The 도감 entry of `word` as hover lines, or none for a word without one. For several recipes
+## The 도감 entry of `word` as hover lines, or none for a word without one, a creature as it
+## comes at rank `at_rank`, as the 도감 shows it on a storey of that rank. For several recipes
 ## that one name has, the head of each.
-static func entry(word: String) -> Array:
+static func entry(word: String, at_rank := 1) -> Array:
 	if word.contains(RECIPES):
-		var heads := Array(word.split(RECIPES)).map(entry)
+		var heads := Array(word.split(RECIPES)).map(func(w): return entry(w, at_rank))
 		return heads.filter(func(h): return not h.is_empty()).map(func(h): return h[0])
 	var at := locate(word)
 	if at.x < 0:
 		return []
-	var code := Lang.key()
-	var part := part_of(word)
-	if _last.size() == 3 and _last[0] == code and _last[1] == [at, part]:
-		return _last[2]
-	_last = [code, [at, part], Codex.detail(_entries().tabs[at.x][at.y], part)]
-	return _last[2]
+	var asked := [Lang.key(), at, part_of(word), at_rank]
+	if _last.size() == 2 and _last[0] == asked:
+		return _last[1]
+	_last = [asked, Codex.detail(Codex.entries(at.x, at_rank)[at.y], asked[2])]
+	return _last[1]
 
 
 ## The word under column `col` (in cells) of a row of `runs` that starts at
