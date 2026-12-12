@@ -19,6 +19,7 @@ rust:
 rust-web:
     #!/usr/bin/env bash
     set -euo pipefail
+    rustup toolchain install "{{ nightly }}" --profile minimal --component rust-src --target wasm32-unknown-emscripten 2>/dev/null
     source "{{ emsdk }}/emsdk_env.sh" >/dev/null 2>&1
     cd rust  # for .cargo/config.toml
     cargo +{{ nightly }} build --release --quiet -Zbuild-std --target wasm32-unknown-emscripten
