@@ -202,7 +202,7 @@ const WINDOWS := 0.35
 ## The share of doors that start open.
 const OPEN_DOORS := 0.3
 
-## The tile kinds Native.doorways deals in.
+## The tile kinds Native.doorways and Native.doorway deal in.
 static var _door_kinds := PackedByteArray([World.WALL, World.FLOOR, World.DOOR, World.DOOR_OPEN])
 
 
@@ -519,10 +519,7 @@ static func _loops(w: World, spots: Array, links: Array, most := LOOPS) -> Array
 
 ## A doorway at p: a sliding door at the chance DOORS (open at OPEN_DOORS), else bare.
 static func _doorway(w: World, p: Vector2i) -> void:
-	var t := World.FLOOR
-	if w.rng.randf() < DOORS:
-		t = World.DOOR_OPEN if w.rng.randf() < OPEN_DOORS else World.DOOR
-	w.tiles[Grid.index(p)] = t
+	w.tiles = Native.doorway(w.tiles, Grid.index(p), w.rng, _door_kinds, DOORS, OPEN_DOORS)
 
 
 ## Shuffles `a` with a generator of the world's, so that a seed builds the same storey.
@@ -536,14 +533,7 @@ static func shuffle(rng: RandomNumberGenerator, a: Array) -> void:
 
 ## p is a wall with wall on both sides across `across`, and no hidden door there.
 static func _walled(w: World, p: Vector2i, across: Vector2i) -> bool:
-	var side := Vector2i(across.y, across.x)
-	return (
-		w.tile(p) == World.WALL
-		and w.tile(p + side) == World.WALL
-		and w.tile(p - side) == World.WALL
-		and not w.secrets.has(p + side)
-		and not w.secrets.has(p - side)
-	)
+	return Native.walled(w.tiles, w.secrets, p, across, World.WALL, Grid.W)
 
 
 ## The hidden doors of storey `depth`: two, and one more every third storey.

@@ -120,3 +120,22 @@ func test_fit_with_fewer_indents_than_lines_or_no_shrink_still_answers() -> void
 	var none := PackedByteArray()
 	assert_gt(Native.fit(widths, none, Vector2(99, 2), 0.5, 0.1, 1.0, Vector2.ZERO).size(), 0)
 	assert_eq(Native.fit(widths, none, Vector2(1, 1), 0.5, 0.0, 1.0, Vector2.ZERO).size(), 0)
+
+
+func test_a_doorway_off_the_board_or_with_too_few_kinds_leaves_the_tiles() -> void:
+	var tiles := _board(World.WALL)
+	var kinds := PackedByteArray([World.WALL, World.FLOOR, World.DOOR, World.DOOR_OPEN])
+	assert_eq(Native.doorway(tiles, W * H, _rng(), kinds, 1.0, 0.0), tiles)
+	assert_eq(Native.doorway(tiles, -1, _rng(), kinds, 1.0, 0.0), tiles)
+	assert_eq(Native.doorway(tiles, 0, _rng(), PackedByteArray(), 1.0, 0.0), tiles)
+	assert_eq(Native.doorway(tiles, 0, _rng(), kinds, 1.0, 0.0)[0], World.DOOR)
+
+
+func test_walled_counts_the_tiles_off_the_board_as_plain_wall() -> void:
+	var tiles := _board(World.WALL)
+	assert_true(Native.walled(tiles, {}, Vector2i(0, 0), Vector2i.RIGHT, World.WALL, W))
+	assert_true(Native.walled(tiles, {}, OFF, Vector2i.RIGHT, World.WALL, W))
+	assert_false(
+		Native.walled(tiles, {Vector2i(0, 1): true}, Vector2i.ZERO, Vector2i.RIGHT, World.WALL, W)
+	)
+	assert_false(Native.walled(tiles, {}, Vector2i.ZERO, Vector2i.RIGHT, World.WALL, 0))

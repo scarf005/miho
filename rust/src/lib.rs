@@ -238,6 +238,27 @@ impl Doorway {
     }
 }
 
+/// The board's walls, and which tiles hide a door (World.secrets).
+struct Walls<H: Fn(usize) -> bool> {
+    b: Board,
+    wall: u8,
+    hidden: H,
+}
+
+impl<H: Fn(usize) -> bool> Walls<H> {
+    /// FloorGen._walled: (x, y) is wall, with wall and no hidden door on both sides of it
+    /// across (ax, ay). A tile off the board counts as plain wall.
+    fn walled(&self, t: &[u8], (x, y): (i32, i32), (ax, ay): (i32, i32)) -> bool {
+        let plain = |x: i32, y: i32| {
+            self.b
+                .get(x, y)
+                .is_none_or(|i| t[i] == self.wall && !(self.hidden)(i))
+        };
+        let here = self.b.get(x, y).is_none_or(|i| t[i] == self.wall);
+        here && plain(x + ay, y + ax) && plain(x - ay, y - ax)
+    }
+}
+
 /// FloorGen._root.
 fn root(joined: &[usize], mut k: usize) -> usize {
     while joined[k] != k {
@@ -439,6 +460,60 @@ impl Native {
         tiles
     }
 
+    /// FloorGen._walled: the tile `at` is wall, with wall and no hidden door (a key of
+    /// `secrets`) on both sides of it across `across`.
+    #[func]
+    fn walled(
+        tiles: PackedByteArray,
+        secrets: VarDictionary,
+        at: Vector2i,
+        across: Vector2i,
+        wall: i32,
+        width: i32,
+    ) -> bool {
+        let Some(b) = Board::new(tiles.len(), width) else {
+            return false;
+        };
+        let walls = Walls {
+            b,
+            wall: wall as u8,
+            hidden: |i: usize| {
+                let (x, y) = b.at(i);
+                secrets.contains_key(Vector2i::new(x, y))
+            },
+        };
+        walls.walled(tiles.as_slice(), (at.x, at.y), (across.x, across.y))
+    }
+
+    /// FloorGen._doorway: `tiles` with a doorway at tile number `at`. `kinds` are the tile
+    /// kinds wall, floor, door and open door, as `doorways` takes them. The doorway holds a
+    /// door at the chance `doors`, open at the chance `open_doors`.
+    #[func]
+    fn doorway(
+        mut tiles: PackedByteArray,
+        at: i32,
+        mut rng: Gd<RandomNumberGenerator>,
+        kinds: PackedByteArray,
+        doors: f64,
+        open_doors: f64,
+    ) -> PackedByteArray {
+        let (&[_, floor, door, door_open, ..], Some(tile)) = (
+            kinds.as_slice(),
+            usize::try_from(at).ok().filter(|&i| i < tiles.len()),
+        ) else {
+            return tiles;
+        };
+        let doorway = Doorway {
+            floor,
+            door,
+            door_open,
+            doors,
+            open_doors,
+        };
+        doorway.cut(&mut tiles.as_mut_slice()[tile], &mut rng);
+        tiles
+    }
+
     /// FloorGen._doorways: doorways in the walls between `parts` (rooms, then galleries);
     /// parts a walk over `open` already joins count as one. `kinds` are the tile kinds wall,
     /// floor, door and open door; `secrets` the hidden doors (World.secrets). [tiles, the
@@ -516,17 +591,16 @@ impl Native {
             spots.swap(i, j);
         }
         let hidden = marks(&secrets, b, t.len());
+        let walls = Walls {
+            b,
+            wall,
+            hidden: |i: usize| hidden[i],
+        };
         let mut left: Vec<i32> = Vec::new();
         for s in &spots {
-            let (x, y) = b.at(s[0] as usize);
             let (rp, rq) = (root(&joined, s[2] as usize), root(&joined, s[3] as usize));
-            // FloorGen._walled: a wall, with wall and no hidden door on the two sides.
-            let (sx, sy) = if s[1] == 0 { (0, 1) } else { (1, 0) };
-            let side = |px: i32, py: i32| {
-                !b.inside(px, py) || (t[b.index(px, py)] == wall && !hidden[b.index(px, py)])
-            };
-            let walled = t[s[0] as usize] == wall && side(x + sx, y + sy) && side(x - sx, y - sy);
-            if rp == rq || !walled {
+            let across = if s[1] == 0 { (1, 0) } else { (0, 1) };
+            if rp == rq || !walls.walled(t, b.at(s[0] as usize), across) {
                 left.extend(s);
                 continue;
             }
@@ -940,12 +1014,10 @@ impl Native {
                 wall
             }
         };
-        // FloorGen._walled, the sides of (x, y) running across (dx, dy).
-        let walled = |t: &[u8], x: i32, y: i32, dx: i32, dy: i32| {
-            let side = |px: i32, py: i32| {
-                tile(t, px, py) == wall && !(b.inside(px, py) && hidden[b.index(px, py)])
-            };
-            tile(t, x, y) == wall && side(x + dy, y + dx) && side(x - dy, y - dx)
+        let walls = Walls {
+            b,
+            wall,
+            hidden: |i: usize| hidden[i],
         };
         let walk_rows = |t: &[u8]| {
             let mut rows = [0u64; MOST_ROWS];
@@ -963,8 +1035,8 @@ impl Native {
             for &[(ax, ay), (bx, by), (dx, dy)] in &spans {
                 let clear = tile(t, ax, ay) == floor
                     && tile(t, bx, by) == floor
-                    && walled(t, ax + dx, ay + dy, dx, dy)
-                    && walled(t, bx - dx, by - dy, dx, dy)
+                    && walls.walled(t, (ax + dx, ay + dy), (dx, dy))
+                    && walls.walled(t, (bx - dx, by - dy), (dx, dy))
                     && {
                         let (mut x, mut y) = (ax + dx * 2, ay + dy * 2);
                         let mut open = true;
