@@ -139,7 +139,15 @@ test *files: rust import
         rg -I '^(TIME|STOREY) ' "${dirs[@]/%//log}" > "$out/times"
     fi
     echo "$SECONDS s on ${#pids[@]} shards"
+    [ -n {{ quote(files) }} ] || {{ just_executable() }} gate test "$failed"
     exit "$failed"
+
+# Add a line to build/gate: the time, the commit (with -dirty when the checkout has changes), the
+# check and whether it passed. A gate line of an older commit than HEAD is stale.
+[private]
+gate check status:
+    @mkdir -p build
+    @echo "$(date -Iseconds) $(git rev-parse HEAD)$([ -z "$(git status --porcelain)" ] || echo -dirty) {{ check }} $([ {{ status }} -eq 0 ] && echo pass || echo fail)" >> build/gate
 
 # Run the given test scripts alone, with the checks of `just test`: just test-file tests/test_curse.gd tests/test_rules.gd
 test-file +files:
@@ -407,6 +415,7 @@ oracle: rust import
     #!/usr/bin/env bash
     set -uo pipefail
     mkdir -p build
+    trap 'status=$?; {{ just_executable() }} gate oracle "$status"' EXIT
     {{ godot }} --headless --path . -s tools/oracle.gd > build/oracle.log 2>&1
     status=$?
     rg -x '[0-9a-z-]+ [0-9a-f]{64}' build/oracle.log > build/oracle.out
