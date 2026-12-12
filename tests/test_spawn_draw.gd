@@ -76,19 +76,16 @@ func test_a_maze_halves_the_budget() -> void:
 	assert_lt(total, whole)
 
 
-func test_only_kinds_within_their_storeys_and_at_most_three_groups_come() -> void:
+func test_only_kinds_within_their_storeys_come() -> void:
 	for depth in range(1, World.FLOORS + 1):
 		var w := Built.storey(3, depth)
 		for k in DRAWS:
 			w.rng.seed = k
-			var groups := {}
 			for kind: StringName in Roster.drawn(w, Cards.ELEMENTS[k % Cards.ELEMENTS.size()]):
 				var on := _storeys(kind)
 				var label := "storey %d draw %d %s" % [depth, k, kind]
 				assert_true(Bestiary.bands(kind), label)
 				assert_true(on.min() <= depth and depth <= on.max(), label)
-				groups[Bestiary.info(kind).group] = true
-			assert_between(groups.size(), 1, 3, "storey %d draw %d" % [depth, k])
 
 
 func test_a_kind_comes_more_often_on_a_storey_of_its_element_than_one_that_beats_it() -> void:

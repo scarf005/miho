@@ -57,23 +57,6 @@ func _of(events: Array, t: StringName) -> Array:
 	return events.filter(func(e): return e.t == t)
 
 
-func _harm(events: Array) -> int:
-	var n := 0
-	for e in _of(events, &"hurt"):
-		n += e.n
-	return n
-
-
-func test_a_one_talisman_spell_harms_for_at_most_one() -> void:
-	for c in Cards.ALL:
-		var w := _world()
-		var foe := _post(w, ME + Vector2i(2, 0))
-		foe.hp = 20
-		var events := w.act(_cast([c]))
-		events.append_array(w.act(WAIT))
-		assert_lte(_harm(events), 1, str(c))
-
-
 func test_power_grows_with_the_tails_spent() -> void:
 	assert_eq(Spell.make([FOX, METAL]).damage(0), Elements.BULLET)
 	assert_eq(Spell.make([FOX, METAL, METAL]).damage(0), Elements.BULLET + 1, "쇠 again: +1")

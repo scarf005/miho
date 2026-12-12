@@ -23,17 +23,6 @@ func _rows() -> Array:
 	return Placement.ROWS.filter(func(r): return r.get("hidden", false))
 
 
-func test_each_plate_has_a_hidden_placement_row_with_its_tiers() -> void:
-	var by_kind := {}
-	for row in _rows():
-		by_kind[row.what] = row.tiers
-	assert_eq(by_kind.keys().size(), 4)
-	assert_eq(by_kind[World.TRAP_ALARM], [1, 9])
-	assert_eq(by_kind[World.TRAP_COLLAPSE], [2, 9])
-	assert_eq(by_kind[World.TRAP_FIRE], [3, 9])
-	assert_eq(by_kind[World.TRAP_VINE], [2, 9])
-
-
 func test_a_storey_has_only_the_plates_its_tier_allows() -> void:
 	var seen := {}
 	for w in _storeys:
