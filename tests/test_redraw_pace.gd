@@ -58,3 +58,12 @@ func test_a_term_that_was_stopped_draws_nothing_for_what_it_still_holds() -> voi
 	_m.term.anim.popups.append(popup)
 	_m.term.set_process(false)
 	assert_eq(await _frames(10), 0)
+
+
+func test_draws_the_map_at_the_calm_pace_under_an_example_box() -> void:
+	var sim := ExampleSim.new()
+	_m.term.sim = sim
+	var drawn: int = await _frames(60)
+	_m.term.sim = null
+	sim.free()
+	assert_between(drawn, 19, 21)

@@ -27,5 +27,6 @@ func _input(_event: InputEvent) -> void:
 		term.queue_redraw()
 
 
+## An example in a box (Term.sim) is a Term with a RedrawPace of its own.
 func _moving() -> bool:
-	return term.sim != null or term.anim.moving()
+	return term.anim.moving()
