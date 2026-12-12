@@ -79,6 +79,14 @@ const ACTIONS := {
 	&"restart": ["재시작", ["Ctrl+Q"]],
 }
 
+## The flag of InputEventWithModifiers each modifier key sets on its own press.
+const _FLAG_OF := {
+	KEY_CTRL: &"ctrl_pressed",
+	KEY_SHIFT: &"shift_pressed",
+	KEY_ALT: &"alt_pressed",
+	KEY_META: &"meta_pressed",
+}
+
 
 ## Puts every action in the InputMap with its default keys.
 static func reset() -> void:
@@ -127,12 +135,12 @@ static func pad(e: InputEvent) -> InputEvent:
 ## The action a key press means: one bound with exactly its modifiers, else a
 ## move bound without them (Shift with a direction holds a spell), or the describe
 ## key, which reads the box Shift keeps. Empty if none.
-## A press of Ctrl alone is read as Ctrl without the modifier it sets.
+## A press of a modifier alone is read without the modifier flag it sets.
 static func action_of(e: InputEvent) -> StringName:
 	e = pad(e)
-	if e is InputEventKey and e.keycode == KEY_CTRL and e.ctrl_pressed:
+	if e is InputEventKey and _FLAG_OF.has(e.keycode):
 		e = e.duplicate()
-		e.ctrl_pressed = false
+		e.set(_FLAG_OF[e.keycode], false)
 	for action in ACTIONS:
 		if e.is_action(action, true):
 			return action

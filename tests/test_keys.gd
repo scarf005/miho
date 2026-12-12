@@ -39,6 +39,17 @@ func test_the_left_ctrl_key_alone_takes_back_one_spell() -> void:
 	assert_eq(Keys.action_of(_press("Ctrl+P")), &"log")
 
 
+func test_shift_or_alt_bound_alone_picks_its_action_when_pressed_alone() -> void:
+	for key in [KEY_SHIFT, KEY_ALT]:
+		Keys.bind(&"explore", [OS.get_keycode_string(key)])
+		var e := InputEventKey.new()
+		e.keycode = key
+		e.shift_pressed = key == KEY_SHIFT
+		e.alt_pressed = key == KEY_ALT
+		e.pressed = true
+		assert_eq(Keys.action_of(e), &"explore", OS.get_keycode_string(key))
+
+
 func test_an_unbound_key_means_nothing() -> void:
 	assert_eq(Keys.action_of(_press("F12")), &"")
 	assert_eq(Keys.action_of(_press("Shift+X")), &"")
