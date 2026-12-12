@@ -21,6 +21,8 @@ const BAND_Y := Vector2i(3, 4)
 const CORE := Vector2i(4, 3)
 ## The chance that a space for a room outside the outer wall stays sky.
 const GAPS := 0.3
+## How many times the rooms round the citadel's ring are drawn before every space holds one.
+const WINGS := 50
 ## The citadel: its ring's distance from the map's west and east edges, and the sky
 ## round its keep.
 const CITADEL_X := Vector2i(9, 12)
@@ -56,9 +58,11 @@ static func citadel(w: World) -> Dictionary:
 	var outer := Rect2i(west, 1, wide, Grid.H - 2)
 	var ring := Skeletons._ring_walls(w, outer)
 	var near := []
-	while near.is_empty():
-		_wings(w, outer)
+	for i in WINGS:
+		_wings(w, outer, GAPS if i < WINGS - 1 else 0.0)
 		near = Skeletons._rooms_by(w, ring.halls)
+		if not near.is_empty():
+			break
 	var wall: Rect2i = ring.court.grow(-COURT_SKY)
 	var inner := _inset(w, wall, 0)
 	_band(w, wall, inner)
@@ -88,11 +92,11 @@ static func _farthest(rooms: Array, from: Vector2i) -> Rect2i:
 	return best
 
 
-## Rooms against the east and west of `outer`.
-static func _wings(w: World, outer: Rect2i) -> void:
+## Rooms against the east and west of `outer`, each space sky at the chance `gaps`.
+static func _wings(w: World, outer: Rect2i, gaps := GAPS) -> void:
 	var last := outer.end - Vector2i.ONE
-	Skeletons._wing(w, outer.position, Vector2i(outer.position.x, last.y), Vector2i.LEFT, GAPS)
-	Skeletons._wing(w, Vector2i(last.x, outer.position.y), last, Vector2i.RIGHT, GAPS)
+	Skeletons._wing(w, outer.position, Vector2i(outer.position.x, last.y), Vector2i.LEFT, gaps)
+	Skeletons._wing(w, Vector2i(last.x, outer.position.y), last, Vector2i.RIGHT, gaps)
 
 
 ## The wall inside `wall`, a band's depth in, with room left for `more` bands and CORE.

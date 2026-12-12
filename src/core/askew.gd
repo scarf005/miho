@@ -9,6 +9,8 @@ extends RefCounted
 ## How many rooms to stand, how many rooms to try for them, and the chance of a hall.
 const ROOMS := 22
 const TRIES := 500
+## The first room when TRIES shapes do not fit the empty storey.
+const FIRST := Rect2i(Vector2i.ONE, Vector2i(4, 3))
 const HALLS := 0.3
 const HALL := Vector2i(3, 9)
 ## What rooms stand inside, their walls too.
@@ -25,7 +27,13 @@ static func draw(w: World) -> Dictionary:
 	var mains: Array[Rect2i] = []
 	var first := _shape(w.rng)
 	var at := AREA.position
-	while not _moved(first.rects, at).all(func(r): return _clear(w, r)):
+	for i in TRIES + 1:
+		if _moved(first.rects, at).all(func(r): return _clear(w, r)):
+			break
+		if i == TRIES:
+			first = {rects = [FIRST] as Array[Rect2i], main = FIRST}
+			at = AREA.position
+			break
 		first = _shape(w.rng)
 		at = Vector2i(
 			w.rng.randi_range(AREA.position.x, AREA.end.x),

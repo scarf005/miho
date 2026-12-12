@@ -11,8 +11,9 @@ const CELLS := Vector2i(13, 6)
 ## The chance that a cell off the hall stays sky, and that a room takes in four cells.
 const SKY := 0.3
 const BIG := 0.3
-## A hall of fewer cells is drawn again.
+## A hall of fewer cells is drawn again, up to TRIES times; then the longest drawn is kept.
 const LEAST_HALL := 26
+const TRIES := 200
 
 
 static func draw(w: World) -> Dictionary:
@@ -74,14 +75,17 @@ static func _longest_way(rng: RandomNumberGenerator) -> Array:
 	for y in CELLS.y:
 		for x in CELLS.x:
 			free[Vector2i(x, y)] = true
-	while true:
+	var best := []
+	for i in TRIES:
 		var from := Vector2i(rng.randi_range(0, CELLS.x - 1), rng.randi_range(0, CELLS.y - 1))
 		var links := _dig(rng, from, free)
 		var far := _farthest(links, from)
 		var path := _farthest(links, far[-1])
 		if path.size() >= LEAST_HALL:
 			return path
-	return []
+		if path.size() > best.size():
+			best = path
+	return best
 
 
 ## The links of a maze over the `free` cells joined to `from`: cell -> its neighbours.

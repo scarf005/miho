@@ -157,8 +157,13 @@ const PLAN := {
 ## Peaches grow on every odd storey from the third.
 const FIRST_PEACH_FLOOR := 3
 const MIN_ROOMS := 9
-## How many times a storey starts over when what is laid in it spoils it.
+## How many times a storey starts over when what is laid in it spoils it, and how many times
+## a skeleton is drawn again for each when it does not join up.
 const BUILDS := 60
+const CARVES := 100
+## The skeleton a storey is built on when its own never comes out sound: one that builds on
+## every storey (RunPlan.FIRST), the first among them.
+const FALLBACK := Skeletons.AVENUE
 ## A room is at least ROOM_LEAST tiles across; one that fits in ROOM_MOST stays
 ## whole at the chance WHOLE, and is cut again otherwise.
 const ROOM_LEAST := 3
@@ -211,7 +216,8 @@ static var _bare_opts := {ground = Vacancy.only(World.FLOOR), clear = 0}
 ## Builds the storey on `skeleton` (Skeletons.pick when none is given); returns the
 ## set room it made, {kind, room}, or {} (SetRooms.build). A storey that what is laid
 ## in its rooms has spoiled (`_sound`) starts over. The storey that stays has no
-## window an event room left bare (`_shut_windows`). On a storey with an `outside`, Miho
+## window an event room left bare (`_shut_windows`). A storey that is not sound after BUILDS
+## tries is an error, and it is built on FALLBACK instead. On a storey with an `outside`, Miho
 ## starts before its way out (Outside.doorstep), and one with none for her starts over. A 미궁
 ## is of `concept` (Labyrinth.CONCEPTS), the run's when none is given.
 static func build(w: World, skeleton := &"", outside := false, concept := &"") -> Dictionary:
@@ -221,7 +227,16 @@ static func build(w: World, skeleton := &"", outside := false, concept := &"") -
 	for attempt in BUILDS:
 		set_room = _build(w, skeleton, outside, concept)
 		if _sound(w, skeleton) and (not outside or Outside.leads_out(w)):
-			break
+			_shut_windows(w)
+			return set_room
+	push_error(
+		(
+			"Storey %d of seed %d on %s was not sound in %d builds"
+			% [w.depth, w.rng.seed, skeleton, BUILDS]
+		)
+	)
+	if skeleton != FALLBACK:
+		return build(w, FALLBACK, outside)
 	_shut_windows(w)
 	return set_room
 
@@ -261,7 +276,10 @@ static func _build(
 	var me := w.player()
 	var plan := {}
 	var goal := Rect2i()
-	for attempt in 100:
+	for attempt in CARVES + 1:
+		if attempt == CARVES:
+			push_error("Storey %d on %s did not join up in %d draws" % [w.depth, skeleton, CARVES])
+			break
 		plan = _carve(w, skeleton, concept)
 		goal = plan.goal
 		if (
