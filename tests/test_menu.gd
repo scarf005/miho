@@ -606,3 +606,40 @@ func test_esc_from_a_link_in_the_codex_returns_to_the_part_of_the_example_it_lef
 	menu.key(_press("Escape"))
 	assert_eq(menu.codex.part, 2)
 	assert_eq(menu.panel().aside, before.aside, "the text of that part")
+
+
+func _alone(key: int, down: bool) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = key
+	e.pressed = down
+	e.ctrl_pressed = down and key == KEY_CTRL
+	return e
+
+
+func test_a_modifier_let_go_alone_binds_and_one_held_with_a_key_binds_the_pair() -> void:
+	var menu := _options()
+	_select(menu, &"keys")
+	menu.use()
+	_select(menu, &"unpick")
+	menu.key(_press("Delete"))
+	menu.key(_press("Enter"))
+	assert_eq(menu.key(_alone(KEY_CTRL, true)), &"", "held, it waits on")
+	assert_true(menu.waiting)
+	assert_eq(menu.key(_alone(KEY_CTRL, false)), &"changed")
+	assert_eq(Keys.keys_of(&"unpick"), ["Ctrl"] as Array[String])
+	assert_false(menu.waiting)
+	_select(menu, &"explore")
+	menu.key(_press("Enter"))
+	menu.key(_alone(KEY_CTRL, true))
+	assert_eq(menu.key(_press("Ctrl+K")), &"changed")
+	assert_eq(menu.key(_alone(KEY_CTRL, false)), &"", "let go after the key")
+	assert_eq(Keys.keys_of(&"explore"), ["O", "Ctrl+K"] as Array[String])
+	assert_eq(Keys.keys_of(&"unpick"), ["Ctrl"] as Array[String])
+
+
+func test_a_key_let_go_on_a_page_does_nothing() -> void:
+	var menu := _options()
+	var e := _press("Down")
+	e.pressed = false
+	assert_eq(menu.key(e), &"")
+	assert_eq(menu.panel().selected, Menu.OPTIONS.find(&"close"))

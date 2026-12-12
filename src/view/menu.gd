@@ -117,8 +117,10 @@ var confirming: bool:
 		asked = list.selected if v else -1
 ## On the spellbook: the first line of the detail shown, by the key of the spell.
 var detail_tops := {}
-## On the key page: the selected action waits for the key to bind.
+## On the key page: the selected action waits for the key to bind, and the modifier held
+## down while it waits, which binds alone when it is let go before another key.
 var waiting := false
+var held := KEY_NONE
 ## The spell queued when the spellbook opened (or null), and the spell Enter chose there.
 var queued: Spell
 var chosen: Spell
@@ -325,7 +327,7 @@ func key(e: InputEventKey) -> StringName:
 	if page == &"codex" and e.alt_pressed and e.keycode in [KEY_LEFT, KEY_RIGHT]:
 		return &"" if e.is_echo() else history(e.keycode == KEY_RIGHT)
 	var nav := _nav(e)
-	if e.is_echo() and not nav in ListNav.REPEATS:
+	if e.is_echo() and not nav in ListNav.REPEATS or not (e.pressed or waiting):
 		return &""
 	if waiting:
 		return _bind(e)
@@ -637,14 +639,30 @@ static func _cycle(values: Array, v: float, step: int) -> float:
 
 
 ## The key pressed while waiting goes to the selected action and leaves any
-## other action that had it; Esc stops waiting; Shift and the like alone wait on.
+## other action that had it; Esc stops waiting. Shift and the like wait on for the key
+## they are held with, and one let go with no key pressed binds alone.
 func _bind(e: InputEventKey) -> StringName:
 	if e.keycode in MODIFIERS:
+		if e.pressed:
+			held = e.keycode
+		elif e.keycode == held:
+			return _bind_key(OS.get_keycode_string(e.keycode))
 		return &""
-	waiting = false
+	if not e.pressed:
+		return &""
+	held = KEY_NONE
 	if e.keycode == KEY_ESCAPE:
+		waiting = false
 		return &""
-	var k := OS.get_keycode_string((Keys.pad(e) as InputEventKey).get_keycode_with_modifiers())
+	return _bind_key(
+		OS.get_keycode_string((Keys.pad(e) as InputEventKey).get_keycode_with_modifiers())
+	)
+
+
+## Key `k` goes to the selected action and leaves any other action that had it.
+func _bind_key(k: String) -> StringName:
+	waiting = false
+	held = KEY_NONE
 	var action: StringName = _actions()[list.selected]
 	for other in Keys.ACTIONS:
 		var keys := Keys.keys_of(other)

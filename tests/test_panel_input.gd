@@ -231,3 +231,22 @@ func test_a_popup_of_the_storey_she_left_is_gone_when_she_lands() -> void:
 	assert_false(m.term.anim.popups.is_empty())
 	m.term.anim.apply({t = &"fall", id = 0, from = at, at = at, depth = 1}, {})
 	assert_true(m.term.anim.popups.is_empty())
+
+
+func test_ctrl_pressed_and_let_go_alone_binds_on_the_key_page() -> void:
+	var m := _main()
+	m.panels.open(&"keys")
+	m.menu.list.selected = Keys.ACTIONS.keys().find(&"unpick")
+	_key(m, "Delete")
+	_key(m, "Enter")
+	var e := InputEventKey.new()
+	e.keycode = KEY_CTRL
+	e.ctrl_pressed = true
+	e.pressed = true
+	m._unhandled_input(e)
+	e = e.duplicate()
+	e.ctrl_pressed = false
+	e.pressed = false
+	m._unhandled_input(e)
+	assert_eq(Keys.keys_of(&"unpick"), ["Ctrl"] as Array[String])
+	assert_false(m.menu.waiting)

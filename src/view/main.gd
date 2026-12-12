@@ -196,7 +196,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		pass
 	elif (
 		busy
-		or not event.is_pressed()
+		or not event.is_pressed() and not (menu.waiting and event is InputEventKey)
 		or event.is_echo() and panels.overlay == &"" and state != &"play"
 	):
 		pass
