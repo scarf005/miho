@@ -38,24 +38,50 @@ struct Board {
 }
 
 impl Board {
-    fn of(len: usize, width: i32) -> Self {
-        let w = width.max(1);
-        Self {
-            w,
-            h: len as i32 / w,
-        }
+    /// The whole rows of `len` tiles, `width` to a row. None when `width` is 0 or less.
+    /// Read every board an entry point gets through this and `get`. A panic ends the page
+    /// on the web.
+    fn new(len: usize, width: i32) -> Option<Self> {
+        (width > 0).then(|| Self {
+            w: width,
+            h: (len / width as usize) as i32,
+        })
+    }
+
+    /// The board of `len` tiles when its rows fit in `Rows`.
+    fn bits(len: usize, width: i32) -> Option<Self> {
+        Self::new(len, width).filter(|b| b.w <= 64 && b.h as usize <= MOST_ROWS)
+    }
+
+    /// The board when every array of `lens` holds a byte for each of its tiles.
+    fn holds(self, lens: &[usize]) -> Option<Self> {
+        let tiles = (self.w * self.h) as usize;
+        lens.iter().all(|&l| l >= tiles).then_some(self)
     }
 
     fn inside(self, x: i32, y: i32) -> bool {
         x >= 0 && y >= 0 && x < self.w && y < self.h
     }
 
+    /// The tile number of (x, y), None off the board.
+    fn get(self, x: i32, y: i32) -> Option<usize> {
+        self.inside(x, y).then(|| self.index(x, y))
+    }
+
+    /// For (x, y) known to lie on the board.
     fn index(self, x: i32, y: i32) -> usize {
         (y * self.w + x) as usize
     }
 
     fn at(self, i: usize) -> (i32, i32) {
         (i as i32 % self.w, i as i32 / self.w)
+    }
+
+    /// The tiles of `r` that lie on the board, row by row, as (x, y, tile number).
+    fn tiles(self, r: Rect2i) -> impl Iterator<Item = (i32, i32, usize)> {
+        let (x0, y0) = (r.position.x.max(0), r.position.y.max(0));
+        let (x1, y1) = (r.end().x.min(self.w), r.end().y.min(self.h));
+        (y0..y1).flat_map(move |y| (x0..x1).map(move |x| (x, y, self.index(x, y))))
     }
 }
 
@@ -82,7 +108,7 @@ fn rows_of(open: &[u8], b: Board) -> Rows {
 /// Breadth-first search from `from`, which need not be open itself and lies on the board,
 /// across `open`: the steps to `goal` (-1 when unreached).
 fn walk(open: &Rows, b: Board, from: (i32, i32), goal: (i32, i32)) -> i32 {
-    assert!(b.w <= 64 && b.h as usize <= MOST_ROWS);
+    debug_assert!(b.w <= 64 && b.h as usize <= MOST_ROWS);
     let full = u64::MAX >> (64 - b.w);
     let rows = b.h as usize;
     let wide = |f: u64| (f | f << 1 | f >> 1) & full;
@@ -118,7 +144,7 @@ fn walk(open: &Rows, b: Board, from: (i32, i32), goal: (i32, i32)) -> i32 {
 /// Every tile reachable from `from`, which need not be open itself and lies on the board:
 /// `walk` with no goal and no count of steps, in sweeps down and up the rows.
 fn flood(open: &Rows, b: Board, from: (i32, i32)) -> Rows {
-    assert!(b.w <= 64 && b.h as usize <= MOST_ROWS);
+    debug_assert!(b.w <= 64 && b.h as usize <= MOST_ROWS);
     let full = u64::MAX >> (64 - b.w);
     let rows = b.h as usize;
     let wide = |f: u64| (f | f << 1 | f >> 1) & full;
@@ -245,19 +271,20 @@ impl Native {
     #[func]
     fn search(from: Vector2i, open: PackedByteArray, limit: i32, width: i32) -> VarDictionary {
         let open = open.as_slice();
-        let b = Board::of(open.len(), width);
         let mut dist = PackedInt32Array::new();
         dist.resize(open.len());
         dist.as_mut_slice().fill(-1);
         let mut parent = dist.clone();
-        search(
-            from,
-            open,
-            limit,
-            b,
-            dist.as_mut_slice(),
-            parent.as_mut_slice(),
-        );
+        if let Some(b) = Board::new(open.len(), width) {
+            search(
+                from,
+                open,
+                limit,
+                b,
+                dist.as_mut_slice(),
+                parent.as_mut_slice(),
+            );
+        }
         let mut out = VarDictionary::new();
         out.set(&StringName::from("dist").to_variant(), &dist.to_variant());
         out.set(
@@ -272,7 +299,9 @@ impl Native {
     #[func]
     fn distance(from: Vector2i, open: PackedByteArray, to: Vector2i, width: i32) -> i32 {
         let open = open.as_slice();
-        let b = Board::of(open.len(), width);
+        let Some(b) = Board::bits(open.len(), width) else {
+            return -1;
+        };
         if !b.inside(from.x, from.y) || !b.inside(to.x, to.y) {
             return -1;
         }
@@ -283,7 +312,9 @@ impl Native {
     #[func]
     fn whole(from: Vector2i, open: PackedByteArray, width: i32) -> bool {
         let open = open.as_slice();
-        let b = Board::of(open.len(), width);
+        let Some(b) = Board::bits(open.len(), width) else {
+            return false;
+        };
         let rows = rows_of(open, b);
         let seen = if b.inside(from.x, from.y) {
             flood(&rows, b, (from.x, from.y))
@@ -306,10 +337,14 @@ impl Native {
         width: i32,
     ) -> bool {
         let open = open.as_slice();
-        let b = Board::of(open.len(), width);
+        let Some(b) = Board::bits(open.len(), width) else {
+            return false;
+        };
+        let (Some(_), Some(to)) = (b.get(from.x, from.y), b.get(end.x, end.y)) else {
+            return false;
+        };
         let (mut dist, mut parent) = (vec![-1i32; open.len()], vec![-1i32; open.len()]);
         search(from, open, -1, b, &mut dist, &mut parent);
-        let to = b.index(end.x, end.y);
         if dist[to] < 0 {
             return false;
         }
@@ -374,8 +409,11 @@ impl Native {
         chance: f64,
         width: i32,
     ) -> PackedByteArray {
+        let Some(b) = Board::new(tiles.len(), width) else {
+            return tiles;
+        };
         let t = tiles.as_mut_slice();
-        let (w, h) = (width as isize, t.len() as isize / width as isize);
+        let (w, h) = (b.w as isize, b.h as isize);
         let (wall, sky, floor, window) = (wall as u8, sky as u8, floor as u8, window as u8);
         for y in 1..h - 1 {
             for x in 1..w - 1 {
@@ -418,8 +456,9 @@ impl Native {
         open_doors: f64,
         width: i32,
     ) -> VarArray {
-        let [wall, floor, door, door_open] = kinds.as_slice()[..4] else {
-            panic!("doorways: kinds are wall, floor, door, open door")
+        let board = Board::bits(tiles.len(), width).and_then(|b| b.holds(&[open.len()]));
+        let (Some(b), &[wall, floor, door, door_open, ..]) = (board, kinds.as_slice()) else {
+            return pair(&tiles, &[]);
         };
         let doorway = Doorway {
             floor,
@@ -430,18 +469,15 @@ impl Native {
         };
         let open = open.as_slice();
         let t = tiles.as_mut_slice();
-        let b = Board::of(t.len(), width);
         let parts: Vec<Rect2i> = parts.iter_shared().collect();
         let mut part = vec![-1i32; t.len()];
         for (k, r) in parts.iter().enumerate() {
-            for y in r.position.y..r.end().y {
-                for x in r.position.x..r.end().x {
-                    part[b.index(x, y)] = k as i32;
-                }
+            for (_, _, i) in b.tiles(*r) {
+                part[i] = k as i32;
             }
         }
         let mut spots: Vec<[i32; 4]> = Vec::new();
-        for (i, &kind) in t.iter().enumerate() {
+        for (i, &kind) in t.iter().enumerate().take((b.w * b.h) as usize) {
             if kind != wall {
                 continue;
             }
@@ -462,9 +498,14 @@ impl Native {
         let mut joined: Vec<usize> = (0..parts.len()).collect();
         let rows = rows_of(open, b);
         for (k, from) in parts.iter().enumerate() {
+            if !b.inside(from.position.x, from.position.y) {
+                continue;
+            }
             let seen = flood(&rows, b, (from.position.x, from.position.y));
             for (j, to) in parts.iter().enumerate() {
-                if seen[to.position.y as usize] >> to.position.x & 1 == 1 {
+                if b.inside(to.position.x, to.position.y)
+                    && seen[to.position.y as usize] >> to.position.x & 1 == 1
+                {
                     let (rj, rk) = (root(&joined, j), root(&joined, k));
                     joined[rj] = rk;
                 }
@@ -492,10 +533,7 @@ impl Native {
             joined[rp] = rq;
             doorway.cut(&mut t[s[0] as usize], &mut rng);
         }
-        let mut out = VarArray::new();
-        out.push(&tiles.to_variant());
-        out.push(&PackedInt32Array::from(left.as_slice()).to_variant());
-        out
+        pair(&tiles, &left)
     }
 
     /// Skeletons._door_spots: the wall tiles with `a` on one side and `b` on the other,
@@ -509,18 +547,18 @@ impl Native {
         width: i32,
     ) -> PackedInt32Array {
         let t = tiles.as_slice();
-        let board = Board::of(t.len(), width);
+        let Some(board) = Board::new(t.len(), width) else {
+            return PackedInt32Array::new();
+        };
         let mut out = Vec::new();
-        for y in a.position.y - 1..a.end().y + 1 {
-            for x in a.position.x - 1..a.end().x + 1 {
-                if !board.inside(x, y) || t[board.index(x, y)] as i32 != wall {
-                    continue;
-                }
-                for (dx, dy) in [(1, 0), (0, 1)] {
-                    let (x0, y0, x1, y1) = (x - dx, y - dy, x + dx, y + dy);
-                    if (has(a, x0, y0) && has(b, x1, y1)) || (has(b, x0, y0) && has(a, x1, y1)) {
-                        out.push(y * width + x);
-                    }
+        for (x, y, i) in board.tiles(a.grow(1)) {
+            if t[i] as i32 != wall {
+                continue;
+            }
+            for (dx, dy) in [(1, 0), (0, 1)] {
+                let (x0, y0, x1, y1) = (x - dx, y - dy, x + dx, y + dy);
+                if (has(a, x0, y0) && has(b, x1, y1)) || (has(b, x0, y0) && has(a, x1, y1)) {
+                    out.push(i as i32);
                 }
             }
         }
@@ -539,24 +577,21 @@ impl Native {
         width: i32,
     ) -> PackedInt32Array {
         let t = tiles.as_slice();
-        let b = Board::of(t.len(), width);
+        let Some(b) = Board::new(t.len(), width) else {
+            return PackedInt32Array::new();
+        };
         let mut free: Vec<bool> = t.iter().map(|&k| k as i32 == on).collect();
-        for p in blocked.iter_shared() {
-            let p: Vector2i = p.to();
-            if b.inside(p.x, p.y) {
-                free[b.index(p.x, p.y)] = false;
-            }
+        for (i, &m) in marks(&blocked, b, t.len()).iter().enumerate() {
+            free[i] &= !m;
         }
         let mut out = Vec::new();
         for r in rooms.iter_shared() {
             if r == skip {
                 continue;
             }
-            for y in r.position.y..r.end().y {
-                for x in r.position.x..r.end().x {
-                    if free[b.index(x, y)] {
-                        out.push(y * width + x);
-                    }
+            for (_, _, i) in b.tiles(r) {
+                if free[i] {
+                    out.push(i as i32);
                 }
             }
         }
@@ -580,23 +615,22 @@ impl Native {
         width: i32,
     ) -> PackedInt32Array {
         let (free, dist) = (free.as_slice(), dist.as_slice());
-        let b = Board::of(free.len(), width);
+        let Some(b) = Board::new(free.len(), width).and_then(|b| b.holds(&[dist.len()])) else {
+            return PackedInt32Array::new();
+        };
         let cheb = |x: i32, y: i32, p: Vector2i| (x - p.x).abs().max((y - p.y).abs());
         let mut out = Vec::new();
         for r in rooms.iter_shared() {
             if near.x >= 0 && !has(r, near.x, near.y) {
                 continue;
             }
-            for y in r.position.y..r.end().y {
-                for x in r.position.x..r.end().x {
-                    let i = b.index(x, y);
-                    if free[i] != 0
-                        && dist[i] >= least
-                        && (near.x < 0 || cheb(x, y, near) <= spread)
-                        && cheb(x, y, start) > clear
-                    {
-                        out.push(i as i32);
-                    }
+            for (x, y, i) in b.tiles(r) {
+                if free[i] != 0
+                    && dist[i] >= least
+                    && (near.x < 0 || cheb(x, y, near) <= spread)
+                    && cheb(x, y, start) > clear
+                {
+                    out.push(i as i32);
                 }
             }
         }
@@ -631,12 +665,16 @@ impl Native {
             hides.as_slice(),
             lit.as_slice(),
         );
-        let b = Board::of(view.len(), width);
         let mut seen_out = vec![0u8; view.len()];
         let mut dim_out = vec![0u8; view.len()];
+        let lens = [opaque.len(), hides.len(), lit.len(), known.len()];
+        let Some(b) = Board::new(view.len(), width).and_then(|b| b.holds(&lens)) else {
+            return triple(&seen_out, &dim_out, &known);
+        };
         let know = known.as_mut_slice();
         let clear = b.inside(me.x, me.y) && opaque[b.index(me.x, me.y)] == 0;
-        for (i, _) in view.iter().enumerate().filter(|&(_, &v)| v != 0) {
+        let tiles = (b.w * b.h) as usize;
+        for (i, _) in view[..tiles].iter().enumerate().filter(|&(_, &v)| v != 0) {
             let (x, y) = b.at(i);
             let near = (x - me.x).abs().max((y - me.y).abs());
             let reaches = if asleep {
@@ -658,11 +696,7 @@ impl Native {
                 know[i] = 1;
             }
         }
-        let mut out = VarArray::new();
-        out.push(&PackedByteArray::from(seen_out.as_slice()).to_variant());
-        out.push(&PackedByteArray::from(dim_out.as_slice()).to_variant());
-        out.push(&known.to_variant());
-        out
+        triple(&seen_out, &dim_out, &known)
     }
 
     /// 1 for every tile of `light` whose brightest channel (Light.level) reaches `least`.
@@ -685,9 +719,10 @@ impl Native {
         width: i32,
     ) -> PackedByteArray {
         let opaque = opaque.as_slice();
-        PackedByteArray::from(
-            sight(origin, radius, opaque, Board::of(opaque.len(), width)).as_slice(),
-        )
+        match Board::new(opaque.len(), width) {
+            Some(b) => PackedByteArray::from(sight(origin, radius, opaque, b).as_slice()),
+            None => PackedByteArray::from(vec![0u8; opaque.len()].as_slice()),
+        }
     }
 
     /// Gas.spread: one round of gas over `amount`, `kind` and `heat` (a byte
@@ -707,7 +742,10 @@ impl Native {
         width: i32,
     ) -> PackedInt32Array {
         let amount = amount.as_slice();
-        let b = Board::of(amount.len(), width);
+        let lens = [kind.len(), heat.len(), hold.len()];
+        let Some(b) = Board::new(amount.len(), width).and_then(|b| b.holds(&lens)) else {
+            return PackedInt32Array::new();
+        };
         PackedInt32Array::from(
             gas(
                 amount,
@@ -732,9 +770,10 @@ impl Native {
         width: i32,
     ) -> PackedFloat32Array {
         let opaque = opaque.as_slice();
-        PackedFloat32Array::from(
-            spread(at, radius, opaque, Board::of(opaque.len(), width)).as_slice(),
-        )
+        match Board::new(opaque.len(), width) {
+            Some(b) => PackedFloat32Array::from(spread(at, radius, opaque, b).as_slice()),
+            None => PackedFloat32Array::from(vec![0f32; opaque.len()].as_slice()),
+        }
     }
 
     /// Light.field: the sum of every source {at, radius, color}.
@@ -745,9 +784,11 @@ impl Native {
         width: i32,
     ) -> PackedVector3Array {
         let opaque = opaque.as_slice();
-        let b = Board::of(opaque.len(), width);
         let mut lit = PackedVector3Array::new();
         lit.resize(opaque.len());
+        let Some(b) = Board::new(opaque.len(), width) else {
+            return lit;
+        };
         let out = lit.as_mut_slice();
         let (at_key, radius_key, color_key) = (
             StringName::from("at").to_variant(),
@@ -801,7 +842,13 @@ impl Native {
         let (widths, indented) = (widths.as_slice(), indented.as_slice());
         let count = widths.len();
         let mut out: Vec<f64> = Vec::new();
-        for k in 0..((1.0 - least) / shrink).ceil() as i64 + 1 {
+        // No shrink tries the full scale alone.
+        let scales = if shrink > 0.0 {
+            ((1.0 - least) / shrink).ceil() as i64 + 1
+        } else {
+            1
+        };
+        for k in 0..scales {
             let scale = 1.0 - k as f64 * shrink;
             for columns in 1..=count {
                 let height = (count as f64 / columns as f64).ceil() as usize;
@@ -811,7 +858,10 @@ impl Native {
                 out.extend([scale, 0.0, 0.0, 0.0]);
                 while first < count {
                     let mut end = (first + height).min(count);
-                    while end < count && end > first + 1 && indented[end] != 0 {
+                    while end < count
+                        && end > first + 1
+                        && indented.get(end).is_some_and(|&i| i != 0)
+                    {
                         end -= 1;
                     }
                     out.extend([x, first as f64, end as f64]);
@@ -853,12 +903,12 @@ impl Native {
         apart: i32,
         width: i32,
     ) -> VarArray {
-        let [wall, floor, sky, bridge] = kinds.as_slice()[..4] else {
-            panic!("join: kinds are wall, floor, sky, bridge")
+        let board = Board::bits(tiles.len(), width);
+        let (Some(b), &[wall, floor, sky, bridge, ..]) = (board, kinds.as_slice()) else {
+            return pair(&tiles, &[]);
         };
         let walkable = walk_table.as_slice();
         let t = tiles.as_mut_slice();
-        let b = Board::of(t.len(), width);
         let hidden = marks(&secrets, b, t.len());
         let blocks: Vec<Rect2i> = blocks.iter_shared().collect();
         // [a, b, dir] of each span, with the tiles just inside the walls it goes through.
@@ -930,13 +980,19 @@ impl Native {
                         }
                         open
                     };
+                // With all four ends on the board, every tile between them is on it too.
+                let ends = [(ax, ay), (bx, by), (ax + dx, ay + dy), (bx - dx, by - dy)];
+                let [Some(_), Some(_), Some(near), Some(far_end)] = ends.map(|(x, y)| b.get(x, y))
+                else {
+                    continue;
+                };
                 if !clear {
                     continue;
                 }
                 let dist = walk(&rows, b, (ax, ay), (bx, by));
                 if if far { dist >= apart } else { dist < 0 } {
-                    t[b.index(ax + dx, ay + dy)] = floor;
-                    t[b.index(bx - dx, by - dy)] = floor;
+                    t[near] = floor;
+                    t[far_end] = floor;
                     let (mut x, mut y) = (ax + dx * 2, ay + dy * 2);
                     while (x, y) != (bx - dx, by - dy) {
                         t[b.index(x, y)] = bridge;
@@ -947,10 +1003,7 @@ impl Native {
                 }
             }
         }
-        let mut out = VarArray::new();
-        out.push(&tiles.to_variant());
-        out.push(&PackedInt32Array::from(laid.as_slice()).to_variant());
-        out
+        pair(&tiles, &laid)
     }
 
     /// BrokenFloor._free: tile numbers of the `floor` and `wall` tiles inside `hall`, row by
@@ -968,38 +1021,29 @@ impl Native {
         width: i32,
     ) -> PackedInt32Array {
         let (t, walkable) = (tiles.as_slice(), walk_table.as_slice());
-        let b = Board::of(t.len(), width);
+        let Some(b) = Board::new(t.len(), width) else {
+            return PackedInt32Array::new();
+        };
         let mut roomy = vec![false; t.len()];
         for r in rooms.iter_shared() {
-            for y in r.position.y..r.end().y {
-                for x in r.position.x..r.end().x {
-                    roomy[b.index(x, y)] = true;
-                }
+            for (_, _, i) in b.tiles(r) {
+                roomy[i] = true;
             }
         }
         let mut free = vec![false; t.len()];
-        for y in hall.position.y + 1..hall.end().y - 1 {
-            for x in hall.position.x + 1..hall.end().x - 1 {
-                let i = b.index(x, y);
-                free[i] = i32::from(t[i]) == floor || i32::from(t[i]) == wall;
-            }
+        for (_, _, i) in b.tiles(hall.grow(-1)) {
+            free[i] = i32::from(t[i]) == floor || i32::from(t[i]) == wall;
         }
         let mut clear = |x: i32, y: i32| {
-            if b.inside(x, y) {
-                free[b.index(x, y)] = false;
-            }
-            for (dx, dy) in DIRS {
-                if b.inside(x + dx, y + dy) {
-                    free[b.index(x + dx, y + dy)] = false;
+            for (dx, dy) in DIRS.into_iter().chain([(0, 0)]) {
+                if let Some(i) = b.get(x + dx, y + dy) {
+                    free[i] = false;
                 }
             }
         };
-        for y in hall.position.y..hall.end().y {
-            for x in hall.position.x..hall.end().x {
-                let i = b.index(x, y);
-                if walkable[usize::from(t[i])] == 1 && !roomy[i] {
-                    clear(x, y);
-                }
+        for (x, y, i) in b.tiles(hall) {
+            if walkable.get(usize::from(t[i])) == Some(&1) && !roomy[i] {
+                clear(x, y);
             }
         }
         for r in rooms.iter_shared() {
@@ -1022,20 +1066,19 @@ impl Native {
         sky: i32,
         width: i32,
     ) -> PackedByteArray {
+        let Some(b) = Board::new(tiles.len(), width) else {
+            return tiles;
+        };
         let t = tiles.as_mut_slice();
-        let b = Board::of(t.len(), width);
-        for y in hall.position.y..hall.end().y {
-            for x in hall.position.x..hall.end().x {
-                let stands = DIRS.iter().any(|(dx, dy)| {
-                    b.inside(x + dx, y + dy) && {
-                        let near = i32::from(t[b.index(x + dx, y + dy)]);
-                        near != wall && near != sky
-                    }
-                });
-                let i = b.index(x, y);
-                if i32::from(t[i]) == wall && !stands {
-                    t[i] = sky as u8;
-                }
+        for (x, y, i) in b.tiles(hall) {
+            let stands = DIRS.iter().any(|(dx, dy)| {
+                b.get(x + dx, y + dy).is_some_and(|j| {
+                    let near = i32::from(t[j]);
+                    near != wall && near != sky
+                })
+            });
+            if i32::from(t[i]) == wall && !stands {
+                t[i] = sky as u8;
             }
         }
         tiles
@@ -1099,7 +1142,9 @@ impl Native {
         width: i32,
     ) -> PackedInt32Array {
         let t = tiles.as_slice();
-        let b = Board::of(t.len(), width);
+        let Some(b) = Board::new(t.len(), width) else {
+            return PackedInt32Array::new();
+        };
         let (mid_x, mid_y) = (
             hall.position.x + hall.size.x / 2,
             hall.position.y + hall.size.y / 2,
@@ -1108,7 +1153,7 @@ impl Native {
             let from_wall = (x - wall.x).abs().max((y - wall.y).abs());
             has(hall, x, y)
                 && (x, y) != (mid_x, mid_y)
-                && i32::from(t[b.index(x, y)]) == floor
+                && b.get(x, y).is_some_and(|i| i32::from(t[i]) == floor)
                 && (2..=near).contains(&from_wall)
         };
         let sides: Vec<Vector2i> = sides.iter_shared().collect();
@@ -1129,13 +1174,29 @@ impl Native {
     }
 }
 
+/// [tiles, numbers], as the generation loops answer.
+fn pair(tiles: &PackedByteArray, numbers: &[i32]) -> VarArray {
+    let mut out = VarArray::new();
+    out.push(&tiles.to_variant());
+    out.push(&PackedInt32Array::from(numbers).to_variant());
+    out
+}
+
+/// [seen, dim, known], as `Native.sense` answers.
+fn triple(seen: &[u8], dim: &[u8], known: &PackedByteArray) -> VarArray {
+    let mut out = VarArray::new();
+    out.push(&PackedByteArray::from(seen).to_variant());
+    out.push(&PackedByteArray::from(dim).to_variant());
+    out.push(&known.to_variant());
+    out
+}
+
 /// A flag for each tile on the board that `tiles` (Vector2i) names.
 fn marks(tiles: &VarArray, b: Board, len: usize) -> Vec<bool> {
     let mut out = vec![false; len];
     for p in tiles.iter_shared() {
-        let p: Vector2i = p.to();
-        if b.inside(p.x, p.y) {
-            out[b.index(p.x, p.y)] = true;
+        if let Some(i) = p.try_to::<Vector2i>().ok().and_then(|p| b.get(p.x, p.y)) {
+            out[i] = true;
         }
     }
     out
