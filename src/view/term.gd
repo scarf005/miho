@@ -355,8 +355,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
 	if world == null:
 		return
-	# An opaque panel covers the whole game, but for a touch HUD out beside it.
-	if not panel.get("opaque", false):
+	# Under a panel without a box, draw no game, only a touch HUD out beside it.
+	if not covered():
 		_draw_game()
 	elif bar is TouchHud and not replay:
 		bar.draw(self)
@@ -366,6 +366,11 @@ func _draw() -> void:
 		_draw_box(pin.fit)
 	if not hint.is_empty():
 		_draw_box(hint_fit())
+
+
+## Whether a panel covers the whole screen: any panel but one in a box (PanelView.frame).
+func covered() -> bool:
+	return not panel.is_empty() and not panel.has("box")
 
 
 func _draw_game() -> void:

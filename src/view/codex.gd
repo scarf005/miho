@@ -425,7 +425,6 @@ func panel() -> Dictionary:
 		hover = list.hover,
 		aside = shown,
 		aside_x = _side_x(all),
-		opaque = true,
 		aside_up = scroll > 0,
 		aside_down = scroll + fits < lines.size(),
 		example = example,
