@@ -24,8 +24,15 @@ const BIG := 48
 const SMALL := 16
 ## Pixels between the lines of wisps chasing one creature.
 const LINE_GAP := 5.0
+## Lines cut for draw_text kept at most, as numbers in text change without end.
+const CACHED := 4096
 ## Cells each character takes, measured once (text_cells).
 static var _widths := {}
+## What is measured or cut once for each string drawn: the cells a shortcut's label takes
+## (key_cells), and a line cut for draw_text in the language of `_cut_in`.
+static var _key_cells := {}
+static var _cut := {}
+static var _cut_in := &""
 
 var world: World
 var picked: Array[StringName] = []
@@ -602,7 +609,12 @@ static func text_cells(s: String) -> float:
 ## half; ♥ and ♡ are drawn as pixel hearts a cell wide, ■ and □ as bar segments.
 func draw_text(at: Vector2, s: String, color: Color) -> void:
 	var x := at.x
-	for part in _hearts_split(Lang.singular(s)):
+	if _cut_in != Lang.active() or _cut.size() > CACHED:
+		_cut.clear()
+		_cut_in = Lang.active()
+	if not _cut.has(s):
+		_cut[s] = _hearts_split(Lang.singular(s))
+	for part: String in _cut[s]:
 		if part == "♥" or part == "♡":
 			_heart(
 				Vector2(x, at.y), part == "♥", color if part == "♥" else Color(Palette.DIM, color.a)
@@ -661,8 +673,10 @@ func draw_key(cell: Vector2, s: String, color := Palette.KEY) -> void:
 
 ## The cells a shortcut's label takes, at the font's doubled grid.
 static func key_cells(s: String) -> float:
-	var px := Fonts.pixel().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL).x
-	return ceilf(px / CELL.x * 2.0) / 2.0
+	if not _key_cells.has(s):
+		var px := Fonts.pixel().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL).x
+		_key_cells[s] = ceilf(px / CELL.x * 2.0) / 2.0
+	return _key_cells[s]
 
 
 ## Text at the font's own size, at the top of `cell`.

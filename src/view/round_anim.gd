@@ -66,9 +66,15 @@ func moving() -> bool:
 
 ## Drops what has faded by time `now`.
 func expire(now: float) -> void:
-	popups = popups.filter(func(p): return now - p.born < p.life)
-	flashes = flashes.filter(func(f): return now - f.born < (ZAP_LIFE if f.zap else FLASH_LIFE))
-	ghosts.assign(ghosts.filter(func(g): return now - g.born < Afterimage.LIFE))
+	for k in range(popups.size() - 1, -1, -1):
+		if now - popups[k].born >= popups[k].life:
+			popups.remove_at(k)
+	for k in range(flashes.size() - 1, -1, -1):
+		if now - flashes[k].born >= (ZAP_LIFE if flashes[k].zap else FLASH_LIFE):
+			flashes.remove_at(k)
+	for k in range(ghosts.size() - 1, -1, -1):
+		if now - ghosts[k].born >= Afterimage.LIFE:
+			ghosts.remove_at(k)
 
 
 ## Ends the round on world `w`, with nothing in flight.
