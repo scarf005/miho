@@ -410,9 +410,15 @@ oracle-text: rust import
 # Play the bot again, write tools/oracle/*.cfg, tools/oracle.expected and tools/text_oracle.expected, and print what the runs cover; only for a change of rules on purpose.
 oracle-record: rust import
     #!/usr/bin/env bash
-    set -uo pipefail
-    {{ godot }} --headless --path . -s tools/oracle.gd -- --record | rg -v '^(Initialize godot-rust|Godot Engine)'
-    {{ godot }} --headless --path . -s tools/text_oracle.gd -- --record | rg -v '^(Initialize godot-rust|Godot Engine)'
+    set -euo pipefail
+    for script in oracle text_oracle; do
+        log=$({{ godot }} --headless --path . -s "tools/$script.gd" -- --record 2>&1) || status=$?
+        rg -v '^(Initialize godot-rust|Godot Engine)' <<<"$log" || true
+        if [ "${status:-0}" -ne 0 ] || rg -q 'SCRIPT ERROR' <<<"$log"; then
+            echo "error: tools/$script.gd --record failed" >&2
+            exit 1
+        fi
+    done
 
 # Print the oracle hash of one save file that is not in the set; exits 1 for a save of another version.
 oracle-save path: rust import
