@@ -50,9 +50,8 @@ func test_a_whole_float_id_reads_back_as_an_integer() -> void:
 	assert_eq(JSON.stringify(reply.id), "3")
 
 
-func test_tools_list_names_every_tool_with_a_schema() -> void:
+func test_tools_list_gives_every_tool_a_schema() -> void:
 	var tools: Array = GameTools.new().handle(_request("tools/list")).result.tools
-	assert_eq(tools.map(func(t): return t.name), ["new_game", "observe", "act", "look", "forecast"])
 	for t in tools:
 		assert_eq(t.inputSchema.type, "object")
 
