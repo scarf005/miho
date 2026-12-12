@@ -7,10 +7,10 @@ extends RefCounted
 ## (World.vacant), never on the sky: with none the leap cannot be cast, nor
 ## while she is rooted. The landing is a step onto that tile (Walk.move and
 ## Walk.arrive: stairs, traps, mud), heard LOUD tiles but on mud, and lays her
-## scent there alone, so a hunter on her trail loses it. A wall right past the landing
-## takes one hit for each tile of the leap left, as a pushed creature's does (Fall.slam),
-## and the leaper none. The rest of the spell
-## is cast from the landing, unless she has left the storey or fallen. She
+## scent there alone, so a hunter on her trail loses it. The wall she runs into, past the
+## creatures and ponds she clears when she lands short of them, takes one hit for each tile
+## of the leap left before it, as a pushed creature's does (Fall.slam), and the leaper none.
+## The rest of the spell is cast from the landing, unless she has left the storey or fallen. She
 ## vents steam to fly: Compounds.STEAM of it lies on the tiles she leaves, from the
 ## one she starts on up to the third last. A tile's steam has the heat of its
 ## distance from the landing less 1 (`heat`), so it cools to fog before it spreads onto her.
@@ -87,7 +87,8 @@ static func cast(w: World, a: Actor, spell: Spell, dir: Vector2i) -> void:
 	if a.ailments.rooted > 0 or to == a.pos:
 		return
 	var depth := w.depth
-	var left := spell.leap() - Grid.cheb(a.pos, to)
+	var stop := a.pos + dir * (Forecast.ray(w, a.pos, dir).size() + 1)
+	var left := spell.leap() + 1 - Grid.cheb(a.pos, stop)
 	w.emit({t = &"leap", id = a.id, from = a.pos, to = to})
 	for i in Grid.cheb(a.pos, to) - 1:
 		var q: Vector2i = a.pos + dir * i
@@ -96,8 +97,8 @@ static func cast(w: World, a: Actor, spell: Spell, dir: Vector2i) -> void:
 	if w.depth != depth or not a.alive():
 		return
 	Hearing.noise(w, to, 0 if w.tile(to) == World.MUD else LOUD, WORD, a.faction == Actor.FOX, a.id)
-	if left > 0 and Fall.WALLS.has(w.tile(to + dir)):
-		Fall.slam(w, to + dir, left, a.id, a.faction == Actor.FOX)
+	if left > 0 and Fall.WALLS.has(w.tile(stop)):
+		Fall.slam(w, stop, left, a.id, a.faction == Actor.FOX)
 	if a.is_miho():
 		Scent.lay(w, to)
 		if Walk.arrive(w, a):
