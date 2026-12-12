@@ -534,8 +534,8 @@ msgstr "An elixir that makes one human waits atop the Sky Pavilion"
 msgid "아무 키나 눌러 시작"
 msgstr "Press any key to start"
 
-msgid "Enter 이어하기 · N 새로 시작"
-msgstr "Enter: continue · N: new game"
+msgid "%s 이어하기 · N 새로 시작"
+msgstr "%s: continue · N: new game"
 
 msgid "사람이 되었다"
 msgstr "became human"
@@ -2565,8 +2565,8 @@ msgstr "Left arrow"
 msgid "방향키 위"
 msgstr "Up arrow"
 
-msgid "방향키로 커서 이동 (Shift는 %d칸), Enter 걷기, 위험구역 키로 표시 (그 위에서 1-%d 반지름), Esc 끝"
-msgstr "Arrow keys move the cursor (Shift: %d tiles), Enter walks, the danger zone key marks (1-%d sets the radius there), Esc ends"
+msgid "방향키로 커서 이동 (Shift는 %d칸), %s 걷기, %s 위험구역 표시 (그 위에서 %s 반지름), %s 끝"
+msgstr "Arrow keys move the cursor (Shift: %d tiles), %s walks, %s marks a danger zone (%s sets the radius there), %s ends"
 
 msgid "번개"
 msgstr "Lightning"

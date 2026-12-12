@@ -52,8 +52,14 @@ const MOUSE := [
 const LOOK_FAR := 5
 const LOOK := [
 	"살피는 중",
-	"방향키로 커서 이동 (Shift는 %d칸), Enter 걷기, 위험구역 키로 표시 (그 위에서 1-%d 반지름), Esc 끝",
+	"방향키로 커서 이동 (Shift는 %d칸), %s 걷기, %s 위험구역 표시 (그 위에서 %s 반지름), %s 끝",
 ]
+
+
+## The label of the first key of `action`, or empty when it has none.
+static func first_key(action: StringName) -> String:
+	var keys := Keys.keys_of(action)
+	return Keys.label(keys[0]) if not keys.is_empty() else ""
 
 
 ## The rows of the page on a screen `width` cells wide.
@@ -65,7 +71,11 @@ static func rows(width: int) -> Array:
 		func(m): return [[Lang.t(m[0]), Palette.TEXT], [Lang.t(m[1]), Palette.DIM]]
 	)
 	var mice := _titled("마우스", _named(mouse))
-	var look: String = Lang.t(LOOK[1]) % [LOOK_FAR, Exclusions.MAX_RADIUS]
+	var radius := "%s~%s" % [first_key(&"pick_1"), first_key(&"pick_%d" % Exclusions.MAX_RADIUS)]
+	var look: String = (
+		Lang.t(LOOK[1])
+		% [LOOK_FAR, first_key(&"confirm"), first_key(&"exclude"), radius, first_key(&"cancel")]
+	)
 	var lines := Keywords.rows_of([[look, Palette.DIM]], _width(groups + [mice]) - INDENT)
 	groups.append(_titled(LOOK[0], lines.map(func(l): return [l[0] + [0.0]] + l.slice(1))))
 	groups.append(mice)

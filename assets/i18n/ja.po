@@ -534,8 +534,8 @@ msgstr "天上楼閣の頂上に人間になれる霊薬がある"
 msgid "아무 키나 눌러 시작"
 msgstr "何かキーを押して開始"
 
-msgid "Enter 이어하기 · N 새로 시작"
-msgstr "Enter 続ける · N 最初から"
+msgid "%s 이어하기 · N 새로 시작"
+msgstr "%s 続ける · N 最初から"
 
 msgid "사람이 되었다"
 msgstr "人間になった"
@@ -2565,8 +2565,8 @@ msgstr "左矢印キー"
 msgid "방향키 위"
 msgstr "上矢印キー"
 
-msgid "방향키로 커서 이동 (Shift는 %d칸), Enter 걷기, 위험구역 키로 표시 (그 위에서 1-%d 반지름), Esc 끝"
-msgstr "矢印キーでカーソル移動 (Shiftで%dマス)、Enterで歩く、危険区域キーで表示 (その上で1-%dで半径)、Escで終了"
+msgid "방향키로 커서 이동 (Shift는 %d칸), %s 걷기, %s 위험구역 표시 (그 위에서 %s 반지름), %s 끝"
+msgstr "矢印キーでカーソル移動 (Shiftで%dマス)、%sで歩く、%sで危険区域を表示 (その上で%sで半径)、%sで終了"
 
 msgid "번개"
 msgstr "雷"

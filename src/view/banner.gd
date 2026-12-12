@@ -78,7 +78,11 @@ static func _sure(touch: Touch) -> String:
 ## asks to erase it when `erasing`.
 static func title(pending: SaveGame, erasing: bool, touch: Touch) -> Array[String]:
 	var line := touch.say(
-		Lang.t("아무 키나 눌러 시작" if pending == null else "Enter 이어하기 · N 새로 시작"),
+		(
+			Lang.t("아무 키나 눌러 시작")
+			if pending == null
+			else Lang.t("%s 이어하기 · N 새로 시작") % HelpPage.first_key(&"confirm")
+		),
 		Lang.t("화면을 눌러 시작") if pending == null else ""
 	)
 	if erasing:
