@@ -100,7 +100,7 @@ func test_the_key_opens_the_commands_in_a_box_and_escape_closes_them() -> void:
 		assert_true(Cheat.NAME[DebugMenu.COMMANDS[i]].begins_with(names[i]), names[i])
 	assert_eq(names.size(), DebugMenu.COMMANDS.size())
 	var box := PanelView.frame(m.term)
-	assert_false(m.term.panel.get("opaque", false), "the game is still drawn")
+	assert_false(m.term.covered(), "the game is still drawn")
 	assert_true(box.size.x < m.term.cols, "map beside the box")
 	assert_true(box.end.y <= m.term.rows - 2, "the status rows under the box")
 	await _key(m, "Escape")

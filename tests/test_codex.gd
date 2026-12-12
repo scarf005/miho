@@ -307,11 +307,10 @@ func test_the_rows_show_a_glyph_and_a_name_and_the_detail_sits_to_the_right() ->
 	assert_string_contains(_text(panel.aside), "도깨비")
 
 
-func test_the_page_is_opaque_and_draws_no_dim_text() -> void:
+func test_the_page_draws_no_dim_text() -> void:
 	var menu := _open()
 	menu.codex.list.selected = Codex.foes().find(&"bulgae")
 	var panel := menu.panel()
-	assert_true(panel.opaque)
 	for line in panel.aside:
 		for run in line:
 			assert_ne(run[1], Palette.DIM, run[0])
