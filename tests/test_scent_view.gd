@@ -27,8 +27,8 @@ func _world() -> World:
 	return w
 
 
-func _main() -> Node:
-	var m: Node = load("res://src/view/main.tscn").instantiate()
+func _main() -> Main:
+	var m: Main = load("res://src/view/main.tscn").instantiate()
 	m.save_path = ""
 	add_child_autofree(m)
 	Keys.reset()

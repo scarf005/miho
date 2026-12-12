@@ -15,8 +15,8 @@ func _stage() -> World:
 	return w
 
 
-func _main(w: World) -> Node:
-	var m: Node = load("res://src/view/main.tscn").instantiate()
+func _main(w: World) -> Main:
+	var m: Main = load("res://src/view/main.tscn").instantiate()
 	m.save_path = ""
 	add_child_autofree(m)
 	m.new_run(1)

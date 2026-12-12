@@ -43,7 +43,7 @@ static func corner(room: Vector2i, texts: Array[Rect2]) -> Dictionary:
 
 func _ready() -> void:
 	super()
-	get_parent().panel_set.connect(_on_panel)
+	(get_parent() as Term).panel_set.connect(_on_panel)
 
 
 func _process(delta: float) -> void:
@@ -59,7 +59,7 @@ func _on_panel(shown: Dictionary) -> void:
 		return
 	var k: float = example.scale
 	scale = Vector2(k, k)
-	var corner := Vector2(get_parent().cols - beside(k) + 1.0, TOP)
+	var corner := Vector2((get_parent() as Term).cols - beside(k) + 1.0, TOP)
 	position = example.get("at", corner) * CELL
 	if example.entry != _entry:
 		_entry = example.entry

@@ -49,8 +49,8 @@ static func storey(seed_value: int, depth: int, skeleton := &"") -> World:
 
 ## A game scene that saves nothing and takes its runs' worlds from `world`. The seed makes
 ## the run its _ready starts one that has been built.
-static func main() -> Node:
-	var m: Node = load("res://src/view/main.tscn").instantiate()
+static func main() -> Main:
+	var m: Main = load("res://src/view/main.tscn").instantiate()
 	m.save_path = ""
 	m.make_world = world
 	seed(1)

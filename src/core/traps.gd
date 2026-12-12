@@ -106,7 +106,7 @@ static func _trap_event(w: World, e: Entity, kind: int) -> Dictionary:
 		return {
 			t = &"trap",
 			shot = e.id,
-			spell = e.spell.tag(),
+			spell = (e as Shot).spell.tag(),
 			at = e.pos,
 			kind = kind,
 			depth = w.depth

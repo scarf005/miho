@@ -51,8 +51,9 @@ func _process(delta: float) -> void:
 func show_scene(scene: Dictionary, rank := 0) -> void:
 	_scene = scene
 	_rank = rank
-	speed = get_parent().speed
-	still = get_parent().still
+	var t := get_parent() as Term
+	speed = t.speed
+	still = t.still
 	set_process(true)
 	visible = true
 	_begin()
