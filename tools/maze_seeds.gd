@@ -1,5 +1,6 @@
 extends SceneTree
-## Prints `<seed> <depth> <concept>` of the first runs that draw a 미궁, to capture one with `just shot`.
+## Prints `<seed> <depth> <concept>` of the first runs that draw a 미궁, to capture one with
+## `just shot`.
 ## godot --headless --path . -s tools/maze_seeds.gd
 
 const SEEDS := 40

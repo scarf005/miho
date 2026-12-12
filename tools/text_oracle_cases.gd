@@ -3,6 +3,9 @@ extends RefCounted
 ## now: the creature hover (Info.creature) and the log (Messages._render). Each case is built
 ## on a real world by the game's own code, then set by hand to the state it names.
 
+## The id of a creature that is not in the world: the log calls it 무언가.
+const GONE := 999
+
 static var _worlds := {}
 
 
@@ -137,10 +140,6 @@ static func states() -> Dictionary:
 	out.cooling = func(_w, a): a.magic.cooldown = 3
 	out.spent = func(_w, a): a.magic.mana = 0
 	return out
-
-
-## The id of a creature that is not in the world: the log calls it 무언가.
-const GONE := 999
 
 
 ## The facts of a round the log tells, as sequences rendered together: each kind of event for

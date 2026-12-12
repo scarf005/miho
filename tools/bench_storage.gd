@@ -9,10 +9,10 @@ const READS := 2000000
 class Flat:
 	extends RefCounted
 	var rooted := 0
-	var _hidden := 0
 	var through: int:
 		get:
 			return _hidden
+	var _hidden := 0
 
 
 class Part:

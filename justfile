@@ -151,8 +151,8 @@ strings:
 
 # Format and lint GDScript.
 lint:
-    gdformat --check src tests
-    gdlint src tests
+    gdformat --check src tests tools
+    gdlint src tests tools
 
 # Export the web build to build/web, with the version the title shows if one is given: just web 0.3.1
 web version="": rust-web

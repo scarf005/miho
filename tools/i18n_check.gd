@@ -1,7 +1,7 @@
 extends SceneTree
 ## Lists every Korean string literal under src/ that lacks an entry in one of
-## assets/i18n/*.po (English, Japanese), as `path:line: "text" (en.po)`, and exits 1 if there is one. A line
-## ending in `# i18n: keep` is left out; so is src/mcp, which talks to agents.
+## assets/i18n/*.po (English, Japanese), as `path:line: "text" (en.po)`, and exits 1 if there
+## is one. A line ending in `# i18n: keep` is left out; so is src/mcp, which talks to agents.
 ## godot --headless --path . -s tools/i18n_check.gd
 
 const ROOT := "res://src"

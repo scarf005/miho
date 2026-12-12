@@ -91,19 +91,19 @@ static func _vault_opens(w: World, gate: Vector2i) -> bool:
 static func measure(seeds: int, storey := Callable()) -> Dictionary:
 	if storey.is_null():
 		storey = _storey
-	var kinds_ := kinds()
+	var by_name := kinds()
 	var out := {}
-	for name: String in kinds_:
+	for name: String in by_name:
 		out[name] = {storeys = 0, present = 0, solvable = 0, stuck = []}
 	for seed_value in seeds:
 		for depth in range(1, World.FLOORS + 1):
 			var w: World = storey.call(seed_value * World.FLOORS + depth, depth)
-			for name: String in kinds_:
+			for name: String in by_name:
 				var row: Dictionary = out[name]
 				row.storeys += 1
-				for seal: Vector2i in kinds_[name].seals.call(w):
+				for seal: Vector2i in by_name[name].seals.call(w):
 					row.present += 1
-					if kinds_[name].opens.call(w, seal):
+					if by_name[name].opens.call(w, seal):
 						row.solvable += 1
 					else:
 						row.stuck.append("seed %d storey %d" % [seed_value, depth])
