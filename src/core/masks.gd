@@ -31,15 +31,9 @@ static func air(w: World) -> PackedByteArray:
 	return Grid.mask(w.tiles, _air)
 
 
-## The tiles a homing projectile may fly through: open air (World.open_air)
-## but closed doors.
+## World.open_air for every tile, which a homing projectile may fly through.
 static func fly(w: World) -> PackedByteArray:
-	return Grid.mask(
-		w.tiles,
-		_fly,
-		odd(w),
-		func(p): return w.open_air(p) and not (w.tile(p) == World.DOOR and w.opaque(p))
-	)
+	return Grid.mask(w.tiles, _fly, odd(w), w.open_air)
 
 
 ## World.opaque for every tile: only fire and gas change what the tile kind says.

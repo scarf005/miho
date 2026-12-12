@@ -59,10 +59,10 @@ static func fly(w: World, s: Shot, to: Vector2i) -> void:
 
 
 ## One tile of flight. Orbs burst on walls and closed doors; every projectile
-## strikes the creature it reaches; a wisp stops and hovers at a wall or after
-## Spell.RANGE tiles, chasing or not, and flies no more; a piercing one goes on
-## through creatures (Elements.pass_through), an armour-piercing one through a wall too
-## (Elements.bore).
+## strikes the creature it reaches; a wisp stops and hovers at a wall, a closed door (which
+## its fire sets alight) or after Spell.RANGE tiles, chasing or not, and flies no more; a
+## piercing one goes on through creatures (Elements.pass_through), an armour-piercing one
+## through a wall too (Elements.bore).
 static func step(w: World, s: Shot) -> void:
 	if s.turn > 0:
 		s.dir = Homing.steer(w, s)
@@ -74,12 +74,14 @@ static func step(w: World, s: Shot) -> void:
 	var to := s.pos + s.dir
 	if s.spell.bores() and Elements.bore(w, s, to):
 		to += s.dir
-	elif not w.open_air(to) or (s.spell.orb and w.tile(to) == World.DOOR and w.opaque(to)):
+	elif not w.open_air(to):
 		if s.spell.orb:
 			var struck := w.tile(to)
 			_burst(w, s)
 			Terrain.smash(w, s, to, struck)
 		else:
+			if s.spell.has(Cards.FIRE) and w.tile(to) == World.DOOR:
+				Terrain.ignite(w, to)
 			Elements.land(w, s)
 		return
 	var a := w.actor_at(to)

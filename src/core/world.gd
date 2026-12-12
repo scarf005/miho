@@ -355,9 +355,13 @@ func open_floor(p: Vector2i) -> bool:
 	return Tiles.walk[tile(p)] == 1
 
 
-## Projectiles can fly here: anywhere walkable, and over ponds and sky.
+## Projectiles and lines can enter here: anywhere walkable but a closed door that is not
+## burning, and over ponds and sky.
 func open_air(p: Vector2i) -> bool:
-	return open_floor(p) or tile(p) == POND or tile(p) == SKY
+	var t := tile(p)
+	if t == DOOR:
+		return burning.has(p)
+	return open_floor(p) or t == POND or t == SKY
 
 
 ## Walls (cracked too), closed doors, bamboo, reeds and pillars block sight, as does

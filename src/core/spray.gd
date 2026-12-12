@@ -346,7 +346,7 @@ static func line(w: World, from: Vector2i, dir: Vector2i, n: int, through: bool)
 		p += dir
 		if not Grid.inside(p):
 			break
-		if not _open(w, p):
+		if not w.open_air(p):
 			if w.tile(p) == World.VEIL:
 				out.append(p)
 			break
@@ -369,16 +369,12 @@ static func _jet(w: World, from: Vector2i, dir: Vector2i, level: int) -> Array[V
 	return out
 
 
-static func _open(w: World, p: Vector2i) -> bool:
-	return w.open_air(p) and not (w.tile(p) == World.DOOR and w.opaque(p))
-
-
 ## Where something thrown n tiles along `dir` lands: short of what it cannot
 ## fly into, or on the first creature.
 static func landing(w: World, from: Vector2i, dir: Vector2i, n: int) -> Vector2i:
 	var p := from
 	for i in n:
-		if not _open(w, p + dir):
+		if not w.open_air(p + dir):
 			break
 		p += dir
 		if w.actor_at(p) != null:
@@ -436,7 +432,7 @@ static func cleave(w: World, from: Vector2i, dir: Vector2i, n: int) -> Array[Vec
 				if Grid.inside(q):
 					out.append(q)
 			return out
-		if not _open(w, p):
+		if not w.open_air(p):
 			return out
 	return out
 

@@ -2,7 +2,7 @@ class_name Leap
 extends RefCounted
 ## 멀리뛰기 (Spell.LEAP): Miho leaps up to Spell.leap() tiles along one of the
 ## eight lines. She clears sky, ponds and creatures, and stops short of what a
-## projectile cannot fly over or a closed door, such as a wall or a lantern.
+## projectile cannot fly over (World.open_air), such as a wall, a closed door or a lantern.
 ## She lands on the farthest tile she clears that she can stand on
 ## (World.vacant), never on the sky: with none the leap cannot be cast, nor
 ## while she is rooted. The landing is a step onto that tile (Walk.move and
@@ -52,7 +52,7 @@ static func landing(w: World, from: Vector2i, dir: Vector2i, reach: int) -> Vect
 	var to := from
 	for i in range(1, reach + 1):
 		var p := from + dir * i
-		if not w.open_air(p) or w.tile(p) == World.DOOR:
+		if not w.open_air(p):
 			break
 		if w.vacant(p):
 			to = p
