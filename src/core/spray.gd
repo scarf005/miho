@@ -513,10 +513,19 @@ static func farthest_first(foes: Array[Actor], dir: Vector2i, from: Vector2i) ->
 	return foes
 
 
-## The spray reaches `a`: false when `a` takes nothing from it.
+## The spray reaches `a`: false when `a` takes nothing from it. Emits a `resist` event
+## when `a` takes in part of it (Elements.resisted).
 static func reaches(w: World, s: Shot, a: Actor) -> bool:
+	if not _meets(w, s, a):
+		return false
+	Elements.resisted(w, s.spell, a)
+	return true
+
+
+## Emits the `hit` event. False when `a` takes in all of the spray (Elements.absorbed).
+static func _meets(w: World, s: Shot, a: Actor) -> bool:
 	_tell(w, s, a)
-	return not Elements.absorbed(w, s, a)
+	return not (Elements.stops(w, s, a) and Elements.absorbed(w, s, a))
 
 
 ## A `hit` event, for the log to tell whose spell it was.
@@ -623,12 +632,12 @@ static func _compound(w: World, s: Shot, tiles: Array[Vector2i]) -> void:
 		if spell.has(Cards.EARTH) and Terrain.wall(w.tile(p)) and Terrain.breakable(w, p):
 			Terrain.hit(w, p)
 	for a in farthest_first(on(w, s, tiles), s.dir, at):
-		if not a.alive() or not reaches(w, s, a):
+		if not a.alive() or not _meets(w, s, a):
 			continue
 		for c in spell.compounds():
 			Compounds.strike(w, s, c, a, at)
-		if Compounds.calm(spell):
-			continue
-		if a.alive() and Elements.strike(w, s, a, spell.count(Cards.METAL)):
+		if Compounds.calm(spell) or not a.alive():
+			Elements.resisted(w, spell, a)
+		elif Elements.strike(w, s, a, spell.count(Cards.METAL)):
 			if spell.has(Cards.WATER) and a.alive():
 				w.push(a, s.dir, PLAIN_PUSH + spell.extra(Cards.WATER))
