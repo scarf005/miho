@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: extractions/setup-just@v3
       - uses: astral-sh/setup-uv@v6
+      - name: ripgrep
+        run: sudo apt-get install -y ripgrep
       - name: Godot
         run: |
           version=4.7.2
@@ -36,7 +38,8 @@ jobs:
         run: just test-check
 
   build:
-    runs-on: ubuntu-latest
+    # Playwright 1.52 has no Chromium for ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/web
