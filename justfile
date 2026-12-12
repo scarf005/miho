@@ -1,7 +1,8 @@
 godot := env_var_or_default("GODOT", "godot")
 web_port := env_var_or_default("WEB_PORT", "4180")
+# The nightly Rust of the web build, here and in CI (.github/actions/web).
+nightly := env_var_or_default("MIHO_NIGHTLY", "nightly-2026-05-03")
 # Emscripten 4.0.20, the version the Godot 4.7.2 web templates are built with.
-nightly := env_var_or_default("MIHO_NIGHTLY", "nightly")
 emsdk := env_var_or_default("MIHO_EMSDK", data_directory() / "emsdk-4.0.20")
 template_src := env_var_or_default("MIHO_GODOT_SRC", data_directory() / "godot-4.7.2-src")
 template := env_var_or_default("MIHO_WEB_TEMPLATE", data_directory() / "miho-web-template.zip")
@@ -26,7 +27,8 @@ rust-web:
 import:
     #!/usr/bin/env bash
     set -uo pipefail
-    out=build/test
+    # Keep the import marks in .godot: removing .godot removes them too, and the next run imports again.
+    out=.godot/miho
     mkdir -p "$out"
     # The import is slow, and only a changed list of script classes or a changed asset needs it.
     classes=$(rg --sort path '^(class_name|extends|@tool|@abstract)' src tests tools addons)
@@ -72,6 +74,9 @@ test *files: rust import
     set -uo pipefail
     out=build/test
     mkdir -p "$out"
+    # Run one `just test` at a time in a checkout, because the shards of every run use build/test.
+    exec 9>"$out/lock"
+    flock -n 9 || { echo "waiting for another \`just test\` in this checkout" >&2; flock 9; }
     touch "$out/times"
     for f in {{ files }}; do
         [ -f "$f" ] || { echo "error: no test script $f" >&2; exit 1; }

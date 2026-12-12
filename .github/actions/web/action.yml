@@ -12,7 +12,7 @@ runs:
       run: |
         echo "GODOT_VERSION=4.7.2" >> "$GITHUB_ENV"
         echo "EMSDK_VERSION=4.0.20" >> "$GITHUB_ENV"
-        echo "MIHO_NIGHTLY=nightly-2026-05-03" >> "$GITHUB_ENV"
+        echo "MIHO_NIGHTLY=$(just --evaluate nightly)" >> "$GITHUB_ENV"
         echo "MIHO_EMSDK=$HOME/emsdk" >> "$GITHUB_ENV"
         echo "MIHO_WEB_TEMPLATE=$HOME/miho-web-template.zip" >> "$GITHUB_ENV"
     # Almost all of the build is std and the Rust crates. The toolchain is
