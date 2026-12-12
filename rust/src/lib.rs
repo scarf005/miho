@@ -11,6 +11,8 @@
 use godot::classes::RandomNumberGenerator;
 use godot::prelude::*;
 
+mod map_draw;
+
 struct MihoNative;
 
 #[gdextension]

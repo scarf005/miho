@@ -4,13 +4,32 @@ extends RefCounted
 ## flickering, tiles out of sight from memory in dim blue, and on them the projectiles,
 ## creatures and marks.
 
+static var _paint: MapDraw
+
 var _term: Term
 var _lanterns: Array[Dictionary] = []
 var _shot_light := {}
+## The canvas items of the map behind the term's own drawing: the black under it, and the
+## tiles, with what they showed when they were last drawn (draw_tiles).
+var _back := RenderingServer.canvas_item_create()
+var _tiles := RenderingServer.canvas_item_create()
+var _size := Vector2.ZERO
+var _shown := []
 
 
 func _init(of: Term) -> void:
 	_term = of
+	for k in 2:
+		var item: RID = [_back, _tiles][k]
+		RenderingServer.canvas_item_set_parent(item, of.get_canvas_item())
+		RenderingServer.canvas_item_set_draw_behind_parent(item, true)
+		RenderingServer.canvas_item_set_draw_index(item, k - 2)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		RenderingServer.free_rid(_back)
+		RenderingServer.free_rid(_tiles)
 
 
 ## Finds the flames of world `w`: lanterns, what glows and what burns.
@@ -76,122 +95,121 @@ func field(shots: Dictionary) -> PackedVector3Array:
 	return out
 
 
-## Draws every tile Miho knows under `light`; `me_pos` is where the night light is.
-func draw_tiles(light: PackedVector3Array, me_pos: Vector2i) -> void:
+## Shows the map's canvas items, or hides them under a page or with no world.
+func show(shown: bool) -> void:
+	for item in [_back, _tiles]:
+		RenderingServer.canvas_item_set_visible(item, shown)
+	if shown and _size != _term.size:
+		_size = _term.size
+		RenderingServer.canvas_item_clear(_back)
+		RenderingServer.canvas_item_add_rect(_back, Rect2(Vector2.ZERO, _size), Palette.VOID)
+
+
+## Draws every tile Miho knows under `light`, shaken by `shake`; `me_pos` is where the night
+## light is. The tiles are drawn again only when what they show has changed.
+func draw_tiles(light: PackedVector3Array, me_pos: Vector2i, shake: Vector2) -> void:
 	var t := _term
-	var world := t.world
-	var vis := t.vis
-	var tints := t.tints
-	var zone := t.zone
-	var known_only := t.debug.is_empty()
-	var below := Storeys.below(world)
-	var items := Palette.items(world)
-	for i in world.tiles.size():
-		var p := Grid.at(i)
-		if world.known[i] == 0 and vis[i] == 0 and known_only or not t.in_view(p):
-			continue
-		var tile := world.tiles[i]
-		var spec: Array = Palette.TILES[tile]
-		var glyph: String = spec[0]
-		var fg: Color = spec[1]
-		var bg: Color = spec[2]
-		if world.bodies.has(p) and world.bodies[p].met:
-			glyph = Palette.BODY[0]
-			fg = Palette.BODY[1]
-		var item: Array = items.get(p, [])
-		if not item.is_empty():
-			glyph = item[0]
-			fg = item[1]
-			bg = item[2] if item.size() > 2 else bg
-		var fire := vis[i] == 1 and world.burning.has(p)
-		if fire:
-			var k := flicker(i * 1.7, true)
-			var flame: Array = (
-				Palette.FIERCE_BURNING if Tiles.fierce[tile] == 1 else Palette.BURNING
-			)
-			glyph = flame[0]
-			fg = Color(flame[1] * (0.7 + 0.4 * k), 1.0)
-			bg = Color(flame[2] * k, 1.0)
-		var hot := not fire and vis[i] == 1 and world.hot.has(p)
-		if hot:
-			glyph = Palette.HOT[0]
-			fg = Palette.HOT[1]
-			bg = Palette.HOT[2]
-		if vis[i] == 1:
-			var l := light[i]
-			var d := Grid.cheb(p, me_pos)
-			if d <= World.NIGHT[0]:
-				l += Palette.NIGHT * (1.0 - d / 3.0)
-			if (
-				tile != World.LANTERN
-				and tile != World.SKY
-				and not fire
-				and not hot
-				and item.size() < 3
-			):
-				fg = _lit(fg, l, 0.18)
-				bg = _lit(bg, l, 0.0) + Color(l.x, l.y, l.z) * 0.06
-		elif world.dim[i] == 1:
-			fg = fg * 0.3 + Palette.STARLIGHT
-			bg = (
-				bg * 0.22 + Palette.STARLIGHT * 0.4
-				if item.size() < 3
-				else Color(item[2] * 0.5, 1.0)
-			)
-		else:
-			var v := fg.get_luminance()
-			fg = (
-				Palette.MEMORY_FG * (0.6 + v * 0.6)
-				if item.size() < 3
-				else Color(item[1] * 0.6, 1.0)
-			)
-			bg = Palette.MEMORY_BG if item.size() < 3 else Color(item[2] * 0.5, 1.0)
-		var sunk := tile == World.SKY and below.size() > i and below[i] != World.SKY
-		glyph = " " if sunk else glyph
-		if vis[i] == 1 and world.gas.has(p):
-			var g: Vector2i = world.gas[p]
-			var glow := clampf(0.35 + Light.level(light[i]), 0.35, 1.0)
-			var gas: Color = Palette.GAS[g.x][1] * glow
-			var k := Palette.gas_alpha(g.y)
-			bg = bg.lerp(Color(gas, 1.0), k)
-			fg = fg.lerp(Color(gas, 1.0), k * 0.5)
-		var grain := 0.92 + 0.16 * fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
-		fg *= grain
-		bg *= grain
-		var tint: Color = tints.get(p, Color(0, 0, 0, 0))
-		bg = bg.lerp(Color(tint, 1.0), tint.a)
-		var cell := t.cell_of(p)
-		if zone.has(p):
-			bg = bg.lerp(Palette.ZONE, 0.18)
-		if t.zone_centres.has(p):
-			glyph = Palette.ZONE_MARK
-			fg = Palette.ZONE
-		t.draw_rect(Rect2(cell * Term.CELL, Term.CELL), bg)
-		if sunk:
-			t.draw_texture(Dither.of(below[i]), cell * Term.CELL, Palette.BELOW)
-		t.draw_glyph(cell, glyph, fg)
-		if zone.has(p):
-			_outline(p, cell)
-
-
-## Draws a line along each side of tile p that borders a tile outside the zone.
-func _outline(p: Vector2i, cell: Vector2) -> void:
-	var line := Color(Palette.ZONE, 0.7)
-	var a := cell * Term.CELL
-	var c := [a, a + Vector2(Term.CELL.x, 0), a + Term.CELL, a + Vector2(0, Term.CELL.y)]
-	for side: Array in [
-		[Vector2i.UP, 0, 1], [Vector2i.RIGHT, 1, 2], [Vector2i.DOWN, 3, 2], [Vector2i.LEFT, 0, 3]
-	]:
-		if not _term.zone.has(p + side[0]):
-			_term.draw_line(c[side[1]], c[side[2]], line, 2.0)
-
-
-static func _lit(c: Color, l: Vector3, floor_level: float) -> Color:
-	return Color(
-		c.r * clampf(floor_level + l.x, 0.0, 1.6),
-		c.g * clampf(floor_level + l.y, 0.0, 1.6),
-		c.b * clampf(floor_level + l.z, 0.0, 1.6)
+	var w := t.world
+	RenderingServer.canvas_item_set_transform(_tiles, Transform2D(0.0, shake))
+	var below := Storeys.below(w)
+	# The arrays and dictionaries change in place, so their hashes stand for them.
+	var shown := [
+		w,
+		hash(t.vis),
+		hash(w.tiles),
+		hash(w.known),
+		hash(w.dim),
+		w.burning.hash(),
+		w.hot.hash(),
+		w.gas.hash(),
+		w.bodies.hash(),
+		w.sites.hash(),
+		w.peaches.hash(),
+		[w.elixir, w.down, w.stairs],
+		hash(below),
+		t.tints.hash(),
+		t.zone.hash(),
+		t.zone_centres.hash(),
+		t.debug.is_empty(),
+		[t.cam, t.side, t.cols, t.rows, t.foot],
+		me_pos,
+		hash(light),
+		t.sway if not w.burning.is_empty() else 0.0,
+	]
+	if shown == _shown:
+		return
+	_shown = shown
+	RenderingServer.canvas_item_clear(_tiles)
+	_painter().draw(
+		{
+			canvas = _tiles,
+			width = Grid.W,
+			tiles = w.tiles,
+			known = w.known,
+			vis = t.vis,
+			dim = w.dim,
+			known_only = t.debug.is_empty(),
+			cam = t.cam,
+			view = t.map_view(),
+			side = t.side,
+			me = me_pos,
+			light = light,
+			sway = t.sway,
+			below = below,
+			items = Palette.items(w),
+			bodies = w.bodies.keys().filter(func(p): return w.bodies[p].met),
+			burning = w.burning,
+			hot = w.hot,
+			gas = w.gas,
+			tints = t.tints,
+			zone = t.zone,
+			centres = t.zone_centres,
+		}
 	)
+
+
+## What draws the tiles (MapDraw), given the tables of Palette and Tiles once.
+static func _painter() -> MapDraw:
+	if _paint != null:
+		return _paint
+	_paint = MapDraw.new()
+	var grain := PackedFloat32Array()
+	for i in Grid.W * Grid.H:
+		grain.append(0.92 + 0.16 * fposmod(sin(i * 12.9898) * 43758.5453, 1.0))
+	var tiles := []
+	tiles.resize(Palette.TILES.keys().max() + 1)
+	for k: int in Palette.TILES:
+		tiles[k] = Palette.TILES[k]
+	var gas_alpha := PackedFloat64Array()
+	for n in Gas.MAX + 1:
+		gas_alpha.append(Palette.gas_alpha(n))
+	_paint.setup(
+		{
+			font = Fonts.pixel(),
+			tiles = tiles,
+			fierce = Tiles.fierce,
+			dither = range(tiles.size()).map(Dither.of),
+			grain = grain,
+			gas_color =
+			PackedColorArray(range(Palette.GAS.size()).map(func(k): return Palette.GAS[k][1])),
+			gas_alpha = gas_alpha,
+			body = Palette.BODY,
+			burning = Palette.BURNING,
+			fierce_burning = Palette.FIERCE_BURNING,
+			hot = Palette.HOT,
+			zone_mark = Palette.ZONE_MARK,
+			night = Palette.NIGHT,
+			night_radius = World.NIGHT[0],
+			starlight = Palette.STARLIGHT,
+			memory_fg = Palette.MEMORY_FG,
+			memory_bg = Palette.MEMORY_BG,
+			below = Palette.BELOW,
+			zone = Palette.ZONE,
+			lantern = World.LANTERN,
+			sky = World.SKY,
+		}
+	)
+	return _paint
 
 
 ## Draws `shots` with their trails, `actors` and the game's marks over the tiles.

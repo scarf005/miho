@@ -352,11 +352,14 @@ func world_actors() -> Dictionary:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
+	# Under a panel without a box, draw no game, only a touch HUD out beside it.
+	var game := world != null and not covered()
+	layer.show(game)
+	if not game:
+		draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
 	if world == null:
 		return
-	# Under a panel without a box, draw no game, only a touch HUD out beside it.
-	if not covered():
+	if game:
 		_draw_game()
 	elif bar is TouchHud and not replay:
 		bar.draw(self)
@@ -375,13 +378,14 @@ func covered() -> bool:
 
 func _draw_game() -> void:
 	# Only the map shakes: the sidebar, the log and the status rows are drawn after it is put back.
-	draw_set_transform(Shake.offset(time - shook))
+	var shake := Shake.offset(time - shook)
+	draw_set_transform(shake)
 	var shots := anim.shots if anim.playing else _world_shots()
 	var light := layer.field(shots)
 	var actors := anim.actors if anim.playing else world_actors()
 	var me := world.player()
 	var me_pos: Vector2i = actors[me.id].pos if actors.has(me.id) else me.pos
-	layer.draw_tiles(light, me_pos)
+	layer.draw_tiles(light, me_pos, shake)
 	TermMarks.telegraphs(self, actors)
 	if not replay:
 		TermMarks.scent(self)
