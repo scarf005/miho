@@ -250,3 +250,19 @@ func test_ctrl_pressed_and_let_go_alone_binds_on_the_key_page() -> void:
 	m._unhandled_input(e)
 	assert_eq(Keys.keys_of(&"unpick"), ["Ctrl"] as Array[String])
 	assert_false(m.menu.waiting)
+
+
+func test_enter_on_a_spell_in_the_spellbook_aims_as_its_slot_key_does() -> void:
+	var m := _main()
+	m.settings.spells = {&"slot_1": Spell.make([m.world.cards[0]]).key()}
+	m.look.hover = Vector2i(-1, -1)
+	_key(m, "Q")
+	var aimed: Vector2i = m.look.hover
+	assert_true(Grid.inside(aimed), "the slot key aims")
+	m.casting.forget()
+	m.look.hover = Vector2i(-1, -1)
+	m.panels.open(&"spells")
+	_key(m, "Enter")
+	assert_eq(m.panels.overlay, &"")
+	assert_false(m.casting.picked.is_empty())
+	assert_eq(m.look.hover, aimed)

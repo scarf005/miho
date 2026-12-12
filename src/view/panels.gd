@@ -57,6 +57,7 @@ func input(event: InputEvent) -> void:
 			close()
 			m.casting.clear()
 			m.casting.recall(menu.chosen.key())
+			m.casting.aim()
 			return
 		&"restart":
 			close()
