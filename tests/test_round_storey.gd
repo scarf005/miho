@@ -14,8 +14,8 @@ func _world() -> World:
 	return w
 
 
-func _leap() -> Dictionary:
-	return {t = &"cast", spells = [{cards = LEAP, dir = E}]}
+func _leap(more := []) -> Dictionary:
+	return {t = &"cast", spells = [{cards = LEAP, dir = E}] + more}
 
 
 func test_a_leap_onto_the_stairs_ends_the_round_as_a_step_onto_them_does() -> void:
@@ -45,3 +45,12 @@ func test_a_fall_through_a_burnt_plank_ends_the_round_on_the_storey_below() -> v
 	assert_eq(w.depth, 4)
 	assert_eq(w.round_no, below.round_no, "storey 4's clock does not run")
 	assert_eq(w.rounds, rounds)
+
+
+func test_casts_no_spell_and_spends_no_tail_after_a_leap_onto_the_stairs() -> void:
+	var w := _world()
+	w.stairs = ME + E * 3
+	var events := w.act(_leap([{cards = [Cards.FOX], dir = Vector2i.UP}]))
+	assert_eq(w.depth, 6)
+	assert_false(events.any(func(e): return e.t == &"spawn"), "no wisp on the new storey")
+	assert_eq(w.tails, w.max_tails())

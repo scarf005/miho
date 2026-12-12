@@ -12,7 +12,8 @@ extends RefCounted
 
 ## Runs one round of `action` and returns the events the view animates. When Miho leaves
 ## the storey by any way (the stairs, a leap, a fall), the round stops there: none of the
-## rest runs on the storey she comes to.
+## rest runs on the storey she comes to. No spell after the one that took her off it, or
+## killed her, is cast or paid for.
 static func run(w: World, action: Dictionary) -> Array[Dictionary]:
 	w.events = []
 	w.heard = []
@@ -49,6 +50,8 @@ static func run(w: World, action: Dictionary) -> Array[Dictionary]:
 			Guise.dispel(w, me, action.kind)
 		&"cast":
 			for one: Dictionary in action.spells:
+				if not me.alive() or w.depth != storey:
+					break
 				var spell := Spell.make(one.cards)
 				w.tails -= Cheat.cost(w, spell)
 				Cast.cast(w, me, spell, one.dir)
