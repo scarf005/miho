@@ -38,14 +38,24 @@ import:
         printf '%s\n' "$classes" > "$out/classes"
     fi
 
-# Start the game off the desktop, muted, for a few seconds and fail on any script error.
+# Start the game off the desktop, muted, with a profile of its own in build/launch-check: show the
+# title for 120 frames, then start a new run and play a few rounds. Exit 1 on any engine or script error.
 launch-check: rust import
     #!/usr/bin/env bash
     set -uo pipefail
+    d=$PWD/build/launch-check
+    mkdir -p "$d/data" "$d/config"
+    touch "$d/start"
     # gamescope does not pass on the exit status of what it runs.
-    log=$(timeout 40 gamescope --backend headless -W 1280 -H 720 -w 1280 -h 720 -- sh -c '{{ godot }} --audio-driver Dummy --path . --quit-after 120; echo "game-exit=$?"' 2>&1)
-    if rg 'SCRIPT ERROR' <<<"$log" | sort -u | rg .; then exit 1; fi
-    rg -q 'game-exit=0' <<<"$log" || { echo "error: the game did not start or exit cleanly" >&2; exit 1; }
+    log=$(XDG_DATA_HOME=$d/data XDG_CONFIG_HOME=$d/config timeout 90 \
+        gamescope --backend headless -W 1280 -H 720 -w 1280 -h 720 -- sh -c '
+            {{ godot }} --audio-driver Dummy --path . --quit-after 120; echo "title-exit=$?"
+            {{ godot }} --audio-driver Dummy --path . -- --shot="$0/play.png" --seed=3 --keys=Space,walk:3,Period,Period
+            echo "play-exit=$?"' "$d" 2>&1)
+    # Allow only the line Godot prints for the resources still loaded when a script quits the game.
+    if rg '^(SCRIPT )?ERROR' <<<"$log" | rg -v '^ERROR: [0-9]+ resources still in use at exit' | sort -u | rg .; then exit 1; fi
+    rg -q 'title-exit=0' <<<"$log" || { echo "error: the game did not start or exit cleanly" >&2; exit 1; }
+    rg -q 'play-exit=0' <<<"$log" && [ "$d/play.png" -nt "$d/start" ] || { echo "error: a new run did not play" >&2; exit 1; }
 
 # Play on the desktop.
 run: rust import
