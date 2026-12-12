@@ -388,7 +388,7 @@ oracle: rust import
     echo "oracle ok: $(tail -n 1 build/oracle.out)"
     just oracle-text
 
-# Hash the game's text (spells, 도감, glossary, tile and creature hovers) in Korean and English and compare with tools/text_oracle.expected; names the groups that differ, exits 1.
+# Hash the game's text (spells, 도감, glossary, tile and creature hovers) in every language of Lang.NAMES and compare with tools/text_oracle.expected; names the groups that differ, exits 1.
 oracle-text: rust import
     #!/usr/bin/env bash
     set -uo pipefail
