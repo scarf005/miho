@@ -10,7 +10,9 @@ extends RefCounted
 ## rounds, and a kill gives one back. Each storey climbed gives back one health.
 
 
-## Runs one round of `action` and returns the events the view animates.
+## Runs one round of `action` and returns the events the view animates. When Miho leaves
+## the storey by any way (the stairs, a leap, a fall), the round stops there: none of the
+## rest runs on the storey she comes to.
 static func run(w: World, action: Dictionary) -> Array[Dictionary]:
 	w.events = []
 	w.heard = []
@@ -18,6 +20,7 @@ static func run(w: World, action: Dictionary) -> Array[Dictionary]:
 	if not w.can(action) or Cheat.handled(w, action) or Elixir.handled(w, action):
 		return w.events
 	var me := w.player()
+	var storey := w.depth
 	_regrow(w)
 	var alight := w.burning.keys()
 	Status.lapse(w, me, &"stunned")
@@ -32,7 +35,6 @@ static func run(w: World, action: Dictionary) -> Array[Dictionary]:
 			elif w.tile(to) == World.DOOR:
 				Terrain.open_door(w, me, to)
 			else:
-				var storey := w.depth
 				if foe != null:
 					Walk.move(w, foe, me.pos)
 				Walk.move(w, me, to)
@@ -40,8 +42,7 @@ static func run(w: World, action: Dictionary) -> Array[Dictionary]:
 					Fall.traded(w, foe, me, storey)
 				if w.depth == storey:
 					Scent.lay(w, to)
-					if Walk.arrive(w, me):
-						return w.events
+					Walk.arrive(w, me)
 		&"close":
 			Terrain.close_door(w, me, me.pos + action.dir)
 		&"dispel":
@@ -51,20 +52,26 @@ static func run(w: World, action: Dictionary) -> Array[Dictionary]:
 				var spell := Spell.make(one.cards)
 				w.tails -= Cheat.cost(w, spell)
 				Cast.cast(w, me, spell, one.dir)
-	Flight.phase(w)
-	Mind.heaven_phase(w)
-	Terrain.burn(w, alight)
-	Compounds.tick(w)
-	Gas.tick(w)
-	Status.tick(w)
-	Vault.tick(w)
-	EventRooms.tick(w)
-	Statues.tick(w)
-	Guise.tick(w)
-	Lure.tick(w)
-	end(w)
-	w.sense()
-	Raise.tick(w)
+	var phases: Array[Callable] = [
+		Flight.phase,
+		Mind.heaven_phase,
+		func(_w): Terrain.burn(w, alight),
+		Compounds.tick,
+		Gas.tick,
+		Status.tick,
+		Vault.tick,
+		EventRooms.tick,
+		Statues.tick,
+		Guise.tick,
+		Lure.tick,
+		end,
+		func(_w): w.sense(),
+		Raise.tick,
+	]
+	for phase in phases:
+		if w.depth != storey:
+			break
+		phase.call(w)
 	return w.events
 
 
