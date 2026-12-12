@@ -381,6 +381,7 @@ func _pick_at(main: Node, p: Vector2i) -> void:
 
 func _give_up(main: Node) -> void:
 	ask = {}
+	main.look.stop()
 	_again(main)
 
 

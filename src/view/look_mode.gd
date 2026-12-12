@@ -107,10 +107,21 @@ func at(tile: Vector2i) -> void:
 	hover = tile
 	hover_card = &""
 	hover_status = false
+	_watch()
 	m.refresh()
 
 
 ## Ends look mode; the cursor goes back to the pointer.
 func stop() -> void:
 	active = false
+	_watch()
 	Preview.point(m, m.mouse())
+
+
+## The camera keeps the cursor in view while the keys move it, in look mode or while a debug
+## command waits for a pick, and Miho otherwise.
+func _watch() -> void:
+	var keyed: bool = active or m.menu.debug.asking()
+	m.term.focus = hover if keyed else Vector2i(-1, -1)
+	if m.world != null:
+		m.term.follow(m.term.watched(m.world))

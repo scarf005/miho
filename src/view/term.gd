@@ -100,6 +100,9 @@ var cols := 40
 var rows := 18
 ## The map tile drawn at the map area's top-left; negative centres a small map.
 var cam := Vector2i.ZERO
+## Set by the game: the tile the camera keeps in view in place of Miho's, the cursor the keys
+## move, or (-1, -1).
+var focus := Vector2i(-1, -1)
 ## Set by the touch screen: the camera keeps Miho in the middle of the map area as
 ## far as the map's edges allow, instead of only keeping her off the area's edges.
 var centred := false
@@ -158,12 +161,17 @@ func fit(view: Vector2, zoom: float, origin := Vector2.ZERO) -> void:
 	scale = Vector2(k, k)
 	position = origin + ((view - size * k) / 2.0).round()
 	if world != null:
-		follow(world.player().pos)
+		follow(watched(world))
 
 
 ## Map tiles the map area holds across and down.
 func map_view() -> Vector2i:
 	return Vector2i(cols - side.x, rows - foot)
+
+
+## The tile the camera keeps in view in `w`: `focus`, else Miho's.
+func watched(w: World) -> Vector2i:
+	return focus if Grid.inside(focus) else w.player().pos
 
 
 ## Moves the camera only as far as needed to keep p a few tiles from the map
@@ -236,7 +244,7 @@ func show_world(w: World) -> void:
 	world = w
 	vis = w.seen
 	veiled = Hat.unseen(w)
-	follow(w.player().pos)
+	follow(watched(w))
 	anim.settle(w)
 	layer.light_up(w)
 	queue_redraw()
