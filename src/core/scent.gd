@@ -74,13 +74,19 @@ static func ahead(w: World, a: Actor, steps: int) -> Vector2i:
 
 
 ## The neighbour of `from` `a` can step to with the freshest scent, or `from` when none is
-## fresher.
+## fresher. It keeps off fire that would burn it (Bestiary.fireproof).
 static func _fresher(w: World, a: Actor, from: Vector2i) -> Vector2i:
+	var fireproof := Bestiary.fireproof(a.nature_kind())
 	var best := from
 	var best_stamp := w.scent[Grid.index(from)]
 	for d in Grid.DIRS:
 		var p := from + d
-		if not Grid.inside(p) or not w.vacant(p) or w.burning.has(p) or Traps.bars(w, a, p):
+		if (
+			not Grid.inside(p)
+			or not w.vacant(p)
+			or (w.burning.has(p) and not fireproof)
+			or Traps.bars(w, a, p)
+		):
 			continue
 		var stamp := w.scent[Grid.index(p)]
 		if stamp > best_stamp and w.round_no + 1 - stamp <= reach(w, p):

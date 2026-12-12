@@ -278,14 +278,16 @@ static func _leaps(plan: Dictionary) -> bool:
 
 
 ## A leap towards `foe` in line with `a`, when it lands short of the foe, on a
-## tile free of fire, of hot ground that would sear it and of plates it keeps off.
+## tile free of fire that would burn it (Bestiary.fireproof), of hot ground that would sear
+## it and of plates it keeps off.
 static func _leap(w: World, a: Actor, spell: Spell, foe: Actor) -> Dictionary:
 	var dir := Grid.line_dir(a.pos, foe.pos)
 	if dir == Vector2i.ZERO or a.ailments.rooted > 0:
 		return {}
 	var to := Leap.landing(w, a.pos, dir, spell.leap())
 	var hot := w.hot.has(to) and not Compounds.spared(a)
-	var safe := not (w.burning.has(to) or hot or Traps.bars(w, a, to))
+	var burns := w.burning.has(to) and not Bestiary.fireproof(a.nature_kind())
+	var safe := not (burns or hot or Traps.bars(w, a, to))
 	if to != a.pos and safe and Grid.cheb(a.pos, to) < Grid.cheb(a.pos, foe.pos):
 		return {cards = spell.cards, dir = dir}
 	return {}
