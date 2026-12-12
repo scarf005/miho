@@ -203,7 +203,6 @@ func test_the_moon_lights_no_vent_but_those_outside() -> void:
 	var p := Vector2i(30, 14)
 	assert_false(w.lit(p))
 	w.vents[p] = Gas.FOG
-	w._changed()
 	assert_false(w.lit(p))
 
 

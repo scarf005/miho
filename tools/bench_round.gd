@@ -16,7 +16,6 @@ func _init() -> void:
 		for y in range(bank.position.y, bank.end.y):
 			for x in range(bank.position.x, bank.end.x):
 				Gas.put(w, Vector2i(x, y), Gas.FOG, Gas.MAX)
-		w._changed()
 		var t := Time.get_ticks_usec()
 		Flight.phase(w)
 		cost.shots += Time.get_ticks_usec() - t
@@ -37,7 +36,7 @@ func _init() -> void:
 		w.sense()
 		cost.sense += Time.get_ticks_usec() - t
 		t = Time.get_ticks_usec()
-		w._changed()
+		w._light_of = []
 		w.light()
 		cost.light += Time.get_ticks_usec() - t
 	for k in cost:

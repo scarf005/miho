@@ -271,7 +271,6 @@ func test_the_opaque_mask_agrees_with_opaque_on_every_tile_with_gas_about() -> v
 	Gas.put(w, MID, Gas.SMOKE, 6)
 	Gas.put(w, MID + Vector2i.DOWN, Gas.STEAM, Gas.OPAQUE)
 	w.burning[MID + Vector2i.LEFT] = 2
-	w._changed()
 	var mask := w.opaque_mask()
 	for i in mask.size():
 		assert_eq(mask[i] == 1, w.opaque(Grid.at(i)), str(Grid.at(i)))

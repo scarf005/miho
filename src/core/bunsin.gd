@@ -46,7 +46,6 @@ static func cast(w: World, caster: Actor, spell: Spell, dir: Vector2i) -> bool:
 		return false
 	if open(w, caster.pos + dir):
 		FloorGen.spawn(w, Cards.BUNSIN, caster.pos + dir).magic.imprint.assign(caster.magic.imprint)
-		w._changed()
 		cap(w)
 	return true
 
@@ -60,5 +59,4 @@ static func cap(w: World) -> void:
 		old.hp = 0
 		old.magic.intent.clear()
 		w.emit({t = &"die", id = old.id, at = old.pos, foe = false, gone = true})
-		w._changed()
 		Mind.forget(w, old)

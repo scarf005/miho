@@ -91,7 +91,6 @@ static func ignite(w: World, a: Actor, wild := false) -> void:
 	if a.ailments.alight <= 0:
 		w.emit({t = &"alight", id = a.id, at = a.pos, rounds = ALIGHT})
 	a.ailments.alight = ALIGHT
-	w._changed()
 
 
 ## Frost reaches `a`: it is frozen and rooted for `n` rounds, twice that when
@@ -184,5 +183,4 @@ static func _thaw(w: World, a: Actor) -> void:
 
 static func _quench(w: World, a: Actor) -> void:
 	a.ailments.alight = 0
-	w._changed()
 	w.emit({t = &"quench", id = a.id, at = a.pos})

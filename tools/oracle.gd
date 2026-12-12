@@ -71,7 +71,7 @@ const WORLD_VARS: Array[String] = [
 	"scent",
 ]
 const WORLD_SKIPPED: Array[String] = [
-	"events", "rng", "_light", "_light_dirty", "_lit", "_fov", "_opaque", "_shade"
+	"events", "rng", "_light", "_lit", "_fov", "_opaque", "_shade", "_sight_of", "_light_of"
 ]
 
 ## The actions of each kind of run: the saves are written by a bot with these dice.

@@ -29,7 +29,6 @@ func _busy(seed_value: int) -> World:
 		FloorGen.spawn(w, &"cheonha", d).hp = 0
 	for p in bamboo.slice(0, 2):
 		w.burning[p] = 2
-	w._changed()
 	return w
 
 

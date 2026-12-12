@@ -53,8 +53,6 @@ static func _crumble(w: World) -> void:
 		gone = _sink(w)
 		changed.append_array(gone)
 	changed.append_array(_heat(w, keep))
-	if not changed.is_empty():
-		w._changed()
 	if not gone.is_empty():
 		w.emit({t = &"quake", tiles = changed})
 
@@ -132,7 +130,6 @@ static func _reaper(w: World) -> void:
 	var saja := FloorGen.spawn(w, &"saja", spot)
 	saja.brain.alert = Actor.HUNT
 	saja.brain.target = me.pos
-	w._changed()
 	w.emit({t = &"arrive", id = saja.id, at = spot, kind = &"saja", anywhere = true})
 
 

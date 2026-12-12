@@ -34,7 +34,6 @@ func test_each_of_two_wisps_is_named_alone_in_the_log_and_the_hover() -> void:
 	w.tails = 20
 	w.cards.assign(Cards.ALL)
 	w.tiles[Grid.index(Codex.ME + Vector2i(2, 2))] = World.LANTERN
-	w._changed()
 	w.sense()
 	var foe := FloorGen.spawn(w, &"dokkaebi", Codex.ME + Vector2i(2, 0))
 	foe.hp = 99

@@ -20,7 +20,6 @@ func _stage() -> World:
 	w.tails = 20
 	w.cards.assign(Cards.ALL)
 	w.tiles[Grid.index(ME + Vector2i(2, 3))] = World.LANTERN
-	w._changed()
 	w.sense()
 	return w
 
@@ -56,7 +55,6 @@ func test_a_blast_is_drawn_as_the_orb_touches_a_creature() -> void:
 func test_a_blast_is_drawn_as_the_orb_touches_a_wall() -> void:
 	var w := _stage()
 	w.tiles[Grid.index(ME + E * 3)] = World.WALL
-	w._changed()
 	_ring_is_drawn(
 		_flashed_at_the_touch(w, [Cards.ORB, Cards.ORB, Cards.ORB, Cards.ORB, Cards.ORB], &"burst")
 	)

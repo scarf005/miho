@@ -7,13 +7,31 @@ const REST := 0
 const SEARCH := 1
 const HUNT := 2
 
-var kind := &""
-var hp := 1
+var kind := &"":
+	set(v):
+		if v == kind:
+			return
+		var was := shines()
+		kind = v
+		shone(was)
+## Its light starts or ends only when it falls or comes back to life.
+var hp := 1:
+	set(v):
+		if (v > 0) == (hp > 0):
+			hp = v
+			return
+		var was := shines()
+		hp = v
+		shone(was)
 var max_hp := 1
 ## The rank of the storey it came to (Bestiary.rank): what it casts and its health.
 var rank := 1
 ## Rounds left of each condition and status (Status).
-var ailments: Ailments
+var ailments: Ailments:
+	set(v):
+		var was := shines()
+		ailments = v
+		shone(was)
 ## What it casts with and charges (Magic).
 var magic: Magic
 ## What it knows and means to do (Mind).
@@ -36,6 +54,11 @@ func _init(bare := false) -> void:
 
 func alive() -> bool:
 	return hp > 0
+
+
+## A creature alight or a furnace, while it lives (Light.sources).
+func shines() -> bool:
+	return ailments != null and hp > 0 and (ailments.alight > 0 or kind == Forge.FURNACE)
 
 
 func is_miho() -> bool:

@@ -61,7 +61,6 @@ func _world() -> World:
 
 func _put(w: World, p: Vector2i, t: int) -> void:
 	w.tiles[Grid.index(p)] = t
-	w._changed()
 
 
 func _cast(cards: Array, dir := E) -> Dictionary:
@@ -283,7 +282,6 @@ func test_swamp_fells_walls_quietly_and_lays_mud() -> void:
 			_put(w, Vector2i(x, y), World.WALL)
 	var foe := _post(w, ME + E)
 	foe.pos = ME + Vector2i(1, 2)
-	w._changed()
 	w.sense()
 	var events := w.act(_cast(_made(&"swamp")))
 	var at := ME + E * 2

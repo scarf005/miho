@@ -46,7 +46,6 @@ func _world() -> World:
 
 func _put(w: World, p: Vector2i, t: int) -> void:
 	w.tiles[Grid.index(p)] = t
-	w._changed()
 
 
 func _cast(cards: Array, dir := E) -> Dictionary:

@@ -146,7 +146,6 @@ func test_a_room_with_sky_where_any_part_of_the_yard_would_lie_is_refused() -> v
 	for p: Vector2i in [GUARD, STAND, lamp, pillar, bamboo]:
 		var w := _hall()
 		w.tiles[Grid.index(p)] = World.SKY
-		w._changed()
 		var rng := RandomNumberGenerator.new()
 		assert_false(Yard.make(w, ROOM, rng), str(p))
 		assert_eq(w.tile(p), World.SKY, str(p))

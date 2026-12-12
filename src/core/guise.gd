@@ -227,7 +227,6 @@ static func cast(w: World, caster: Actor, spell: Spell, dir: Vector2i) -> bool:
 			return true
 	for old in shadows(w, caster):
 		old.gone = true
-		w._light_dirty = true
 		w.emit({t = &"fade", shot = old.id, at = old.pos})
 	var s := Shot.of(w, caster, dark(spell))
 	s.spell.called = NAME[SHADOW]
@@ -304,7 +303,6 @@ static func dispel(w: World, a: Actor, which: StringName) -> void:
 		SHADOW:
 			for s in shadows(w, a):
 				s.gone = true
-				w._changed()
 				w.emit(
 					{
 						t = &"fade",
@@ -410,7 +408,6 @@ static func tick(w: World) -> void:
 			continue
 		if lit.any(func(e): return Grid.cheb(e.at, s.pos) <= l.radius):
 			s.gone = true
-			w._changed()
 			w.emit(
 				{
 					t = &"fade",

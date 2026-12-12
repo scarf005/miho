@@ -177,7 +177,6 @@ func _world() -> World:
 func _light(w: World, n: int) -> void:
 	for p in LANTERNS.slice(0, n):
 		w.tiles[Grid.index(p)] = World.LANTERN
-	w._changed()
 
 
 func _names(events: Array) -> Array:

@@ -74,7 +74,6 @@ static func _furnace(w: World, caster: Actor) -> void:
 	var seen := free.filter(func(p): return w.sees(caster, p))
 	var from := free if seen.is_empty() else seen
 	FloorGen.spawn(w, FURNACE, from[w.rng.randi() % from.size()])
-	w._changed()
 
 
 ## A furnace's round: true for a furnace, which does nothing else.

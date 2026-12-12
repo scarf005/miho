@@ -193,7 +193,6 @@ static func handled(w: World, action: Dictionary) -> bool:
 	if action.cmd not in [&"damage", &"card", &"cards"]:
 		w.emit(e)
 	Round.prune(w)
-	w._changed()
 	w.sense()
 	return true
 

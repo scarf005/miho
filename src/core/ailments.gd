@@ -9,7 +9,11 @@ var stunned := 0
 var blind := 0
 ## Rounds left of each status (Status).
 var wet := 0
-var alight := 0
+var alight := 0:
+	set(v):
+		if (v > 0) != (alight > 0):
+			Entity.lights += 1
+		alight = v
 var frozen := 0
 
 

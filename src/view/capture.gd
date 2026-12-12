@@ -237,7 +237,6 @@ func _stage(parts: PackedStringArray) -> void:
 				w.cards.append(StringName(parts[1]))
 		"gas":
 			Gas.put(w, Vector2i(int(parts[1]), int(parts[2])), int(parts[3]), int(parts[4]))
-	w._changed()
 	w.sense()
 	main.term.show_world(w)
 	main.forecast()

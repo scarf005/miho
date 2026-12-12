@@ -64,7 +64,6 @@ static func hurt(w: World, a: Actor, n: int, weak := false) -> void:
 		return
 	w.emit({t = &"die", id = a.id, at = a.pos, foe = a.faction == Actor.HEAVEN})
 	a.magic.intent.clear()
-	w._changed()
 	if a.is_miho():
 		w.outcome = &"lost"
 		w.emit({t = &"lost"})

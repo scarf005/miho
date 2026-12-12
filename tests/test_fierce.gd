@@ -35,7 +35,6 @@ func _row(kind: int, length: int, gaps := [], wild := false) -> World:
 	var w := _world()
 	for i in length:
 		w.tiles[Grid.index(FROM + Vector2i(i, 0))] = World.FLOOR if gaps.has(i) else kind
-	w._changed()
 	w.burning[FROM] = World.BURN_ROUNDS
 	if wild:
 		w.wild[FROM] = true
@@ -75,7 +74,6 @@ func test_a_fierce_tile_ordinary_fire_catches_spreads_on_in_the_same_round() -> 
 	var w := _row(World.BOARD, 4, [], true)
 	w.tiles[Grid.index(FROM + Vector2i(1, 0))] = World.STRAW
 	w.tiles[Grid.index(FROM + Vector2i(2, 0))] = World.STRAW
-	w._changed()
 	w.act(WAIT)
 	assert_eq(_alight(w, 4), [0, 1, 2], "it is the fierce tile that runs on")
 
@@ -85,7 +83,6 @@ func _stand_in_fire(kind: int) -> int:
 	w.burning.erase(FROM)
 	w.burning[ME] = World.BURN_ROUNDS
 	w.tiles[Grid.index(ME)] = kind
-	w._changed()
 	w.act(WAIT)
 	return 9 - w.player().hp
 
@@ -133,7 +130,6 @@ func test_the_burn_event_tells_fierce_fire() -> void:
 	w.burning.erase(FROM)
 	w.burning[ME] = World.BURN_ROUNDS
 	w.tiles[Grid.index(ME)] = World.STRAW
-	w._changed()
 	var burn := w.act(WAIT).filter(func(e): return e.t == &"burn")
 	assert_true(burn[0].fierce)
 

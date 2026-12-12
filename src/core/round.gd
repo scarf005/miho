@@ -17,7 +17,6 @@ extends RefCounted
 static func run(w: World, action: Dictionary) -> Array[Dictionary]:
 	w.events = []
 	w.heard = []
-	w._changed()
 	if not w.can(action) or Cheat.handled(w, action) or Elixir.handled(w, action):
 		return w.events
 	var me := w.player()
@@ -121,11 +120,8 @@ static func end(w: World) -> void:
 
 
 static func prune(w: World) -> void:
-	var before := w.shots.size() + w.actors.size()
 	w.shots.assign(w.shots.filter(func(s): return not s.gone))
 	w.actors.assign(w.actors.filter(func(a): return a.alive() or a.is_miho()))
-	if w.shots.size() + w.actors.size() != before:
-		w._changed()
 
 
 static func ascend(w: World) -> void:
@@ -138,7 +134,6 @@ static func ascend(w: World) -> void:
 	Storeys.bring(w, party)
 	w.regrow = 0
 	w.tails = w.max_tails()
-	w._changed()
 	w.emit({t = &"ascend", depth = w.depth})
 	var me := w.player()
 	if me.hp < me.max_hp:

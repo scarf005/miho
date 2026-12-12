@@ -61,4 +61,3 @@ static func tick(w: World) -> void:
 		if w.seen[Grid.index(at)] == 1 and spot.x >= 0 and not w.bodies[at].has("rises"):
 			Mind.enlist(w, FloorGen.spawn(w, rises(w, w.bodies[at].kind), spot))
 			w.bodies.erase(at)
-	w._changed()

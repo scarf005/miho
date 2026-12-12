@@ -255,7 +255,6 @@ func _walled_column(w: World, x: int, gap: int) -> void:
 	for y in range(1, Grid.H - 1):
 		if y != gap:
 			w.tiles[Grid.index(Vector2i(x, y))] = World.WALL
-	w._changed()
 
 
 func test_a_hunter_crosses_a_plate_that_is_the_only_way_and_sets_it_off() -> void:

@@ -233,7 +233,6 @@ static func sleep(w: World, a: Actor) -> void:
 	a.ties.grudge = 0
 	a.brain.sees_me = false
 	a.magic.intent.clear()
-	w._changed()
 	w.emit({t = &"sleep", id = a.id, at = a.pos})
 
 
@@ -509,7 +508,6 @@ static func _walk(w: World, a: Actor, to: Vector2i) -> void:
 		return
 	if s.spell.pierces():
 		s.gone = not Elements.pass_through(w, s, a)
-		w._light_dirty = true
 	else:
 		s.gone = true
 		Flight.strike(w, s, a)

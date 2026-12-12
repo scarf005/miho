@@ -223,7 +223,6 @@ func test_miho_on_a_bridge_is_seen_from_afar_but_not_on_the_floor() -> void:
 	w.player().pos = Vector2i(30, 9)
 	assert_false(w.sees(foe, w.player().pos), "dark floor: unseen")
 	w.player().pos = Vector2i(30, 8)
-	w._changed()
 	assert_true(w.sees(foe, w.player().pos), "the moon shows the bridge")
 
 

@@ -35,7 +35,6 @@ static func make(w: World, r: Rect2i) -> bool:
 	for y in range(r.position.y, r.end.y):
 		for x in range(r.position.x, r.end.x):
 			w.tiles[Grid.index(Vector2i(x, y))] = World.BOARD
-	w._changed()
 	var beast := FloorGen.spawn(w, &"haetae", best)
 	w.sites.append({kind = &"creak", at = best, id = beast.id})
 	return true

@@ -54,7 +54,6 @@ static func bring(w: World, party: Array[Actor]) -> void:
 		a.magic.intent.clear()
 		w.actors.append(a)
 	Bunsin.cap(w)
-	w._changed()
 
 
 ## Puts Miho at the start of storey `depth`: the one kept there, or a new one
@@ -84,7 +83,6 @@ static func enter(w: World, depth: int) -> void:
 static func carry(w: World) -> void:
 	for s in Guise.shadows(w, w.player()):
 		s.pos = w.player().pos
-	w._changed()
 
 
 ## Puts back the storey kept at `depth`, with Miho at its start.
@@ -100,7 +98,6 @@ static func _restore(w: World, depth: int) -> void:
 	w.actors.push_front(me)
 	Status.release(w, me)
 	me.pos = spot if spot.x >= 0 else w.start
-	w._changed()
 
 
 ## The tiles of the storey below, or none when it is not kept.

@@ -149,7 +149,6 @@ func test_her_tile_shines_as_a_lantern_does() -> void:
 	var lantern := _world()
 	var at := w.player().pos
 	lantern.tiles[Grid.index(at)] = World.LANTERN
-	lantern._changed()
 	assert_false(w.lit(at + Vector2i(3, 0)), "dark without it")
 	w.act(ELIXIR)
 	var lit := 0

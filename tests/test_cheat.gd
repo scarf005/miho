@@ -181,7 +181,6 @@ func test_summon_stands_a_creature_of_that_kind_on_the_tile() -> void:
 	var w := _hall()
 	var at := Vector2i(10, 8)
 	w.tiles[Grid.index(at)] = World.SHALLOW
-	w._changed()
 	for kind in Codex.foes():
 		_do(w, &"summon", {kind = kind, at = at})
 		assert_eq(w.actor_at(at).kind, kind)

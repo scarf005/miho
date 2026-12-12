@@ -299,7 +299,6 @@ static func wash(w: World, p: Vector2i) -> void:
 		and not (o.spell.holds(Cards.METAL) or o.spell.holds(Cards.WATER))
 	):
 		o.gone = true
-		w._changed()
 		w.emit({t = &"snuff", shot = o.id, at = p})
 
 
@@ -318,7 +317,6 @@ static func ignite(w: World, p: Vector2i, force := false, wildfire := false) -> 
 		else:
 			w.wild.erase(p)
 		Scent.clear(w, p)
-		w._changed()
 		w.emit({t = &"ignite", at = p})
 
 

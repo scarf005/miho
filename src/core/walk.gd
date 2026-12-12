@@ -33,8 +33,6 @@ static func move(w: World, a: Actor, to: Vector2i) -> void:
 	for s in on:
 		s.pos = to
 		w.emit({t = &"ride", shot = s.id, to = to})
-	if Light.borne(a) or Light.carries(w, a) or on.any(Light.glows):
-		w._light_dirty = true
 	Hearing.noise(w, to, loud, tread[1], a.faction == Actor.FOX, a.id)
 	Terrain.stepped(w, a, from, to)
 

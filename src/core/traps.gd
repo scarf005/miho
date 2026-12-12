@@ -118,7 +118,6 @@ static func _trap_event(w: World, e: Entity, kind: int) -> Dictionary:
 static func _drop(w: World, s: Shot) -> void:
 	s.gone = true
 	w.emit({t = &"fade", shot = s.id, at = s.pos, dropped = true, spell = s.spell.tag()})
-	w._changed()
 
 
 static func _go_off(w: World, kind: int, at: Vector2i, dir: Vector2i, by: int) -> void:

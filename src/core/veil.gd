@@ -40,7 +40,6 @@ static func make(w: World, r: Rect2i, rng: RandomNumberGenerator) -> bool:
 			w.peaches.append(peach)
 			return true
 		w.tiles = before
-		w._changed()
 	return false
 
 

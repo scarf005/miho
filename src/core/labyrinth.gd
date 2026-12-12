@@ -390,7 +390,6 @@ static func furnish(w: World, plan: Dictionary) -> void:
 		_pits(w, m.island)
 	elif m.concept == PLATES:
 		_plates(w, m)
-	w._changed()
 
 
 ## The tiles a prize may lie on: the island's in a random order, or the middle of each dead end

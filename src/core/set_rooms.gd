@@ -105,7 +105,6 @@ static func build(w: World, home: Array[Rect2i], goal: Rect2i) -> Dictionary:
 static func make(w: World, kind: StringName, r: Rect2i, rng: RandomNumberGenerator) -> bool:
 	var before := [w.tiles.duplicate(), w.traps.duplicate(), w.vents.duplicate(), w.gas.duplicate()]
 	_clear(w, r)
-	w._changed()
 	var made := false
 	match kind:
 		&"garden":
@@ -127,7 +126,6 @@ static func make(w: World, kind: StringName, r: Rect2i, rng: RandomNumberGenerat
 		w.traps = before[1]
 		w.vents = before[2]
 		w.gas = before[3]
-	w._changed()
 	return made
 
 

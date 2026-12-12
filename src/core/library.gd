@@ -35,7 +35,6 @@ static func make(w: World, r: Rect2i, rng: RandomNumberGenerator) -> bool:
 		w.tiles[Grid.index(p)] = World.SHELF
 	for p in doors:
 		w.tiles[Grid.index(p)] = World.DOOR
-	w._changed()
 	w.sites.append({kind = &"library", at = shelves[0]})
 	return true
 
@@ -53,5 +52,4 @@ static func arrive(w: World, me: Actor) -> void:
 		for i in w.tiles.size():
 			if w.tiles[i] == World.SHELF:
 				w.tiles[i] = World.SHELF_READ
-		w._changed()
 		w.emit({t = &"read", at = me.pos})

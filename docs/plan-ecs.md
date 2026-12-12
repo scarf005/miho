@@ -57,7 +57,7 @@ One list, `World.STOREY`, replaces the three lists. `World.clone` and `Storeys` 
 
 ### Systems
 
-Each system is a static module over `World`. `World` keeps the state, the queries (`tile`, `actor_at`, `sees` and so on), `emit`, `set_tile`, `_changed`, `clone` and `act`.
+Each system is a static module over `World`. `World` keeps the state, the queries (`tile`, `actor_at`, `sees` and so on), `emit`, `set_tile`, `clone` and `act`.
 
 | New module | From `world.gd` |
 | --- | --- |

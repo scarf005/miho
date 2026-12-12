@@ -17,7 +17,6 @@ static func spawn(w: World, caster: Actor, spell: Spell, dir: Vector2i, target: 
 	s.target = target
 	s.turn = spell.turn()
 	w.shots.append(s)
-	w._changed()
 	w.emit(
 		{
 			t = &"spawn",
@@ -50,8 +49,6 @@ static func fly(w: World, s: Shot, to: Vector2i) -> void:
 	w.emit({t = &"fly", shot = s.id, from = s.pos, to = to})
 	s.pos = to
 	s.flown += 1
-	if Light.glows(s):
-		w._light_dirty = true
 	if s.spell.has(Cards.FIRE):
 		Terrain.ignite(w, to)
 	if w.actor_at(to) == null:
@@ -89,7 +86,6 @@ static func step(w: World, s: Shot) -> void:
 		fly(w, s, to)
 		if s.spell.pierces() and s.flown < Spell.RANGE:
 			s.gone = not Elements.pass_through(w, s, a)
-			w._light_dirty = true
 			return
 		s.gone = true
 		strike(w, s, a)
@@ -100,11 +96,9 @@ static func step(w: World, s: Shot) -> void:
 			w.emit({t = &"clash", shot = s.id, other = o.id, at = to})
 			s.gone = true
 			o.gone = true
-			w._changed()
 			return
 		if s.spell.orb:
 			o.gone = true
-			w._light_dirty = true
 			w.emit({t = &"snuff", shot = o.id, at = to})
 		elif o.spell.orb:
 			Elements.land(w, s)
@@ -154,7 +148,6 @@ static func beside_foe(w: World, at: Vector2i, faction: int) -> bool:
 static func _burst(w: World, s: Shot) -> void:
 	w.emit({t = &"burst", shot = s.id, at = s.pos, cards = s.spell.cards})
 	s.gone = true
-	w._changed()
 	Hearing.noise(w, s.pos, s.spell.burst_noise(), "쾅", true, s.caster)
 	if s.spell.blasts():
 		Elements.splash(w, s, s.pos, null)
@@ -179,7 +172,6 @@ static func effects(w: World, s: Shot, at: Vector2i, struck := Vector2i(-1, -1))
 
 
 static func strike(w: World, s: Shot, a: Actor) -> void:
-	w._light_dirty = true
 	var spell := s.spell
 	var at := a.pos
 	w.emit(

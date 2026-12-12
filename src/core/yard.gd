@@ -44,10 +44,8 @@ static func make(w: World, r: Rect2i, rng: RandomNumberGenerator) -> bool:
 		for p: Vector2i in layout:
 			w.tiles[Grid.index(p)] = layout[p]
 		var stand := _inward(guard, flip, STAND)
-		w._changed()
 		if not FloorGen.connected(w):
 			w.tiles = before
-			w._changed()
 			continue
 		FloorGen.spawn(w, &"jangseung", guard).brain.guard = true
 		var card: StringName = Cards.ELEMENTS[rng.randi_range(0, Cards.ELEMENTS.size() - 1)]

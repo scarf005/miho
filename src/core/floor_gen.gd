@@ -257,7 +257,6 @@ static func storey(w: World, skeleton := &"", concept := &"") -> Dictionary:
 ## or put out on the way, the start is dark (`_dark_start`) and the exit lit, and the
 ## skeleton's routes still stand (Skeletons.routes_hold).
 static func _sound(w: World, skeleton: StringName) -> bool:
-	w._changed()
 	var exit := w.elixir if w.depth >= World.FLOORS else w.stairs
 	var open := Masks.floor_of(w, w.traps.keys(), func(_p): return false)
 	return (
@@ -289,7 +288,6 @@ static func _build(
 			and Skeletons.routes_hold(w, skeleton, w.rooms[0], goal)
 		):
 			break
-	w._changed()
 	w.start = _centre(w.rooms[0])
 	if outside:
 		if not goal.has_area():
@@ -678,7 +676,6 @@ static func _shut_windows(w: World) -> void:
 			or Placement.SIDES.any(func(d): return w.secrets.has(p + d))
 		):
 			w.tiles[i] = World.WALL
-	w._changed()
 
 
 static func _fill(w: World, r: Rect2i, t: int) -> void:
@@ -793,7 +790,6 @@ static func _features(w: World, goal: Rect2i, element: StringName) -> void:
 static func _drum(w: World) -> void:
 	if w.depth < Drums.FIRST_STOREY or w.rng.randf() >= Drums.CHANCE:
 		return
-	w._changed()
 	var spots: Array[Vector2i] = []
 	var bare := Vacancy.mask(w, _bare_opts)
 	for r in w.rooms:

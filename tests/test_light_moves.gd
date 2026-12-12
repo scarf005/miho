@@ -37,9 +37,11 @@ func test_a_step_with_no_light_keeps_what_was_worked_out() -> void:
 	var a := FloorGen.spawn(w, &"jiha", FROM)
 	var view := w.fov(FROM)
 	w._lit_mask()
+	var worked_from := w._light_of
 	Walk.move(w, a, a.pos + E)
+	w._lit_mask()
 	assert_eq(w._fov.get(FROM), view)
-	assert_false(w._light_dirty)
+	assert_same(w._light_of, worked_from, "the light is not worked out again")
 
 
 func test_a_creature_alight_takes_its_light_along() -> void:
@@ -97,7 +99,6 @@ func test_a_wisp_an_orb_snuffs_stops_lighting() -> void:
 	var wisp: Shot = w.shots[0]
 	wisp.dir = Vector2i.ZERO
 	wisp.pos = FROM + E * 3
-	w._changed()
 	var orb := Flight.spawn(w, a, Spell.make([Cards.ORB]), E, 0)
 	orb.pos = FROM + E * 2
 	w._lit_mask()
@@ -120,3 +121,31 @@ func test_a_walk_mask_says_what_the_test_says_at_every_tile_that_can_differ() ->
 				var ground := Bestiary.ground(a.kind)
 				var every := Grid.mask(w.tiles, ground, Masks.odd(w) + [a.pos], test)
 				assert_eq(Masks.walk(w, a, test), every, "%s on seed %d" % [a.kind, s])
+
+
+## Writes a wall, fog, a lantern, fire and a creature alight straight into the world, past
+## every rule, and checks that sight and light show each one at once.
+func test_a_change_made_past_the_rules_shows_at_once() -> void:
+	var w := _world()
+	var a := FloorGen.spawn(w, &"jiha", FROM)
+	var wall := ME + E * 2
+	assert_eq(w.fov(ME)[Grid.index(ME + E * 3)], 1)
+	w.tiles[Grid.index(wall)] = World.WALL
+	assert_eq(w.fov(ME)[Grid.index(ME + E * 3)], 0, "a wall")
+	w.tiles[Grid.index(wall)] = World.FLOOR
+	w.gas[wall] = Vector2i(Gas.FOG, Gas.MAX)
+	assert_eq(w.fov(ME)[Grid.index(ME + E * 3)], 0, "fog")
+	w.tiles[Grid.index(ME + E * 5)] = World.LANTERN
+	_assert_light_is_current(w, "a lantern")
+	w.burning[ME - E * 5] = World.BURN_ROUNDS
+	_assert_light_is_current(w, "a fire")
+	a.ailments.alight = 2
+	_assert_light_is_current(w, "a creature alight")
+	a.pos += E
+	_assert_light_is_current(w, "it moved")
+	a.hp = 0
+	_assert_light_is_current(w, "it fell")
+	w.elixir_held = true
+	_assert_light_is_current(w, "the elixir")
+	w.player().pos += E
+	_assert_light_is_current(w, "she carried it")

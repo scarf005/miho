@@ -205,7 +205,6 @@ static func splash(w: World, s: Shot, at: Vector2i, center: Actor) -> void:
 		var o := w.shot_at(p, s)
 		if fire and o != null and not o.spell.orb:
 			o.gone = true
-			w._changed()
 			w.emit({t = &"snuff", shot = o.id, at = p})
 
 
@@ -330,7 +329,6 @@ static func stick(w: World, s: Shot, a: Actor) -> void:
 	# A swap may have moved `a` off the tile the wisp struck it on.
 	s.pos = a.pos
 	s.life = Spell.WISP_LIFE
-	w._changed()
 	w.emit(
 		{
 			t = &"stick",
@@ -354,7 +352,6 @@ static func bolt(s: Spell) -> bool:
 static func land(w: World, s: Shot) -> void:
 	if bolt(s.spell):
 		s.gone = true
-		w._light_dirty = true
 		return
 	s.life = Spell.WISP_LIFE
 	w.emit({t = &"land", shot = s.id, at = s.pos})

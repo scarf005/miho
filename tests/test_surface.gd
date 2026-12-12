@@ -33,7 +33,6 @@ func _world() -> World:
 
 func _put(w: World, p: Vector2i, t: int) -> void:
 	w.tiles[Grid.index(p)] = t
-	w._changed()
 
 
 func _noises(events: Array) -> Array:
@@ -182,11 +181,9 @@ func test_pillars_are_cover_from_sight_and_a_pillar_casts_a_shadow() -> void:
 	assert_true(w.lit(Vector2i(7, 8)), "the lantern lights it")
 	assert_eq(w.fov(Vector2i(4, 8))[Grid.index(Vector2i(7, 8))], 1, "and Miho sees it")
 	_put(w, Vector2i(8, 8), World.PILLAR)
-	w._changed()
 	assert_false(w.lit(Vector2i(7, 8)), "the pillar casts a shadow")
 	for y in range(7, 10):
 		_put(w, Vector2i(6, y), World.PILLAR)
-	w._changed()
 	assert_eq(w.fov(Vector2i(4, 8))[Grid.index(Vector2i(7, 8))], 0, "hidden behind a row of them")
 
 
@@ -205,7 +202,6 @@ func test_the_masks_agree_with_the_tests_over_every_new_kind() -> void:
 		_put(w, Vector2i(10 + i, 8), kinds[i])
 	w.burning[Vector2i(10, 8)] = 2
 	Terrain.ignite(w, Vector2i(12, 8), true)
-	w._changed()
 	var opaque := w.opaque_mask()
 	var shade := w.light_mask()
 	for i in opaque.size():

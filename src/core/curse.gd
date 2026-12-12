@@ -156,7 +156,6 @@ static func _reaper(w: World) -> void:
 		if spot.x >= 0:
 			var saja := FloorGen.spawn(w, &"saja", spot)
 			w.first_reaper = saja.id
-			w._changed()
 			w.emit({t = &"arrive", id = saja.id, at = spot})
 
 
@@ -200,7 +199,6 @@ static func _again(w: World) -> void:
 	saja.brain.target = to
 	w.reaper_step += 1
 	w.reaper_due = w.round_no + gap(w.reaper_step)
-	w._changed()
 	w.emit({t = &"arrive", id = saja.id, at = spot, kind = &"saja", anywhere = true})
 
 

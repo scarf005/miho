@@ -8,11 +8,21 @@ extends Entity
 ## An armour-piercing wisp (Spell.bores) has `pierced` the wall it went through.
 
 var caster := 0
-var spell: Spell
+var spell: Spell:
+	set(v):
+		var was := shines()
+		spell = v
+		shone(was)
 var origin := Vector2i.ZERO
 var dir := Vector2i.ZERO
 var life := 0
-var gone := false
+var gone := false:
+	set(v):
+		if v == gone:
+			return
+		var was := shines()
+		gone = v
+		shone(was)
 var target := 0
 var turn := 0
 var bank := 0
@@ -29,6 +39,10 @@ var age := 0
 
 func _init() -> void:
 	faction = FOX
+
+
+func shines() -> bool:
+	return spell != null and not gone and Light.glows(self)
 
 
 ## A new shot of `spell` on the tile of `caster`, with a new id; not yet in `w.shots`.

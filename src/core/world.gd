@@ -247,12 +247,16 @@ var known := PackedByteArray()
 var heard: Array[Dictionary] = []
 var scent := PackedInt32Array()
 var _light := PackedVector3Array()
-var _light_dirty := true
 ## 1 for every tile `lit`, read off `_light` with it.
 var _lit := PackedByteArray()
 var _fov := {}
 var _opaque := PackedByteArray()
 var _shade := PackedByteArray()
+## Copies of what sight (`_fov`, `_opaque`, `_shade`) and light (`_light`, `_lit`) were
+## built from (`_sight_inputs`, `_light_inputs`). Each is built again when its inputs differ
+## from the copy.
+var _sight_of := []
+var _light_of := []
 
 
 static func create(seed_value: int) -> World:
@@ -425,6 +429,7 @@ func clear_line(a: Vector2i, b: Vector2i) -> bool:
 
 ## `opaque` for every tile at once, for Sight (cached until the board changes).
 func opaque_mask() -> PackedByteArray:
+	_fresh_sight()
 	if _opaque.is_empty():
 		_opaque = Masks.opaque(self)
 	return _opaque
@@ -432,13 +437,36 @@ func opaque_mask() -> PackedByteArray:
 
 ## `blocks_light` for every tile at once, for Light (cached until the board changes).
 func light_mask() -> PackedByteArray:
+	_fresh_sight()
 	if _shade.is_empty():
 		_shade = Masks.shade(self)
 	return _shade
 
 
+## The tiles, the fire and the gas on them: all that `opaque` and `blocks_light` read.
+func _sight_inputs() -> Array:
+	return [tiles, burning, gas]
+
+
+func _fresh_sight() -> void:
+	if _sight_inputs() != _sight_of:
+		_sight_of = _sight_inputs().map(copied)
+		_fov.clear()
+		_opaque = PackedByteArray()
+		_shade = PackedByteArray()
+
+
+## All that `light` reads: the board, the muzzle flashes, the ground under the moon, who
+## carries the elixir and where, and every creature and projectile. Entity.lights counts
+## the changes to the light of each creature and projectile.
+func _light_inputs() -> Array:
+	var bearer: Variant = player().pos if elixir_held else null
+	return [tiles, burning, flares, outside, actors, shots, Entity.lights, bearer]
+
+
 func light() -> PackedVector3Array:
-	if _light_dirty:
+	if _light_inputs() != _light_of:
+		_light_of = _light_inputs().map(copied)
 		_light = Light.field(Light.sources(self), light_mask())
 		for t in Light.MOONLIT:
 			var i := tiles.find(t)
@@ -448,13 +476,11 @@ func light() -> PackedVector3Array:
 		for p: Vector2i in outside:
 			_light[Grid.index(p)] += Light.MOON
 		_lit = Native.lit(_light, Light.LIT)
-		_light_dirty = false
 	return _light
 
 
 func _lit_mask() -> PackedByteArray:
-	if _light_dirty:
-		light()
+	light()
 	return _lit
 
 
@@ -464,6 +490,7 @@ func lit(p: Vector2i) -> bool:
 
 ## Tiles in line of sight from p, lit or not (cached until the board changes).
 func fov(p: Vector2i) -> PackedByteArray:
+	_fresh_sight()
 	if not _fov.has(p):
 		_fov[p] = Sight.field(p, VIEW, opaque_mask())
 	return _fov[p]
@@ -515,7 +542,6 @@ func act(action: Dictionary) -> Array[Dictionary]:
 
 ## Updates what Miho sees, makes out in the dark or in bamboo, and remembers.
 func sense() -> void:
-	_changed()
 	var me := player()
 	if known.size() != tiles.size():
 		known.resize(tiles.size())
@@ -533,13 +559,6 @@ func emit(e: Dictionary) -> void:
 	events.append(e)
 
 
-func _changed() -> void:
-	_light_dirty = true
-	_fov.clear()
-	_opaque = PackedByteArray()
-	_shade = PackedByteArray()
-
-
 ## Slides a creature up to n tiles along dir, off the edge into the sky if
 ## nothing stops it (see Fall).
 func push(a: Actor, dir: Vector2i, n: int) -> void:
@@ -550,4 +569,3 @@ func set_tile(p: Vector2i, t: int) -> void:
 	if tiles[Grid.index(p)] != t:
 		wet.erase(p)
 	tiles[Grid.index(p)] = t
-	_changed()

@@ -222,7 +222,6 @@ func test_a_hidden_door_in_the_dark_is_found_only_right_next_to_miho() -> void:
 func test_a_hidden_door_on_a_lit_wall_in_sight_is_found_from_afar() -> void:
 	var w := _world()
 	w.tiles[Grid.index(SECRET + Vector2i(-1, 2))] = World.LANTERN
-	w._changed()
 	assert_true(w.lit(SECRET))
 	w.player().pos = Vector2i(2, 8)
 	w.sense()

@@ -569,7 +569,6 @@ static func _water(w: World, s: Shot, tiles: Array[Vector2i], level: int) -> voi
 
 static func _gun(w: World, s: Shot, tiles: Array[Vector2i], level: int) -> void:
 	w.flares.append(s.origin)
-	w._changed()
 	for a in on(w, s, tiles):
 		if reaches(w, s, a):
 			var was := Harm.mark(a)
@@ -616,7 +615,6 @@ static func _compound(w: World, s: Shot, tiles: Array[Vector2i]) -> void:
 	var at := centre(w, s, tiles)
 	if spell.gun():
 		w.flares.append(s.origin)
-		w._changed()
 	for c in spell.compounds():
 		Compounds.ground(w, s, c, tiles)
 		Compounds.tip(w, s, c, at)

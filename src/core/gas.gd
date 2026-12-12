@@ -119,7 +119,6 @@ static func put(w: World, p: Vector2i, kind: int, amount: int, heat := MAX) -> v
 			w.gas_heat[p] = mini(MAX, heat)
 		else:
 			w.gas_heat.erase(p)
-	w._changed()
 
 
 ## `put`, and the cloud is told of when p had none: for spells and fire.
@@ -163,7 +162,6 @@ static func light(w: World, p: Vector2i) -> void:
 			Harm.hurt(w, a, BLAST)
 			Status.ignite(w, a)
 		Terrain.ignite(w, q)
-	w._changed()
 
 
 ## The amount the vent on p keeps up.
@@ -196,7 +194,6 @@ static func tick(w: World) -> void:
 			Drums.soak(w, p)
 		if of(w.gas[p].x, "erases"):
 			Scent.clear(w, p)
-	w._changed()
 
 
 ## The gas after a round of spreading, and of thinning unless `thin` is false.

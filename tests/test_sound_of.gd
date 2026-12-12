@@ -455,7 +455,6 @@ func test_miho_stepping_on_the_alarm_plate_in_sight_hears_the_gong() -> void:
 func test_a_creature_stepping_on_the_alarm_plate_in_sight_is_heard_once() -> void:
 	var w := _world()
 	w.tiles[Grid.index(PLATE + Vector2i(0, 2))] = World.LANTERN
-	w._changed()
 	w.traps[PLATE] = World.TRAP_ALARM
 	var foe := FloorGen.spawn(w, &"dokkaebi", PLATE - E)
 	foe.magic.cooldown = 99
@@ -482,7 +481,6 @@ func test_a_creature_stepping_on_the_alarm_plate_out_of_sight_is_heard_as_a_nois
 func _step_onto(tile: int, wet := 0) -> Dictionary:
 	var w := _world()
 	w.tiles[Grid.index(w.player().pos + E)] = tile
-	w._changed()
 	w.player().ailments.wet = wet
 	var step: Dictionary = w.act({t = &"move", dir = E}).filter(func(e): return e.t == &"move")[0]
 	return {sound = Sfx.sound_of(step), db = Sfx.level_of(step)}

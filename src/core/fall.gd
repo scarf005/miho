@@ -138,7 +138,6 @@ static func _gone(w: World, a: Actor, told: Array) -> void:
 		w.player().buffs.prey = a.kind
 		Harm.reward(w, a)
 	Sister.fell(w, a)
-	w._changed()
 
 
 ## Where Miho lands from a fall at `into` that no floor or sky leads out of, as inside a
@@ -180,5 +179,4 @@ static func _drop(w: World, me: Actor, into: Vector2i) -> void:
 	else:
 		Harm.hurt(w, me, (top - w.depth) * DAMAGE)
 	w.tails = mini(w.tails, w.max_tails())
-	w._changed()
 	w.sense()

@@ -22,7 +22,6 @@ func _stage() -> World:
 	w.depth = 5
 	w.tails = 20
 	w.cards.assign(Cards.ALL)
-	w._changed()
 	w.sense()
 	return w
 

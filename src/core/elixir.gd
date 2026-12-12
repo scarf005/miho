@@ -63,7 +63,6 @@ static func keep(w: World) -> void:
 		if Guise.worn(w, me).has(kind):
 			Guise.dispel(w, me, kind)
 	w.tails = mini(w.tails, TAILS)
-	w._changed()
 	w.sense()
 
 

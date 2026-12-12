@@ -43,7 +43,6 @@ func _world() -> World:
 	w.tail_bonus = 9
 	w.cards.assign(Cards.ALL)
 	w.rng.seed = 7
-	w._changed()
 	return w
 
 
@@ -223,7 +222,6 @@ func test_a_foe_takes_on_an_ally_nearer_than_miho_and_goes_back_to_her() -> void
 	assert_eq(foe.ties.rival, copy.id, "the nearer draws it")
 	copy.pos = Vector2i(2, 2)
 	foe.pos = ME + Vector2i(2, 0)
-	w._changed()
 	w.act(WAIT)
 	assert_eq(foe.ties.rival, 0, "she is nearer now")
 	assert_eq(foe.brain.alert, Actor.HUNT)

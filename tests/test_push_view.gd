@@ -26,7 +26,6 @@ func _stage(wall := 0) -> Dictionary:
 		w.tiles[Grid.index(ME + Vector2i(x, 3))] = World.LANTERN
 	if wall > 0:
 		w.tiles[Grid.index(ME + E * wall)] = World.WALL
-	w._changed()
 	w.sense()
 	var foe := FloorGen.spawn(w, &"dokkaebi", ME + E * 2)
 	foe.hp = 99

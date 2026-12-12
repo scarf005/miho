@@ -105,13 +105,11 @@ static func lay(w: World) -> void:
 			w.tiles[Grid.index(p)] = World.COURTYARD
 		w.gate = gate
 		w.trail_end = path[-1]
-		w._changed()
 		var reached: PackedInt32Array = Grid.search(w.start, Masks.opened(w)).dist
 		for i in sky.size():
 			if sky[i] == 1 and reached[i] < 0:
 				w.tiles[i] = World.WALL
 				sky[i] = 0
-	w._changed()
 	for i in sky.size():
 		var p := Grid.at(i)
 		if sky[i] == 1 and p not in path:
@@ -120,7 +118,6 @@ static func lay(w: World) -> void:
 			w.vents[p] = Gas.FOG
 			w.vent_levels[p] = FOG_LEAST + a[i] + b[i]
 			Gas.put(w, p, Gas.FOG, w.vent_levels[p])
-	w._changed()
 
 
 ## 1 for each sky tile of `w`.

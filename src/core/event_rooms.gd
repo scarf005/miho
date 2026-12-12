@@ -55,7 +55,6 @@ static func _try(
 			and _make(w, kind, r, rng, home)
 		):
 			w.rooms.erase(r)
-			w._changed()
 			return true
 	return false
 

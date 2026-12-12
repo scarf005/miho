@@ -199,7 +199,6 @@ static func scatter(w: World, goal: Rect2i, element: StringName) -> void:
 				break
 			if rng.randi_range(1, 100) <= row.chance:
 				lay(w, row, Grid.at(spots[rng.randi_range(0, spots.size() - 1)]), rng)
-	w._changed()
 
 
 ## How many patches of `row` storey `depth` has, `times` as many as the row says.

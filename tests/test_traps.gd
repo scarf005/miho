@@ -44,7 +44,6 @@ func _plate(w: World, at: Vector2i, kind: int) -> void:
 
 func _lantern(w: World, at: Vector2i) -> void:
 	w.tiles[Grid.index(at)] = World.LANTERN
-	w._changed()
 	w.sense()
 
 
@@ -286,7 +285,6 @@ func test_a_plate_that_goes_off_out_of_her_sight_stays_hidden() -> void:
 	var w := _world()
 	for x in range(1, Grid.W - 1):
 		w.tiles[Grid.index(Vector2i(x, 12))] = World.WALL
-	w._changed()
 	w.player().pos = Vector2i(4, 16)
 	w.sense()
 	_plate(w, PLATE, World.TRAP_VINE)
