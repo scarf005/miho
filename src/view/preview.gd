@@ -11,7 +11,7 @@ extends RefCounted
 ## changed, the screen again. The page rows do not light while a box is kept
 ## (WordHover.hold); the tile and the rest are followed all the same, so a click
 ## acts on what is under the pointer.
-static func point(m: Node, screen: Vector2) -> void:
+static func point(m: Main, screen: Vector2) -> void:
 	var term: Term = m.term
 	var hinted := not term.hint.is_empty()
 	var local: Vector2 = m.to_term(screen)
@@ -46,7 +46,7 @@ static func point(m: Node, screen: Vector2) -> void:
 			m.refresh()
 
 
-static func paint(m: Node) -> void:
+static func paint(m: Main) -> void:
 	var world: World = m.world
 	var term: Term = m.term
 	term.scent = trail(m)
@@ -103,11 +103,11 @@ static func paint(m: Node) -> void:
 
 ## The tiles of the scent trail to tint, with their freshness: those Miho has seen, or every
 ## one in the debug view; none with the setting off.
-static func trail(m: Node) -> Dictionary:
+static func trail(m: Main) -> Dictionary:
 	return Scent.fresh(m.world, not m.debugging) if m.debugging or m.settings.scent else {}
 
 
-static func _inspect(m: Node) -> void:
+static func _inspect(m: Main) -> void:
 	var term: Term = m.term
 	if not term.pin.is_empty():
 		return
@@ -122,7 +122,7 @@ static func _inspect(m: Node) -> void:
 
 ## Sets what the box under the pointer tells (`info`), and returns the example of the one
 ## spell it is about, or none.
-static func _tell(m: Node) -> Dictionary:
+static func _tell(m: Main) -> Dictionary:
 	var held := Spell.make(m.casting.picked)
 	if held == null or m.look.hover_slot >= held.slots.size():
 		m.look.hover_slot = -1
@@ -139,7 +139,7 @@ static func _tell(m: Node) -> Dictionary:
 
 ## The example of the one spell the box tells of, or none: Miho casts hers, and a creature
 ## its own.
-static func _example(m: Node) -> Dictionary:
+static func _example(m: Main) -> Dictionary:
 	var cards := []
 	if m.look.hover_slot >= 0:
 		cards = m.casting.picked
@@ -161,7 +161,7 @@ static func _example(m: Node) -> Dictionary:
 
 
 ## The hover lines of what the pointer or the look cursor is over.
-static func _lines(m: Node) -> Array:
+static func _lines(m: Main) -> Array:
 	if m.look.hover_slot >= 0:
 		return SpellInfo.slot(Spell.make(m.casting.picked), m.look.hover_slot)
 	if m.look.hover_spell != "":
@@ -189,12 +189,12 @@ static func _lines(m: Node) -> Array:
 ## spell when that is one talisman, else the talisman at the slot; a saved spell
 ## its name; a talisman itself; a creature its kind; a projectile its spell; a
 ## tile what lies on it.
-static func subject(m: Node) -> String:
+static func subject(m: Main) -> String:
 	var word := _named(m)
 	return word if word != "" and Keywords.locate(word).x >= 0 else ""
 
 
-static func _named(m: Node) -> String:
+static func _named(m: Main) -> String:
 	if m.look.hover_slot >= 0:
 		var s := Spell.make(m.casting.picked)
 		if s == null:
@@ -240,7 +240,7 @@ static func _talisman(c: StringName) -> String:
 ## The last row of a box: the key of every action that works on what it shows, the detail key
 ## first when the box has an entry (`entry`), each key at body size as a key that is the content
 ## of its line is, then its name. Empty when no action has a key.
-static func key_row(m: Node, entry: bool) -> Array:
+static func key_row(m: Main, entry: bool) -> Array:
 	var shown := [[&"describe", "자세히"]] if entry else []
 	shown.append_array(m.look.hints())
 	var row := []

@@ -8,7 +8,7 @@ extends RefCounted
 
 ## A left click at `local` on the open page, which the page's own click meets
 ## when it is on no word: the 도감 opens on the word's entry.
-static func click(m: Node, local: Vector2) -> StringName:
+static func click(m: Main, local: Vector2) -> StringName:
 	var word := WordHover.word_at(m.term, local)
 	if word == "" and WordHover.on_pin(m.term, local):
 		return &""
@@ -26,7 +26,7 @@ static func click(m: Node, local: Vector2) -> StringName:
 ## A left click at `local` on a word of the log over the map in play, or of a box
 ## Shift keeps: the 도감 opens on its entry. Whether the click was used. With talismans
 ## picked, a click on a creature card aims at it instead.
-static func open(m: Node, local: Vector2) -> bool:
+static func open(m: Main, local: Vector2) -> bool:
 	if m.state != &"play" or m.panels.overlay != &"":
 		return false
 	if (
@@ -45,7 +45,7 @@ static func open(m: Node, local: Vector2) -> bool:
 ## The describe key: the 도감 opens on the entry of the hover box that is open, or
 ## of the one Shift keeps, as a click on a word of it would. Nothing else happens
 ## (no round, no log line) for a box with no entry. Whether it opened.
-static func describe(m: Node) -> bool:
+static func describe(m: Main) -> bool:
 	var t: Term = m.term
 	var word: String = t.pin.get("word", "") if not t.pin.is_empty() else t.subject
 	if word == "" or t.info.is_empty() and t.pin.is_empty():
@@ -56,7 +56,7 @@ static func describe(m: Node) -> bool:
 	return true
 
 
-static func _show(m: Node, word: String) -> void:
+static func _show(m: Main, word: String) -> void:
 	m.panels.open(&"codex")
 	m.menu.codex.link(word, false)
 	m.term.panel = m.menu.panel()

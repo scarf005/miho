@@ -39,7 +39,7 @@ extends Node
 ## run either, unless --save=path names a file (a title that offers to continue
 ## it takes Enter, not any key, to start).
 
-var main: Node
+var main: Main
 var keys: PackedStringArray
 var shot := ""
 var frames := 0
@@ -47,7 +47,7 @@ var replay_at := -1.0
 var _replay_time := 0.0
 
 
-static func attach(main: Node) -> void:
+static func attach(main: Main) -> void:
 	var args := {}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)

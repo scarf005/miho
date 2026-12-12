@@ -7,7 +7,7 @@ extends RefCounted
 ## creature in sight, and Tab moves it to the next. QWEASD fill the queue with a saved spell,
 ## F with the last spell hurled.
 
-var m: Node
+var m: Main
 var picked: Array[StringName] = []
 var staged: Array[Dictionary] = []
 ## A talisman or saved spell was just refused: the next direction or tile is
@@ -17,7 +17,7 @@ var refused := false
 var last_spell := ""
 
 
-func _init(of: Node) -> void:
+func _init(of: Main) -> void:
 	m = of
 
 

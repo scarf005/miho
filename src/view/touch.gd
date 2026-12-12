@@ -27,7 +27,7 @@ const LEAST_CELL := 14.0
 ## Seconds a finger may take for a swipe; a slower move over the map drags it.
 const FLICK := 0.3
 
-var main: Node
+var main: Main
 var enabled := false
 var gesture := Gesture.new()
 var hud := TouchHud.new()

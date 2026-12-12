@@ -74,7 +74,7 @@ func answers(action: StringName) -> bool:
 
 
 ## Goes on with what the prompt of the game `m` asks about.
-func go(m: Node) -> void:
+func go(m: Main) -> void:
 	if casting.is_empty():
 		m.move(asking)
 	else:
@@ -82,7 +82,7 @@ func go(m: Node) -> void:
 
 
 ## Asks `line` (runs) over the log of the game `m`.
-static func ask(m: Node, line: Array) -> void:
+static func ask(m: Main, line: Array) -> void:
 	m.show_log()
 	m.term.log_lines.append([line, 1.0])
 	m.sfx.play(&"warn")
@@ -90,7 +90,7 @@ static func ask(m: Node, line: Array) -> void:
 
 ## Whether the action waits on a prompt, now up: any spell in the house, or a 둔갑 cast
 ## that a creature she knows of would see through (Guise.watcher).
-func holds_back(m: Node, action: Dictionary) -> bool:
+func holds_back(m: Main, action: Dictionary) -> bool:
 	if action.t != &"cast" or action.spells == casting:
 		return false
 	var line := [[Lang.t(HOUSE_CAST), Palette.TEXT]]

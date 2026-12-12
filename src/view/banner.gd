@@ -16,7 +16,7 @@ static var clipboard := DisplayServer.clipboard_set
 
 ## Writes the lines of the state the game `m` (main.gd) is in: the title's or the
 ## ending's. Nothing in play.
-static func show(m: Node) -> void:
+static func show(m: Main) -> void:
 	m.term.version = ""
 	if m.state == &"title":
 		m.term.banner_lines = title(m.pending, m.erasing, m.touch)
@@ -30,7 +30,7 @@ static func show(m: Node) -> void:
 
 
 ## A press on the ending: a new run, the log, or the seed line copied.
-static func input(m: Node, event: InputEvent) -> void:
+static func input(m: Main, event: InputEvent) -> void:
 	if Keys.action_of(event) == &"restart" or _again(event):
 		m.new_game()
 	elif Keys.action_of(event) == &"log":
@@ -50,7 +50,7 @@ static func _again(event: InputEvent) -> bool:
 
 ## Asks before the run in play gives way to a new one; Y
 ## answers (a second press of the button on a touch screen).
-static func ask(m: Node) -> void:
+static func ask(m: Main) -> void:
 	m.erasing = true
 	m.sfx.play(&"warn")
 	show(m)
@@ -60,7 +60,7 @@ static func ask(m: Node) -> void:
 
 
 ## Takes the question back.
-static func keep(m: Node) -> void:
+static func keep(m: Main) -> void:
 	if m.state == &"title":
 		m.show_title()
 		return

@@ -150,7 +150,7 @@ var room := Vector2i(40, 18):
 
 
 ## Takes what the pages list from the game `m` (main.gd).
-func sync(m: Node) -> void:
+func sync(m: Main) -> void:
 	queued = Spell.make(m.casting.picked)
 	log_rows = log_of(m.messages.lines)
 	seed_value = m.run_seed
@@ -447,7 +447,7 @@ func _example(all: Array[Spell], rows: Array, detail: Array) -> Dictionary:
 
 ## The dispel key in the game `m` (main.gd): drops the one buff on Miho, or lists
 ## them when she wears more.
-static func dispel(m: Node) -> void:
+static func dispel(m: Main) -> void:
 	var on := Guise.worn(m.world, m.world.player())
 	if on.size() > 1:
 		m.panels.open(&"dispel")

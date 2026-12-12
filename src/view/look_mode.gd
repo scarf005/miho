@@ -6,7 +6,7 @@ extends RefCounted
 ## (Exclusions) on the cursor that exploring and travel walk around; again it makes the zone one
 ## tile, and again removes it; 1-7 on a zone's centre set its radius.
 
-var m: Node
+var m: Main
 var hover := Vector2i(-1, -1)
 var hover_card := &""
 var hover_status := false
@@ -18,7 +18,7 @@ var hover_slot := -1
 var active := false
 
 
-func _init(of: Node) -> void:
+func _init(of: Main) -> void:
 	m = of
 
 

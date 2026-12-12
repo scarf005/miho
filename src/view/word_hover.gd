@@ -41,7 +41,7 @@ static func on_pin(t: Term, local: Vector2) -> bool:
 ## Shift down keeps the hover box that is open as it is, whatever the pointer
 ## crosses, and its words show their entries and link. Shift up lets it go, as
 ## does anything that acts: a key, a click off the box, a round.
-static func hold(m: Node, down: bool) -> void:
+static func hold(m: Main, down: bool) -> void:
 	var t: Term = m.term
 	if down:
 		var on_map := not t.info.is_empty()

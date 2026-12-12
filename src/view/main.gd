@@ -1,3 +1,4 @@
+class_name Main
 extends Node
 ## Game flow and input, through the actions in Keys. Arrows, numpad or
 ## hjklyubn move, and keep moving while held; moving into a creature strikes it

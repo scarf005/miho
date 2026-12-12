@@ -7,7 +7,7 @@ const ZOOM := 1.5
 const SPEED := 0.7
 
 
-static func play(m: Node) -> void:
+static func play(m: Main) -> void:
 	var window: Dictionary = m.reel.best()
 	if window.is_empty():
 		return
@@ -40,7 +40,7 @@ static func play(m: Node) -> void:
 
 ## Pans the zoomed, whole-map screen so Miho stays in the middle without
 ## showing past the map; a map narrower than the screen stays centred.
-static func _follow(m: Node, w: World, time: float) -> void:
+static func _follow(m: Main, w: World, time: float) -> void:
 	var view: Vector2 = m.get_viewport().get_visible_rect().size
 	var whole := Vector2(Term.MAP.x + Grid.W, Grid.H + 2) * Term.CELL
 	var k := minf(view.x / whole.x, view.y / whole.y) * ZOOM

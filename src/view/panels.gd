@@ -3,12 +3,12 @@ extends RefCounted
 ## The page open over the game `m` (main.gd), a Menu page: how it opens and closes,
 ## and what it does with the input it takes while it is open.
 
-var m: Node
+var m: Main
 ## The page open over the game (a full screen, or the debug box), or empty.
 var overlay := &""
 
 
-func _init(of: Node) -> void:
+func _init(of: Main) -> void:
 	m = of
 
 

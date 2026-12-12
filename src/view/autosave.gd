@@ -2,10 +2,10 @@ class_name Autosave
 extends Timer
 ## Keeps the run of `main` on disk: once a second, and at once when the player leaves the game.
 
-var main: Node
+var main: Main
 
 
-func _init(of: Node) -> void:
+func _init(of: Main) -> void:
 	main = of
 	wait_time = 1.0
 	autostart = true

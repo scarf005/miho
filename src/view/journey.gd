@@ -12,7 +12,7 @@ const WATCHED := {
 	&"rest": "깨어 있는 적이 보여서 쉴 수 없다",
 }
 
-var m: Node
+var m: Main
 ## A walk is under way, and a key or click asked it to stop.
 var walking := false
 var halt := false
@@ -25,7 +25,7 @@ var sightings := Sightings.new()
 var zone := {}
 
 
-func _init(of: Node) -> void:
+func _init(of: Main) -> void:
 	m = of
 
 

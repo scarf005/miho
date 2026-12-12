@@ -307,7 +307,7 @@ func _asks(cmd: StringName, needs: Array, args := {}) -> StringName:
 
 ## The box has closed: plays the command asked for and opens the box again, or puts
 ## the cursor where the first pick is to be made.
-func run(main: Node) -> void:
+func run(main: Main) -> void:
 	var asked := request
 	request = {}
 	if asked.has("action"):
@@ -332,7 +332,7 @@ func head() -> Array:
 
 
 ## A key or click while a pick is waited for.
-func pick(main: Node, event: InputEvent) -> void:
+func pick(main: Main, event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_pick_at(main, main.look.hover)
@@ -355,7 +355,7 @@ func pick(main: Node, event: InputEvent) -> void:
 
 ## Takes the creature or tile `p` as the next pick; with the last one picked the
 ## command is played, unless it does not fit, which asks again.
-func _pick_at(main: Node, p: Vector2i) -> void:
+func _pick_at(main: Main, p: Vector2i) -> void:
 	var w: World = main.world
 	var foe := w.actor_at(p)
 	if ask.needs[0] == &"foe":
@@ -379,14 +379,14 @@ func _pick_at(main: Node, p: Vector2i) -> void:
 	_again(main)
 
 
-func _give_up(main: Node) -> void:
+func _give_up(main: Main) -> void:
 	ask = {}
 	main.look.stop()
 	_again(main)
 
 
 ## Opens the box on the list it was left on, unless a command ended the run.
-func _again(main: Node) -> void:
+func _again(main: Main) -> void:
 	if main.state == &"play" and main.panels.overlay == &"":
 		resume = true
 		main.panels.open(&"cheat")
