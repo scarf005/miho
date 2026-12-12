@@ -62,3 +62,27 @@ func test_draws_the_map_tiles_again_for_a_tile_learnt_in_place() -> void:
 	var unknown := func(k: int) -> bool: return w.known[k] == 0 and _t.in_view(Grid.at(k))
 	var i: int = range(w.known.size()).filter(unknown)[0]
 	assert_true(await _redrawn_after(func(): w.known[i] = 1))
+
+
+func test_draws_only_the_tiles_in_a_wavering_light_while_a_lantern_flickers() -> void:
+	var w := _t.world
+	w.set_tile(w.player().pos + Vector2i.RIGHT, World.LANTERN)
+	_t.show_world(w)
+	await _drawn_games()
+	var shown: Array = _t.layer._shown
+	var flames: Array = _t.layer._shown_flames
+	_t.sway += 0.1
+	await _drawn_games()
+	assert_same(_t.layer._shown, shown)
+	assert_not_same(_t.layer._shown_flames, flames)
+
+
+func test_draws_only_the_tiles_in_the_night_light_when_miho_moves() -> void:
+	_t.still = true
+	await _drawn_games()
+	var shown: Array = _t.layer._shown
+	var flames: Array = _t.layer._shown_flames
+	_t.world.player().pos += Vector2i.RIGHT
+	await _drawn_games()
+	assert_same(_t.layer._shown, shown)
+	assert_not_same(_t.layer._shown_flames, flames)

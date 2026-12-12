@@ -9,32 +9,41 @@ static var _paint: MapDraw
 var _term: Term
 var _lanterns: Array[Dictionary] = []
 var _shot_light := {}
-## The canvas items of the map behind the term's own drawing: the black under it, and the
-## tiles, with what they showed when they were last drawn (draw_tiles).
+## One byte a tile: 1 where a flame lights it or burns.
+var _flamed := PackedByteArray()
+## One byte a tile: 1 where the light wavers now, from the flames and from what flies (field).
+var _wavering := PackedByteArray()
+## The canvas items of the map behind the term's own drawing: the black under it, the tiles
+## in a steady light and over them the tiles in a wavering one, each with what it showed when
+## it was last drawn (draw_tiles).
 var _back := RenderingServer.canvas_item_create()
 var _tiles := RenderingServer.canvas_item_create()
+var _flames := RenderingServer.canvas_item_create()
 var _size := Vector2.ZERO
 var _shown := []
+var _shown_flames := []
 
 
 func _init(of: Term) -> void:
 	_term = of
-	for k in 2:
-		var item: RID = [_back, _tiles][k]
-		RenderingServer.canvas_item_set_parent(item, of.get_canvas_item())
-		RenderingServer.canvas_item_set_draw_behind_parent(item, true)
-		RenderingServer.canvas_item_set_draw_index(item, k - 2)
+	var items: Array[RID] = [_back, _tiles, _flames]
+	for k in items.size():
+		RenderingServer.canvas_item_set_parent(items[k], of.get_canvas_item())
+		RenderingServer.canvas_item_set_draw_behind_parent(items[k], true)
+		RenderingServer.canvas_item_set_draw_index(items[k], k - items.size())
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		RenderingServer.free_rid(_back)
-		RenderingServer.free_rid(_tiles)
+		for item in [_back, _tiles, _flames]:
+			RenderingServer.free_rid(item)
 
 
 ## Finds the flames of world `w`: lanterns, what glows and what burns.
 func light_up(w: World) -> void:
 	_lanterns.clear()
+	_flamed.resize(w.tiles.size())
+	_flamed.fill(0)
 	for i in w.tiles.size():
 		var p := Grid.at(i)
 		if w.tiles[i] == World.LANTERN:
@@ -43,7 +52,11 @@ func light_up(w: World) -> void:
 			var glow: Dictionary = Light.GLOW[w.tiles[i]]
 			_lanterns.append(_flame(w, p, glow.radius, glow.color, false))
 		if w.burning.has(p):
+			_flamed[i] = 1
 			_lanterns.append(_flame(w, p, Light.FIRE_RADIUS, Light.FIRE, true))
+	for l in _lanterns:
+		for j: int in l.lit:
+			_flamed[j] = 1
 
 
 ## A lantern or a burning tile as a flickering light: the tiles it lights and how much.
@@ -71,6 +84,7 @@ func flicker(phase: float, fire: bool) -> float:
 func field(shots: Dictionary) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	out.resize(Grid.W * Grid.H)
+	_wavering = _flamed.duplicate()
 	for l in _lanterns:
 		var c: Vector3 = l.color * flicker(l.phase, l.fire)
 		var lit: PackedInt32Array = l.lit
@@ -90,6 +104,7 @@ func field(shots: Dictionary) -> PackedVector3Array:
 		for i in spread.size():
 			if spread[i] > 0.0:
 				out[i] += c * spread[i]
+				_wavering[i] = 1
 	if _shot_light.size() > 256:
 		_shot_light.clear()
 	return out
@@ -97,7 +112,7 @@ func field(shots: Dictionary) -> PackedVector3Array:
 
 ## Shows the map's canvas items, or hides them under a page or with no world.
 func show(shown: bool) -> void:
-	for item in [_back, _tiles]:
+	for item in [_back, _tiles, _flames]:
 		RenderingServer.canvas_item_set_visible(item, shown)
 	if shown and _size != _term.size:
 		_size = _term.size
@@ -105,12 +120,14 @@ func show(shown: bool) -> void:
 		RenderingServer.canvas_item_add_rect(_back, Rect2(Vector2.ZERO, _size), Palette.VOID)
 
 
-## Draws every tile Miho knows under `light`, shaken by `shake`; `me_pos` is where the night
-## light is. The tiles are drawn again only when what they show has changed.
+## Draws every tile Miho knows under `light` (field), shaken by `shake`; `me_pos` is where the
+## night light is. The tiles in a steady light are drawn again only when what they show has
+## changed, and those in a wavering light, or in the night light, when the light has too.
 func draw_tiles(light: PackedVector3Array, me_pos: Vector2i, shake: Vector2) -> void:
 	var t := _term
 	var w := t.world
-	RenderingServer.canvas_item_set_transform(_tiles, Transform2D(0.0, shake))
+	for item in [_tiles, _flames]:
+		RenderingServer.canvas_item_set_transform(item, Transform2D(0.0, shake))
 	var below := Storeys.below(w)
 	# The arrays and dictionaries change in place, so their hashes stand for them.
 	var shown := [
@@ -132,40 +149,70 @@ func draw_tiles(light: PackedVector3Array, me_pos: Vector2i, shake: Vector2) -> 
 		t.zone_centres.hash(),
 		t.debug.is_empty(),
 		[t.cam, t.side, t.cols, t.rows, t.foot],
-		me_pos,
-		hash(light),
-		t.sway if not w.burning.is_empty() else 0.0,
 	]
-	if shown == _shown:
+	var wavering := [shown, me_pos, hash(light), t.sway if not w.burning.is_empty() else 0.0]
+	if wavering == _shown_flames:
 		return
-	_shown = shown
-	RenderingServer.canvas_item_clear(_tiles)
-	_painter().draw(
-		{
-			canvas = _tiles,
-			width = Grid.W,
-			tiles = w.tiles,
-			known = w.known,
-			vis = t.vis,
-			dim = w.dim,
-			known_only = t.debug.is_empty(),
-			cam = t.cam,
-			view = t.map_view(),
-			side = t.side,
-			me = me_pos,
-			light = light,
-			sway = t.sway,
-			below = below,
-			items = Palette.items(w),
-			bodies = w.bodies.keys().filter(func(p): return w.bodies[p].met),
-			burning = w.burning,
-			hot = w.hot,
-			gas = w.gas,
-			tints = t.tints,
-			zone = t.zone,
-			centres = t.zone_centres,
+	_shown_flames = wavering
+	var tiles := _tiles_of(me_pos, light)
+	if shown != _shown:
+		_shown = shown
+		RenderingServer.canvas_item_clear(_tiles)
+		# In no light and far from Miho: the tiles in a wavering light or in the night light are
+		# drawn again over them.
+		var steady := {
+			canvas = _tiles, me = -Vector2i(Grid.W, Grid.H), light = PackedVector3Array()
 		}
+		_painter().draw(tiles.merged(steady, true))
+	var lit := _wavering.duplicate()
+	var r: int = World.NIGHT[0]
+	for y in range(me_pos.y - r, me_pos.y + r + 1):
+		for x in range(me_pos.x - r, me_pos.x + r + 1):
+			if Grid.inside(Vector2i(x, y)):
+				lit[Grid.index(Vector2i(x, y))] = 1
+	# A tile draws a little past its edges, over the tiles drawn before it and under those
+	# drawn after it. So show the lit tiles with a margin of one tile, and draw one more tile
+	# to the right and down for what it draws over the margin.
+	var shown_area := MapDraw.bounds(lit, t.vis, Grid.W).grow(1)
+	var drawn := shown_area.grow_individual(0, 0, 1, 1)
+	var clip := Rect2(
+		t.cell_of(shown_area.position) * Term.CELL, Vector2(shown_area.size) * Term.CELL
 	)
+	RenderingServer.canvas_item_clear(_flames)
+	RenderingServer.canvas_item_set_custom_rect(_flames, true, clip)
+	RenderingServer.canvas_item_set_clip(_flames, true)
+	_painter().draw(tiles.merged({canvas = _flames, region = drawn}, true))
+
+
+## What MapDraw.draw draws the tiles of the term's world by, `me_pos` and `light` as for
+## draw_tiles.
+func _tiles_of(me_pos: Vector2i, light: PackedVector3Array) -> Dictionary:
+	var t := _term
+	var w := t.world
+	return {
+		width = Grid.W,
+		tiles = w.tiles,
+		known = w.known,
+		vis = t.vis,
+		dim = w.dim,
+		known_only = t.debug.is_empty(),
+		cam = t.cam,
+		view = t.map_view(),
+		side = t.side,
+		me = me_pos,
+		light = light,
+		sway = t.sway,
+		below = Storeys.below(w),
+		items = Palette.items(w),
+		bodies = w.bodies.keys().filter(func(p): return w.bodies[p].met),
+		burning = w.burning,
+		hot = w.hot,
+		gas = w.gas,
+		tints = t.tints,
+		zone = t.zone,
+		centres = t.zone_centres,
+		region = Rect2i(),
+	}
 
 
 ## What draws the tiles (MapDraw), given the tables of Palette and Tiles once.
@@ -207,6 +254,7 @@ static func _painter() -> MapDraw:
 			zone = Palette.ZONE,
 			lantern = World.LANTERN,
 			sky = World.SKY,
+			black = Palette.VOID,
 		}
 	)
 	return _paint

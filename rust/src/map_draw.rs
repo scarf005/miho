@@ -54,6 +54,7 @@ struct Look {
     zone: Color,
     lantern: u8,
     sky: u8,
+    black: Color,
 }
 
 #[derive(GodotClass)]
@@ -145,10 +146,29 @@ fn index(p: Vector2i, len: usize, width: i32) -> Option<usize> {
 
 #[godot_api]
 impl MapDraw {
+    /// The smallest rectangle of tiles that holds every tile whose bytes in `a` and `b` are
+    /// both 1, `width` tiles a row; empty when there is none.
+    #[func]
+    fn bounds(a: PackedByteArray, b: PackedByteArray, width: i32) -> Rect2i {
+        let (mut from, mut to) = (Vector2i::MAX, Vector2i::MIN);
+        for (i, (x, y)) in a.as_slice().iter().zip(b.as_slice()).enumerate() {
+            if *x == 1 && *y == 1 {
+                let p = Vector2i::new(i as i32 % width, i as i32 / width);
+                from = from.coord_min(p);
+                to = to.coord_max(p);
+            }
+        }
+        if from.x > to.x {
+            return Rect2i::default();
+        }
+        Rect2i::from_position_end(from, to + Vector2i::ONE)
+    }
+
     /// Takes the tables `draw` draws by: {font, tiles (tile -> [glyph, fg, bg]), fierce,
-    /// dither (tile -> the texture of it in the storey below), grain (one factor a tile), gas_color (kind ->
-    /// Color), gas_alpha (amount -> tint), body, burning, fierce_burning, hot, zone_mark,
-    /// night, night_radius, starlight, memory_fg, memory_bg, below, zone, lantern, sky}.
+    /// dither (tile -> the texture of it in the storey below), grain (one factor a tile),
+    /// gas_color (kind -> Color), gas_alpha (amount -> tint), body, burning, fierce_burning,
+    /// hot, zone_mark, night, night_radius, starlight, memory_fg, memory_bg, below, zone,
+    /// lantern, sky, black}.
     #[func]
     fn setup(&mut self, look: VarDictionary) {
         let font = get::<Gd<Font>>(&look, "font");
@@ -180,15 +200,17 @@ impl MapDraw {
             zone: get(&look, "zone"),
             lantern: get::<i32>(&look, "lantern") as u8,
             sky: get::<i32>(&look, "sky") as u8,
+            black: get(&look, "black"),
             font,
         });
         self.glyphs.clear();
     }
 
     /// Draws into the canvas item `canvas` every tile of the map area that Miho knows (any
-    /// tile when not `known_only`). {canvas, width, tiles, known, vis, dim, known_only, cam,
-    /// view, side, me, light, sway, below, items, bodies, burning, hot, gas, tints, zone,
-    /// centres}.
+    /// tile when not `known_only`). When `region` (in tiles) has an area, it draws only the
+    /// tiles in it, on black over what was drawn before. {canvas, width, tiles, known, vis,
+    /// dim, known_only, cam, view, side, me, light, sway, below, items, bodies, burning, hot,
+    /// gas, tints, zone, centres, region}.
     #[func]
     fn draw(&mut self, o: VarDictionary) {
         let Some(look) = self.look.as_ref() else {
@@ -215,6 +237,8 @@ impl MapDraw {
         let sway = get::<f64>(&o, "sway");
         let below = get::<PackedByteArray>(&o, "below");
         let below = below.as_slice();
+        let region = get::<Rect2i>(&o, "region");
+        let whole = region.area() == 0;
         let mut items: Vec<Option<Spec>> = vec![None; len];
         for (k, v) in get::<VarDictionary>(&o, "items").iter_shared() {
             if let Some(i) = index(k.to::<Vector2i>(), len, width) {
@@ -260,7 +284,15 @@ impl MapDraw {
             let p = Vector2i::new(i as i32 % width, i as i32 / width);
             let c = p - cam;
             let in_view = c.x >= 0 && c.y >= 0 && c.x < view.x && c.y < view.y;
-            if known[i] == 0 && vis[i] == 0 && known_only || !in_view {
+            let cell = Vector2::new((side.x + c.x) as f32, (side.y + c.y) as f32);
+            let at = cell * CELL;
+            if !in_view || !whole && !region.contains_point(p) {
+                continue;
+            }
+            if !whole {
+                rs.canvas_item_add_rect(canvas, Rect2::new(at, CELL), look.black);
+            }
+            if known[i] == 0 && vis[i] == 0 && known_only {
                 continue;
             }
             let seen = vis[i] == 1;
@@ -350,8 +382,6 @@ impl MapDraw {
                 text = Some(&look.zone_mark);
                 fg = look.zone;
             }
-            let cell = Vector2::new((side.x + c.x) as f32, (side.y + c.y) as f32);
-            let at = cell * CELL;
             rs.canvas_item_add_rect(canvas, Rect2::new(at, CELL), bg);
             if sunk {
                 look.dither[below[i] as usize]
