@@ -56,9 +56,9 @@ func test_enter_on_the_seed_row_of_the_options_copies_it() -> void:
 	down.keycode = KEY_DOWN
 	down.pressed = true
 	var presses := 0
-	while Menu.OPTIONS[m.menu.selected] != &"seed" and presses < Menu.OPTIONS.size():
+	while Menu.OPTIONS[m.menu.list.selected] != &"seed" and presses < Menu.OPTIONS.size():
 		m.menu.key(down)
 		presses += 1
-	assert_eq(Menu.OPTIONS[m.menu.selected], &"seed", "reached with the arrow keys")
+	assert_eq(Menu.OPTIONS[m.menu.list.selected], &"seed", "reached with the arrow keys")
 	m.panels.input(enter)
 	assert_eq(_copies, [str(m.run_seed)])

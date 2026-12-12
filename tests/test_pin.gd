@@ -86,7 +86,7 @@ func test_a_word_in_the_kept_box_shows_its_entry_and_a_click_opens_it_without_a_
 	var me := _me(m)
 	_click(m, at, true)
 	assert_eq(m.panels.overlay, &"codex")
-	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.selected), Keywords.locate(word))
+	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.list.selected), Keywords.locate(word))
 	assert_eq(m.world.round_no, rounds)
 	assert_eq(m.run.actions.size(), actions, "nothing is saved to replay")
 	assert_eq(_me(m), me)
@@ -194,9 +194,9 @@ func test_the_box_of_a_word_on_a_page_is_kept_too_and_its_words_link() -> void:
 	Preview.point(m, inner)
 	assert_false(m.term.hint.is_empty(), "a word of the kept box shows its own box")
 	var tab: int = m.menu.codex.tab
-	var selected: int = m.menu.codex.selected
+	var selected: int = m.menu.codex.list.selected
 	_click(m, inner)
-	assert_ne([m.menu.codex.tab, m.menu.codex.selected], [tab, selected], "its entry is open")
+	assert_ne([m.menu.codex.tab, m.menu.codex.list.selected], [tab, selected], "its entry is open")
 
 
 func test_a_page_covers_the_box_and_the_example_and_shift_keeps_nothing_there() -> void:

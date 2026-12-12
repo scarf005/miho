@@ -25,23 +25,19 @@ const LEAST_CHOICES := 3
 static var _words := RegEx.create_from_string(" *[^ ]+| +")
 ## The spells of creatures that have no entry otherwise, by language (`_casts`).
 static var _cast_names := {}
+## The entries of each tab (`entries`), made once for each rank and language.
+static var _made := {}
 
 var tab := 0
-## The entries a link was followed from, as [tab, selected, top, scroll], the
-## last one the latest; Esc goes back along them.
-var trail: Array = []
-## The entries gone back from, the next one last, as a browser's forward goes.
-var ahead: Array = []
 ## The rank of the storey Miho is on (Bestiary.rank): the creatures read as there.
 var rank := 1
 ## The part of the selected entry's example that plays, and the one under the pointer.
 var part := 0
 var lit := -1
 var part_top := 0
-var selected := 0
-## The first entry shown, and the entry the pointer is over (-1 for none).
-var top := 0
-var hover := -1
+## The place in the list of the tab. Its trail holds the entries a link was followed from,
+## with the tab, the detail's scroll and the part, and Esc goes back along them.
+var list := ListNav.new()
 ## Lines the detail is scrolled down.
 var scroll := 0
 ## The screen in cells: columns, rows.
@@ -72,8 +68,16 @@ static func stage() -> World:
 
 
 ## The entries of a tab: {glyph, color, name, lines}, `lines` a Callable
-## returning the hover lines; a creature as it comes at rank `at_rank`.
+## returning the hover lines; a creature as it comes at rank `at_rank`. They are made
+## once in each language, and only the creatures for each rank.
 static func entries(tab_index: int, at_rank := 1) -> Array[Dictionary]:
+	var key := "%d %d %s" % [tab_index, at_rank if tab_index == 0 else 1, Lang.key()]
+	if not _made.has(key):
+		_made[key] = _entries(tab_index, at_rank)
+	return _made[key].duplicate()
+
+
+static func _entries(tab_index: int, at_rank: int) -> Array[Dictionary]:
 	match tab_index:
 		0:
 			return _foe_entries(at_rank)
@@ -400,33 +404,33 @@ static func _by_words(line: Array, width: float) -> Array:
 
 ## What the page shows, as a Term.panel.
 func panel() -> Dictionary:
-	var list := entries(tab, rank)
+	var all := entries(tab, rank)
 	var rows := []
-	var glyphs := list.any(func(e): return e.glyph != "")
-	for e in list:
+	var glyphs := all.any(func(e): return e.glyph != "")
+	for e in all:
 		var row := [[e.glyph, e.color, 2.0]] if e.glyph != "" else []
 		rows.append(row + [[e.name, Palette.TEXT, 4.0 if glyphs else 2.0]])
-	var lines := _lines(list)
+	var lines := _lines(all)
 	var fits := _lines_fit()
 	scroll = clampi(scroll, 0, maxi(0, lines.size() - fits))
 	var shown := lines.slice(scroll, scroll + fits).map(_legible)
-	var example := _example(list[selected], _side_x(list))
+	var example := _example(all[list.selected], _side_x(all))
 	return {
 		title = Lang.t("도감"),
 		tabs = TABS.map(Lang.t),
 		tab = tab,
 		rows = rows,
-		selected = selected,
-		top = top,
-		hover = hover,
+		selected = list.selected,
+		top = list.top,
+		hover = list.hover,
 		aside = shown,
-		aside_x = _side_x(list),
+		aside_x = _side_x(all),
 		opaque = true,
 		aside_up = scroll > 0,
 		aside_down = scroll + fits < lines.size(),
 		example = example,
-		choices = _choices(list[selected], example),
-		shown = Vector2i(tab, selected),
+		choices = _choices(all[list.selected], example),
+		shown = Vector2i(tab, list.selected),
 	}
 
 
@@ -449,7 +453,7 @@ func _example(entry: Dictionary, side: float) -> Dictionary:
 	)
 	var right := room.x - CodexSim.beside(k) + 1.0
 	return {
-		entry = [tab, selected, part],
+		entry = [tab, list.selected, part],
 		scene = parts[part],
 		rank = rank if tab == 0 else 0,
 		scale = k,
@@ -492,7 +496,7 @@ static func _legible(line: Array) -> Array:
 func key(e: InputEventKey, nav: StringName) -> StringName:
 	var action := Keys.action_of(e)
 	if action == &"codex":
-		trail.clear()
+		list.forget()
 	if nav == &"back" or action == &"codex":
 		return &"close"
 	if e.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
@@ -508,18 +512,22 @@ func key(e: InputEventKey, nav: StringName) -> StringName:
 	elif nav == &"page_up" and scroll > 0:
 		scroll = ListNav.scrolled(scroll, -maxi(1, _lines_fit() - 1), _lines().size(), _lines_fit())
 	else:
-		select(ListNav.step(nav, selected, entries(tab).size(), _fits()))
+		select(ListNav.step(nav, list.selected, sized().count, _fits()))
 	return &""
 
 
 ## The selection moves to entry k, kept in view.
 func select(k: int) -> void:
-	if k != selected:
-		selected = k
+	if k != list.selected:
 		scroll = 0
 		part = 0
 		part_top = 0
-	top = ListNav.reveal(top, selected, entries(tab).size(), _fits())
+	sized().select(k)
+
+
+## The list of the tab, sized to the screen.
+func sized() -> ListNav:
+	return list.size(entries(tab, rank).size(), _fits())
 
 
 ## Scrolls `dir` notches of the wheel: the detail when the pointer is over it,
@@ -533,18 +541,18 @@ func scroll_by(lines: int, aside: bool) -> void:
 	if aside:
 		scroll = ListNav.scrolled(scroll, lines, _lines().size(), _lines_fit())
 	else:
-		top = ListNav.scrolled(top, lines, entries(tab).size(), _fits())
+		sized().scroll(lines)
 
 
 ## Opens the entry of `word` in its own tab, kept in view. With `keep` the entry
 ## shown now is put on the trail, unless it is the one.
 func link(word: String, keep: bool) -> void:
 	var at := Keywords.locate(word)
-	if at.x < 0 or at == Vector2i(tab, selected):
+	if at.x < 0 or at == Vector2i(tab, list.selected):
 		return
 	if keep:
-		trail.append(_place())
-	ahead.clear()
+		list.save(_place())
+	list.ahead.clear()
 	go(at.x)
 	select(at.y)
 	part = Keywords.part_of(word)
@@ -552,46 +560,44 @@ func link(word: String, keep: bool) -> void:
 
 ## Goes back to the entry the last link was followed from; false with none.
 func back() -> bool:
-	if trail.is_empty():
-		return false
-	ahead.append(_place())
-	_return_to(trail.pop_back())
-	return true
+	return _return_to(list.back(_place()))
 
 
 ## Goes forward again to the entry `back` left.
 func forward() -> void:
-	if not ahead.is_empty():
-		trail.append(_place())
-		_return_to(ahead.pop_back())
+	_return_to(list.forward(_place()))
 
 
-func _place() -> Array:
-	return [tab, selected, top, scroll]
+## What the list's place leaves out: the tab, the detail's scroll and the example's part.
+func _place() -> Dictionary:
+	return {tab = tab, scroll = scroll, part = part, part_top = part_top}
 
 
-func _return_to(place: Array) -> void:
-	tab = place[0]
-	selected = place[1]
-	part = 0
-	part_top = 0
-	top = place[2]
-	scroll = place[3]
+## Shows the entry at `place` as it was left; false for none.
+func _return_to(place: Dictionary) -> bool:
+	if place.is_empty():
+		return false
+	tab = place.tab
+	list.restore(place)
+	scroll = place.scroll
+	part = place.part
+	part_top = place.part_top
+	return true
 
 
 func go(t: int) -> void:
 	tab = t
-	selected = 0
+	list.selected = 0
+	list.top = 0
 	part = 0
 	part_top = 0
-	top = 0
 	scroll = 0
 
 
-## The detail of the selected entry of `list`, cut to the room.
-func _lines(list := entries(tab, rank)) -> Array:
-	var side := _side_x(list)
-	var entry: Dictionary = list[selected]
+## The detail of the selected entry of `all`, cut to the room.
+func _lines(all := entries(tab, rank)) -> Array:
+	var side := _side_x(all)
+	var entry: Dictionary = all[list.selected]
 	var example := _example(entry, side)
 	var taken: float = 0.0 if example.is_empty() else CodexSim.beside(example.scale)
 	var text: Array = (
@@ -602,12 +608,12 @@ func _lines(list := entries(tab, rank)) -> Array:
 
 ## The column the detail starts at: after the longest name of `list`, but not
 ## before SIDE_X.
-static func _side_x(list: Array) -> float:
+static func _side_x(all: Array) -> float:
 	return maxf(
 		SIDE_X,
 		(
 			5.0
-			+ list.reduce(
+			+ all.reduce(
 				func(n: float, e: Dictionary) -> float: return maxf(n, Term.text_cells(e.name)), 0.0
 			)
 		)

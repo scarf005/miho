@@ -27,7 +27,7 @@ func _init(of: Node) -> void:
 ## (false).
 func key(action: StringName, far: bool) -> bool:
 	if Keys.MOVES.has(action):
-		at(Grid.nudge(hover, Keys.MOVES[action], Menu.LOOK_FAR if far else 1))
+		at(Grid.nudge(hover, Keys.MOVES[action], HelpPage.LOOK_FAR if far else 1))
 	elif action == &"confirm":
 		var goal := hover
 		stop()

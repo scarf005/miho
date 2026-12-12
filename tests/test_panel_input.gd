@@ -64,7 +64,7 @@ func test_the_game_menu_opens_the_codex_and_esc_returns_to_it() -> void:
 	var m := _main()
 	_key(m, "Escape")
 	assert_eq(m.panels.overlay, &"options")
-	m.menu.selected = Menu.OPTIONS.find(&"codex")
+	m.menu.list.selected = Menu.OPTIONS.find(&"codex")
 	_key(m, "Enter")
 	assert_eq(m.term.panel.title, "도감")
 	_key(m, "Escape")
@@ -98,7 +98,7 @@ func test_a_held_arrow_repeats_in_the_codex_the_game_menu_and_the_key_page() -> 
 	assert_eq(m.term.panel.selected, Menu.OPTIONS.find(&"close") + 2, "the game menu repeats")
 	_key(m, "Enter", true)
 	assert_eq(m.panels.overlay, &"options", "a held Enter does not act again")
-	m.menu.selected = Menu.OPTIONS.find(&"keys")
+	m.menu.list.selected = Menu.OPTIONS.find(&"keys")
 	_key(m, "Enter")
 	_key(m, "Down")
 	_key(m, "Down", true)
@@ -146,7 +146,7 @@ func test_the_pointer_lights_a_row_and_a_click_selects_it_in_the_codex() -> void
 func test_the_wheel_scrolls_the_list_or_the_detail_by_where_the_pointer_is() -> void:
 	var m := _main(10)
 	_codex(m)
-	m.menu.codex.selected = Codex.foes().find(&"cheonnyeon")
+	m.menu.codex.list.selected = Codex.foes().find(&"cheonnyeon")
 	m.term.panel = m.menu.panel()
 	_mouse(m, MOUSE_BUTTON_WHEEL_DOWN, 5, 8)
 	assert_eq(m.term.panel.top, ListNav.WHEEL)
@@ -208,12 +208,12 @@ func test_every_page_opens_from_the_esc_menu_and_esc_returns_to_its_row() -> voi
 	for page: StringName in [&"spells", &"log", &"help"]:
 		var m := _main()
 		m.panels.open(&"options")
-		m.menu.selected = m.menu._listed().find(page)
+		m.menu.list.selected = m.menu._listed().find(page)
 		_key(m, "Enter")
 		assert_eq(m.menu.page, page)
 		_key(m, "Escape")
 		assert_eq(m.menu.page, &"options", page)
-		assert_eq(m.menu._listed()[m.menu.selected], page)
+		assert_eq(m.menu._listed()[m.menu.list.selected], page)
 
 
 func test_an_empty_log_says_so() -> void:

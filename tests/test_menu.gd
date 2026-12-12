@@ -109,7 +109,7 @@ func test_help_scrolls_and_esc_closes_it() -> void:
 	menu.open(&"help")
 	assert_eq(menu.key(_press("Down")), &"")
 	assert_eq(menu.key(_press("J")), &"")
-	assert_eq(menu.top, 2)
+	assert_eq(menu.list.top, 2)
 	assert_eq(menu.key(_press("Escape")), &"close")
 
 
@@ -123,35 +123,35 @@ func _log(lines: int) -> Menu:
 
 func test_a_page_that_is_only_read_lights_no_row_and_its_keys_scroll_it() -> void:
 	var menu := _log(40)
-	var fits := menu._fits()
+	var fits := menu.sized().fits
 	var last := 40 - fits
-	assert_eq(menu.top, last, "it opens on the newest")
+	assert_eq(menu.list.top, last, "it opens on the newest")
 	menu.point(last + 1)
 	for k in 40:
 		assert_false(PanelView.acts(menu.panel(), k), "no bar on row %d" % k)
 	menu.key(_press("Up"))
-	assert_eq(menu.top, last - 1, "Up scrolls a row")
+	assert_eq(menu.list.top, last - 1, "Up scrolls a row")
 	menu.key(_press("Down"))
 	menu.key(_press("Down"))
-	assert_eq(menu.top, 0, "Down from the end wraps to the start")
+	assert_eq(menu.list.top, 0, "Down from the end wraps to the start")
 	menu.key(_press("Up"))
-	assert_eq(menu.top, last, "Up from the start wraps to the end")
+	assert_eq(menu.list.top, last, "Up from the start wraps to the end")
 	menu.key(_press("Home"))
 	menu.key(_press("PageDown"))
-	assert_eq(menu.top, fits)
+	assert_eq(menu.list.top, fits)
 	menu.key(_press("End"))
-	assert_eq(menu.top, last)
+	assert_eq(menu.list.top, last)
 	assert_eq(menu.click(last + 1, -1), &"", "a click acts on nothing")
-	assert_eq(menu.top, last)
+	assert_eq(menu.list.top, last)
 
 
 func test_a_page_that_is_only_read_scrolls_from_its_end_after_the_screen_grows() -> void:
 	var menu := _log(40)
 	menu.room = Vector2i(40, 30)
-	var last := 40 - menu._fits()
-	assert_lt(last, menu.top, "the end is nearer now")
+	var last := 40 - menu.sized().fits
+	assert_eq(menu.panel().top, last, "the end is nearer now")
 	menu.key(_press("Up"))
-	assert_eq(menu.top, last - 1, "Up goes a row up from the end shown")
+	assert_eq(menu.list.top, last - 1, "Up goes a row up from the end shown")
 
 
 func test_the_log_marks_the_first_line_of_each_round_and_lines_up_the_text() -> void:
@@ -231,7 +231,7 @@ func _options() -> Menu:
 
 
 func _select(menu: Menu, row: StringName) -> void:
-	menu.selected = (
+	menu.list.selected = (
 		Menu.OPTIONS.find(row) if menu.page == &"options" else Keys.ACTIONS.keys().find(row)
 	)
 
@@ -332,17 +332,17 @@ func test_the_seed_is_a_row_of_the_options_that_enter_asks_to_copy() -> void:
 	menu.seed_value = 2715675124
 	menu.open(&"options")
 	_select(menu, &"seed")
-	var row: Array = menu.panel().rows[menu.selected]
+	var row: Array = menu.panel().rows[menu.list.selected]
 	assert_string_contains(Messages.plain(row), "2715675124")
 	assert_eq(menu.key(_press("Enter")), &"seed")
-	assert_string_contains(Messages.plain(menu.panel().rows[menu.selected]), "2715675124")
+	assert_string_contains(Messages.plain(menu.panel().rows[menu.list.selected]), "2715675124")
 
 
 func test_the_options_open_on_continue_and_the_keys_pass_over_the_blank_rows() -> void:
 	var menu := Menu.new()
 	menu.open(&"options", Vector2i(40, 9))
 	var listed := menu._listed()
-	assert_eq(listed[menu.selected], &"close", "Enter at once goes on with the run")
+	assert_eq(listed[menu.list.selected], &"close", "Enter at once goes on with the run")
 	var blank := []
 	for k in listed.size():
 		if listed[k] == &"":
@@ -352,23 +352,23 @@ func test_the_options_open_on_continue_and_the_keys_pass_over_the_blank_rows() -
 	var seen := {}
 	for i in listed.size() * 2:
 		menu.key(_press("Down"))
-		seen[listed[menu.selected]] = true
+		seen[listed[menu.list.selected]] = true
 	assert_false(seen.has(&""))
 	assert_eq(seen.size(), listed.size() - blank.size(), "every row is reached")
 	menu.key(_press("Home"))
-	assert_eq(menu.selected, 0)
+	assert_eq(menu.list.selected, 0)
 	menu.key(_press("Up"))
-	assert_eq(menu.selected, listed.size() - 1, "Up from the first row wraps to the last")
+	assert_eq(menu.list.selected, listed.size() - 1, "Up from the first row wraps to the last")
 	menu.key(_press("Down"))
-	assert_eq(menu.selected, 0, "and Down back")
+	assert_eq(menu.list.selected, 0, "and Down back")
 	for k in listed.size():
 		for key in ["PageUp", "PageDown"]:
-			menu.selected = 0 if listed[k] == &"" else k
+			menu.list.selected = 0 if listed[k] == &"" else k
 			menu.key(_press(key))
-			assert_ne(listed[menu.selected], &"", "%s from row %d" % [key, k])
-	menu.selected = 0
+			assert_ne(listed[menu.list.selected], &"", "%s from row %d" % [key, k])
+	menu.list.selected = 0
 	assert_eq(menu.click(blank[0], -1), &"", "a click on a blank row does nothing")
-	assert_eq(menu.selected, 0)
+	assert_eq(menu.list.selected, 0)
 
 
 func test_the_credits_row_opens_the_notices_and_esc_goes_back_to_it() -> void:
@@ -378,11 +378,11 @@ func test_the_credits_row_opens_the_notices_and_esc_goes_back_to_it() -> void:
 		menu.title = title
 		var row := menu._listed().find(&"credits")
 		assert_gt(row, menu._listed().find(&""), "with the screens")
-		menu.selected = row
+		menu.list.selected = row
 		assert_eq(menu.key(_press("Enter")), &"")
 		assert_eq(menu.page, &"credits")
 		assert_eq(menu.key(_press("Escape")), &"")
-		assert_eq([menu.page, menu.selected], [&"options", row])
+		assert_eq([menu.page, menu.list.selected], [&"options", row])
 
 
 func test_the_credits_show_godot_and_every_notice_file_and_only_scroll() -> void:
@@ -408,7 +408,7 @@ func test_the_credits_show_godot_and_every_notice_file_and_only_scroll() -> void
 		assert_lte(widest, cols - 2.0, "every line fits a screen %d cells wide" % cols)
 		assert_false(PanelView.acts(shown, 0), "no row to select")
 		menu.key(_press("PageDown"))
-		assert_gt(menu.top, 0)
+		assert_gt(menu.list.top, 0)
 		assert_eq(menu.key(_press("Escape")), &"close")
 
 
@@ -461,7 +461,7 @@ func test_keys_clear_cancel_and_reset() -> void:
 	assert_eq(menu.key(_press("Escape")), &"", "Esc stops waiting")
 	assert_false(menu.waiting)
 	assert_true(Keys.keys_of(&"rest").is_empty())
-	menu.selected = Keys.ACTIONS.size()
+	menu.list.selected = Keys.ACTIONS.size()
 	assert_eq(menu.use(), &"changed")
 	assert_eq(Keys.keys_of(&"rest"), ["Z"] as Array[String])
 	assert_eq(menu.key(_press("Escape")), &"")
@@ -498,7 +498,7 @@ func test_the_one_row_of_an_empty_spellbook_stays_selected_whatever_the_key() ->
 	menu.open(&"spells")
 	for key in ["Up", "Down", "PageUp", "PageDown", "Home", "End"]:
 		menu.key(_press(key))
-		assert_eq(menu.selected, 0, key)
+		assert_eq(menu.list.selected, 0, key)
 
 
 func test_the_keys_page_wraps_and_a_click_selects_a_row_without_binding() -> void:
@@ -506,12 +506,14 @@ func test_the_keys_page_wraps_and_a_click_selects_a_row_without_binding() -> voi
 	_select(menu, &"keys")
 	menu.use()
 	menu.key(_press("Up"))
-	assert_eq(menu.selected, Keys.ACTIONS.size(), "up from the first row reaches the reset row")
+	assert_eq(
+		menu.list.selected, Keys.ACTIONS.size(), "up from the first row reaches the reset row"
+	)
 	assert_eq(menu.click(2, -1), &"", "the click on an action starts the wait")
-	assert_eq(menu.selected, 2)
+	assert_eq(menu.list.selected, 2)
 	assert_true(menu.waiting)
 	assert_eq(menu.click(4, -1), &"", "a click while a key is awaited does nothing")
-	assert_eq(menu.selected, 2)
+	assert_eq(menu.list.selected, 2)
 
 
 func test_a_click_lowers_a_full_slider_to_nothing() -> void:
@@ -555,7 +557,52 @@ func test_clearing_the_slot_of_the_last_spell_keeps_the_selection_on_the_list() 
 	var menu := Menu.new()
 	menu.settings.spells = {&"slot_1": "orb+fire", &"slot_2": "fox+fire"}
 	menu.open(&"spells", Vector2i(60, 24))
-	menu.selected = 1
+	menu.list.selected = 1
 	menu.save(&"slot_2")
-	assert_eq(menu.selected, 0)
+	assert_eq(menu.list.selected, 0)
 	assert_eq(menu.panel().rows.size(), 1)
+
+
+func test_esc_from_a_link_returns_to_the_log_where_it_was_scrolled() -> void:
+	var menu := _log(80)
+	for i in 5:
+		menu.key(_press("Up"))
+	var top: int = menu.panel().top
+	menu.link("소음")
+	assert_eq(menu.page, &"codex")
+	menu.key(_press("Escape"))
+	assert_eq(menu.page, &"log")
+	assert_eq(menu.panel().top, top)
+
+
+func test_esc_from_a_link_returns_to_the_help_page_where_it_was_and_then_to_the_options() -> void:
+	var menu := _options()
+	menu.room = Vector2i(40, 18)
+	_select(menu, &"help")
+	menu.use()
+	for i in 6:
+		menu.key(_press("Down"))
+	assert_eq(menu.panel().top, 6)
+	menu.link("소음")
+	menu.key(_press("Escape"))
+	assert_eq(menu.page, &"help")
+	assert_eq(menu.panel().top, 6, "scrolled as it was")
+	assert_eq(menu.key(_press("Escape")), &"")
+	assert_eq(menu.page, &"options")
+	assert_eq(menu.panel().selected, Menu.OPTIONS.find(&"help"), "on the row it opened")
+
+
+func test_esc_from_a_link_in_the_codex_returns_to_the_part_of_the_example_it_left() -> void:
+	var menu := Menu.new()
+	menu.open(&"codex", Vector2i(66, 30))
+	menu.codex.go(1)
+	menu.codex.select(0)
+	menu.key(_press("BracketRight"))
+	menu.key(_press("BracketRight"))
+	var before := menu.panel()
+	assert_eq(menu.codex.part, 2)
+	menu.link("소음")
+	assert_ne(menu.panel().aside, before.aside, "another entry")
+	menu.key(_press("Escape"))
+	assert_eq(menu.codex.part, 2)
+	assert_eq(menu.panel().aside, before.aside, "the text of that part")

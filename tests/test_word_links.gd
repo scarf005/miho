@@ -49,18 +49,20 @@ func test_a_click_on_a_word_of_the_detail_opens_its_entry_and_esc_goes_back() ->
 	m.menu.codex.go(4)
 	m.menu.codex.select(Codex.entries(4).find_custom(func(e): return e.name == "마루"))
 	m.term.panel = m.menu.panel()
-	var from: Array = [m.menu.codex.tab, m.menu.codex.selected]
+	var from: Array = [m.menu.codex.tab, m.menu.codex.list.selected]
 	var at := _cell(m.term, "가연성")
 	_click(m, _over(m, at.x, int(at.y)))
 	var codex: Codex = m.menu.codex
-	assert_eq(Vector2i(codex.tab, codex.selected), Keywords.locate("가연성"))
-	assert_eq(Codex.entries(codex.tab)[codex.selected].name, "가연성")
-	assert_eq(m.term.panel.rows[codex.selected].back()[0], "가연성")
+	assert_eq(Vector2i(codex.tab, codex.list.selected), Keywords.locate("가연성"))
+	assert_eq(Codex.entries(codex.tab)[codex.list.selected].name, "가연성")
+	assert_eq(m.term.panel.rows[codex.list.selected].back()[0], "가연성")
 	var shown := PanelView.span(m.term)
-	assert_true(codex.selected >= shown.x and codex.selected < shown.x + shown.y, "in view")
+	assert_true(
+		codex.list.selected >= shown.x and codex.list.selected < shown.x + shown.y, "in view"
+	)
 	_esc(m)
 	assert_eq(m.panels.overlay, &"codex", "back to the entry, not out")
-	assert_eq([codex.tab, codex.selected], from)
+	assert_eq([codex.tab, codex.list.selected], from)
 	_esc(m)
 	assert_eq(m.panels.overlay, &"")
 
@@ -71,18 +73,18 @@ func test_a_word_inside_a_linked_entry_goes_on_and_esc_goes_back_one_entry_at_a_
 	m.menu.codex.go(4)
 	m.menu.codex.select(Codex.entries(4).find_custom(func(e): return e.name == "마루"))
 	m.term.panel = m.menu.panel()
-	var first := Vector2i(4, m.menu.codex.selected)
+	var first := Vector2i(4, m.menu.codex.list.selected)
 	var at := _cell(m.term, "가연성")
 	_click(m, _over(m, at.x, int(at.y)))
-	var second := Vector2i(m.menu.codex.tab, m.menu.codex.selected)
+	var second := Vector2i(m.menu.codex.tab, m.menu.codex.list.selected)
 	var found := _cell_any(m.term)
 	assert_ne(found, Vector2(-1, -1), "the entry names another")
 	_click(m, _over(m, found.x, int(found.y)))
-	assert_ne(Vector2i(m.menu.codex.tab, m.menu.codex.selected), second)
+	assert_ne(Vector2i(m.menu.codex.tab, m.menu.codex.list.selected), second)
 	_esc(m)
-	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.selected), second)
+	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.list.selected), second)
 	_esc(m)
-	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.selected), first)
+	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.list.selected), first)
 
 
 ## A cell on a word of the screen, or (-1, -1).
@@ -103,7 +105,7 @@ func test_a_click_on_a_word_of_the_log_over_the_map_opens_it_and_plays_no_round(
 	var col := Term.MAP.x + 0.5 + Term.text_cells("바닥이 ") + 0.5
 	_click(m, _over(m, col, 0))
 	assert_eq(m.panels.overlay, &"codex")
-	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.selected), Keywords.locate("진흙"))
+	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.list.selected), Keywords.locate("진흙"))
 	assert_eq(m.world.round_no, rounds)
 	assert_eq(m.run.actions.size(), actions, "nothing is saved to replay")
 	assert_eq(m.world.player().pos, me)
@@ -119,7 +121,7 @@ func test_a_click_on_a_word_of_the_log_page_opens_it_and_esc_returns_to_the_page
 	var at := _cell(m.term, "진흙")
 	_click(m, _over(m, at.x, int(at.y)))
 	assert_eq(m.menu.page, &"codex")
-	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.selected), Keywords.locate("진흙"))
+	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.list.selected), Keywords.locate("진흙"))
 	_esc(m)
 	assert_eq(m.menu.page, &"log")
 	assert_eq(m.panels.overlay, &"log")
@@ -129,7 +131,7 @@ func test_a_click_on_a_row_of_a_page_with_no_words_still_acts_on_the_row() -> vo
 	var m := _game()
 	m.panels.open(&"options")
 	_click(m, _over(m, 3.0, 4))
-	assert_eq(m.menu.selected, 1)
+	assert_eq(m.menu.list.selected, 1)
 
 
 func test_a_tap_on_a_word_of_the_log_links_as_a_click_does() -> void:
@@ -139,7 +141,7 @@ func test_a_tap_on_a_word_of_the_log_links_as_a_click_does() -> void:
 	var rounds: int = m.world.round_no
 	_finger(m, _screen(m, Vector2(m.term.side.x + 0.5 + 1.0, 0.5) * Term.CELL))
 	assert_eq(m.panels.overlay, &"codex")
-	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.selected), Keywords.locate("진흙"))
+	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.list.selected), Keywords.locate("진흙"))
 	assert_eq(m.world.round_no, rounds)
 
 
@@ -151,7 +153,7 @@ func test_a_tap_on_a_word_of_a_detail_links_as_a_click_does() -> void:
 	m.term.panel = m.menu.panel()
 	var at := _cell(m.term, "가연성")
 	_finger(m, _screen(m, (at + Vector2(0.5, 0.5)) * Term.CELL))
-	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.selected), Keywords.locate("가연성"))
+	assert_eq(Vector2i(m.menu.codex.tab, m.menu.codex.list.selected), Keywords.locate("가연성"))
 
 
 func test_the_entry_a_page_shows_is_not_a_word_of_its_own_title() -> void:
@@ -173,7 +175,7 @@ func _linked(m: Node) -> Array:
 	m.menu.codex.go(4)
 	m.menu.codex.select(Codex.entries(4).find_custom(func(e): return e.name == "마루"))
 	m.term.panel = m.menu.panel()
-	var from: Array = [m.menu.codex.tab, m.menu.codex.selected]
+	var from: Array = [m.menu.codex.tab, m.menu.codex.list.selected]
 	var at := _cell(m.term, "가연성")
 	_click(m, _over(m, at.x, int(at.y)))
 	return from
@@ -186,7 +188,7 @@ func _press(m: Node, keys: String) -> void:
 
 
 func _place(m: Node) -> Array:
-	return [m.menu.codex.tab, m.menu.codex.selected]
+	return [m.menu.codex.tab, m.menu.codex.list.selected]
 
 
 func test_alt_and_the_arrows_go_back_and_forward_along_the_links_and_change_no_tab() -> void:
@@ -230,7 +232,7 @@ func test_following_a_new_link_forgets_what_lay_ahead() -> void:
 	var there := _place(m)
 	_press(m, "Alt+Left")
 	assert_eq(_place(m), from)
-	assert_eq(m.menu.codex.ahead.size(), 1, "only the last entry")
+	assert_eq(m.menu.codex.list.ahead.size(), 1, "only the last entry")
 	_press(m, "Alt+Right")
 	assert_eq(_place(m), there)
 
@@ -242,7 +244,7 @@ func test_back_with_no_link_left_closes_the_codex_as_esc_does_and_opening_forget
 	_press(m, "Alt+Left")
 	assert_eq(m.panels.overlay, &"")
 	m.panels.open(&"codex")
-	assert_true(m.menu.codex.ahead.is_empty())
+	assert_true(m.menu.codex.list.ahead.is_empty())
 
 
 func test_the_side_buttons_do_nothing_on_another_page() -> void:
@@ -270,7 +272,7 @@ func test_a_spell_of_a_creature_shows_its_recipe_and_a_click_opens_it_at_that_re
 	assert_string_contains(Info.plain(WordHover.at(m.term, local)), recipe)
 	_click(m, _over(m, at.x, int(at.y)))
 	var codex: Codex = m.menu.codex
-	var entry: Dictionary = Codex.entries(codex.tab)[codex.selected]
+	var entry: Dictionary = Codex.entries(codex.tab)[codex.list.selected]
 	assert_eq(entry.name, Bestiary.spell(&"haetae", cards).shot_shown())
 	assert_string_contains(Info.plain(Codex.detail(entry, codex.part)), recipe)
 	_esc(m)
@@ -287,7 +289,9 @@ func test_a_spell_named_as_a_gas_still_shows_its_recipe() -> void:
 	_click(m, _over(m, at.x, int(at.y)))
 	var codex: Codex = m.menu.codex
 	assert_eq(codex.tab, 2, "the spell, not the gas of its name")
-	assert_eq(Codex.entries(2)[codex.selected].name, Bestiary.spell(&"cheonnyeon", cards).shown())
+	assert_eq(
+		Codex.entries(2)[codex.list.selected].name, Bestiary.spell(&"cheonnyeon", cards).shown()
+	)
 
 
 func test_a_box_shift_keeps_gives_the_recipe_of_the_spell_in_it() -> void:

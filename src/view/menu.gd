@@ -8,8 +8,8 @@ extends RefCounted
 ## creature, spell, compound, item and terrain feature; the log lists the past
 ## messages; the credits list the notices of what the game is made with (NOTICES); the
 ## dispel page lists the buffs on Miho to drop; the debug commands
-## (DebugMenu) list the Cheat commands. Every page
-## moves as ListNav says, scrolls with the wheel, lights the row under the
+## (DebugMenu) list the Cheat commands. Every page keeps its place in its list
+## (ListNav), moves as ListNav says, scrolls with the wheel, lights the row under the
 ## pointer, and a click selects it.
 ## `key`, `use`, `click` and `back` return what the game should do: &"close",
 ## &"changed" (settings or keys changed), &"ask" (처음부터 asks for a second use),
@@ -18,62 +18,12 @@ extends RefCounted
 ## buff on the selected row), or nothing. The debug commands are the one page that is a
 ## box over the game: from the options it has no page to go back to, so Esc closes it.
 
-## The groups of the help page under the moves: a title and its actions.
-const HELP := [
-	[
-		"주문",
-		[&"pick_1", &"confirm", &"self", &"again", &"unpick", &"slot_1", &"spellbook", &"dispel"],
-	],
-	[
-		"탐험",
-		[
-			&"wait",
-			&"rest",
-			&"explore",
-			&"fight",
-			&"stairs",
-			&"close",
-			&"look",
-			&"describe",
-			&"exclude",
-			&"exclude_clear",
-			&"scent",
-		],
-	],
-	["화면", [&"help", &"codex", &"log", &"cancel"]],
-	["게임", [&"restart", &"regenerate", &"debug", &"cheat"]],
-]
-## What the throw key does besides throwing, in the words of the hover's key hints
-## (LookMode.hints), before the action's name on its line of the help page.
-const ALSO := {&"confirm": ["이동", "공격"]}
 ## What marks the first line of a round on the log page, and the cells the lines stand in
 ## to make room for it.
 const ROUND_MARK := "_"
 const MARK_CELLS := 1.5
-## Cells the lines of a group of the help page stand in from its title.
-const INDENT := 1.0
-## The first of a run of actions that share one line of the help page, and the line's name.
-const SHARED := {&"pick_1": "부적 고르기", &"slot_1": "저장 주문"}
 ## Cells between the longest name of a list and the values beside the names.
 const GAP := 2.0
-const MOUSE := [
-	["왼쪽 클릭", "옆 칸으로 한 걸음, 먼 칸까지 걷기"],
-	["부적 고르고 클릭", "그쪽으로 던지기"],
-	["당신을 왼쪽 클릭", "주문 해제"],
-	["오른쪽 클릭", "취소"],
-	["가리키기", "무엇이 있는지 보기"],
-	["단어 왼쪽 클릭", "도감에서 열기"],
-	["마우스 뒤로/앞으로 버튼", "도감에서 뒤로/앞으로 가기"],
-	["Alt+왼쪽/오른쪽", "도감에서 뒤로/앞으로 가기"],
-	["[ ]", "도감 예시 고르기"],
-	["Shift", "정보창 고정"],
-]
-## Tiles the look cursor moves with Shift held.
-const LOOK_FAR := 5
-const LOOK := [
-	"살피는 중",
-	"방향키로 커서 이동 (Shift는 %d칸), Enter 걷기, 위험구역 키로 표시 (그 위에서 1-%d 반지름), Esc 끝",
-]
 ## Enter or a click raises one of these, and from 100 takes it back to 0.
 const SLIDERS := [&"volume", &"music", &"crt"]
 ## The rows of the options in three groups, the settings, the pages and the run, with a
@@ -133,7 +83,11 @@ const NOTICES := [
 	["glam", "https://github.com/bitshifter/glam-rs", "res://assets/licenses/glam.txt"],
 	["libc", "https://github.com/rust-lang/libc", "res://assets/licenses/libc.txt"],
 	["Neo둥근모", "https://neodgm.dalgona.dev", "res://assets/fonts/NeoDunggeunmo-OFL.txt"],
-	["DotGothic16", "https://fonts.google.com/specimen/DotGothic16", "res://assets/fonts/DotGothic16-OFL.txt"],
+	[
+		"DotGothic16",
+		"https://fonts.google.com/specimen/DotGothic16",
+		"res://assets/fonts/DotGothic16-OFL.txt"
+	],
 	["음악과 효과음", "", "res://assets/licenses/music.txt"],
 	["Brogue CE", "https://github.com/tmewett/BrogueCE", "res://assets/licenses/brogue-ce.txt"],
 	[
@@ -150,17 +104,18 @@ var settings := Settings.new()
 var seed_value := 0
 var copied := false
 var page := &""
-var selected := 0:
-	set(row):
-		confirming = confirming and row == selected
-		selected = row
+## The place in the list of the page. Its trail holds the pages this one was opened from,
+## each where it was left; Esc goes back along them, and on the first closes.
+var list := ListNav.new()
 ## 처음부터 was used once and waits for a second use; leaving the row or Esc
-## takes it back.
-var confirming := false
-## The first row shown, and the row the pointer is over (-1 for none).
-var top := 0
-var hovered := -1
-## On the spellbook: the first line of the detail shown, by row.
+## takes it back. `asked` is the row it was used on, -1 for none.
+var asked := -1
+var confirming: bool:
+	get:
+		return asked == list.selected
+	set(v):
+		asked = list.selected if v else -1
+## On the spellbook: the first line of the detail shown, by the key of the spell.
 var detail_tops := {}
 ## On the key page: the selected action waits for the key to bind.
 var waiting := false
@@ -174,6 +129,9 @@ var log_rows: Array = []
 ## The lines of the credits, wrapped to the screen width `credit_width` they were made for.
 var credit_rows: Array = []
 var credit_width := -1
+## The rows of the help page, and the screen width and language they were made for.
+var help_rows: Array = []
+var help_for := []
 ## The 도감 page's tab, entry and scroll; it keeps them when closed.
 var codex := Codex.new()
 ## The debug commands page; it keeps its row when closed.
@@ -187,10 +145,6 @@ var room := Vector2i(40, 18):
 		room = v
 		codex.room = v
 		debug.room = v
-## The page this one was opened from and the row it was opened on; Esc goes back
-## there. Empty when the game opened it.
-var origin := &""
-var origin_row := 0
 
 
 ## Takes what the pages list from the game `m` (main.gd).
@@ -215,32 +169,34 @@ static func log_of(lines: Array) -> Array:
 	return rows
 
 
-## Opens a page, `size` the screen in cells when it changes.
+## Opens a page with no page to go back to, `size` the screen in cells when it changes.
 func open(p: StringName, size := Vector2i.ZERO) -> void:
-	page = p
-	confirming = false
-	selected = 0
-	top = 0
-	detail_tops.clear()
-	hovered = -1
-	waiting = false
-	copied = false
-	origin = &""
 	if size != Vector2i.ZERO:
 		room = size
-	codex.hover = -1
+	list.forget()
+	_show(p)
+
+
+## Shows page `p` as it opens: the log at its end.
+func _show(p: StringName) -> void:
+	page = p
+	confirming = false
+	list.reset()
+	detail_tops.clear()
+	waiting = false
+	copied = false
+	codex.list.hover = -1
 	codex.lit = -1
-	codex.trail.clear()
-	codex.ahead.clear()
-	codex.select(codex.selected)
+	codex.list.forget()
+	codex.select(codex.list.selected)
+	help_for = []
+	credit_width = -1
 	if p == &"cheat":
 		debug.open(room)
 	if p == &"options":
-		selected = _listed().find(&"close")
-		top = ListNav.reveal(0, selected, _listed().size(), _fits())
+		sized().select(_listed().find(&"close"))
 	if p == &"log":
-		top = maxi(0, log_rows.size() - _fits())
-	credit_width = -1
+		sized().scroll(log_rows.size())
 
 
 ## A left click on the word `word` of the open page: its 도감 entry opens. Esc
@@ -252,17 +208,54 @@ func link(word: String) -> void:
 	codex.link(word, inside)
 
 
-## Opens a page from the current one, which Esc then returns to.
+## Opens a page from the current one, which Esc then returns to as it was left.
 func _enter(p: StringName) -> void:
-	var from := page
-	var row := selected
-	open(p)
-	origin = from
-	origin_row = row
+	list.save({page = page})
+	_show(p)
 
 
 ## What the page shows, as a Term.panel.
 func panel() -> Dictionary:
+	match page:
+		&"codex":
+			return codex.panel()
+		&"cheat":
+			return debug.panel()
+	var out := _page()
+	_size(out)
+	out.merge({selected = list.selected, top = list.top, hover = list.hover, bar = true})
+	return out
+
+
+## The list of the open page, unsized.
+func _list() -> ListNav:
+	match page:
+		&"codex":
+			return codex.list
+		&"cheat":
+			return debug.list
+	return list
+
+
+## The list of the open page, sized to the screen.
+func sized() -> ListNav:
+	match page:
+		&"codex":
+			return codex.sized()
+		&"cheat":
+			return debug.sized()
+	return _size(_page())
+
+
+## Sizes the list to `shown`, a page as `_page` makes it.
+func _size(shown: Dictionary) -> ListNav:
+	list.inert = shown.get("inert", [])
+	list.reading = not shown.get("bar", true)
+	return list.size(shown.rows.size(), _fits(shown))
+
+
+## What one of the pages Menu draws itself shows, less the place in its list.
+func _page() -> Dictionary:
 	var out := {}
 	match page:
 		&"options":
@@ -270,12 +263,12 @@ func panel() -> Dictionary:
 			var blank := range(listed.size()).filter(func(k): return listed[k] == &"")
 			out = {title = "", rows = _options(), inert = blank}
 		&"keys":
-			out = {title = Lang.t("키 설정"), rows = _aligned(_keys())}
+			out = {title = Lang.t("키 설정"), rows = aligned(_keys())}
 		&"spells":
-			var list := spells()
-			var detail: Array = SpellInfo.spell(list[selected]) if not list.is_empty() else []
-			var rows := _spells(list)
-			var from: int = detail_tops.get(selected, 0)
+			var all := spells()
+			var detail := _detail()
+			var rows := _spells(all)
+			var from: int = detail_tops.get(_spell_key(), 0)
 			var fit := _detail_fit(detail)
 			var shown := detail.slice(from, from + fit)
 			out = {
@@ -284,8 +277,8 @@ func panel() -> Dictionary:
 				detail = shown,
 				aside_up = from > 0,
 				aside_down = from + fit < detail.size(),
-				example = _example(list, rows, shown),
-				bar = not list.is_empty()
+				example = _example(all, rows, shown),
+				bar = not all.is_empty()
 			}
 		&"dispel":
 			out = {title = Lang.t("주문 해제"), rows = _dispels(), bar = not buffs.is_empty()}
@@ -300,14 +293,21 @@ func panel() -> Dictionary:
 			}
 		&"credits":
 			out = {title = Lang.t("크레딧"), rows = _credits(), painted = true, bar = false}
-		&"codex":
-			return codex.panel()
-		&"cheat":
-			return debug.panel()
 		_:
 			out = {title = Lang.t("도움말"), rows = _help(), words = true, bar = false}
-	out.merge({selected = selected, top = top, hover = hovered, bar = true})
 	return out
+
+
+## The detail of the selected spell of the spellbook, or none.
+func _detail() -> Array:
+	var all := spells()
+	return SpellInfo.spell(all[list.selected]) if list.selected < all.size() else []
+
+
+## The key of the selected spell of the spellbook, or empty.
+func _spell_key() -> String:
+	var all := spells()
+	return all[list.selected].key() if list.selected < all.size() else ""
 
 
 ## The lines of the spellbook's `detail` that fit under one row of the list.
@@ -315,9 +315,9 @@ func _detail_fit(detail: Array) -> int:
 	return detail.size() if room.y <= 0 else mini(detail.size(), maxi(1, room.y - 5))
 
 
-## Rows of the page's list that fit.
-func _fits() -> int:
-	return PanelView.fits(room.y, panel().get("detail", []).size())
+## Rows of the list of `shown`, a page as `_page` makes it, that fit.
+func _fits(shown: Dictionary) -> int:
+	return PanelView.fits(room.y, shown.get("detail", []).size())
 
 
 ## Handles a key press.
@@ -344,9 +344,9 @@ func key(e: InputEventKey) -> StringName:
 	elif (
 		page == &"keys"
 		and e.keycode in [KEY_DELETE, KEY_BACKSPACE]
-		and selected < _actions().size()
+		and list.selected < _actions().size()
 	):
-		Keys.bind(_actions()[selected], [])
+		Keys.bind(_actions()[list.selected], [])
 	else:
 		out = _move(nav)
 	return out
@@ -354,29 +354,23 @@ func key(e: InputEventKey) -> StringName:
 
 ## Saves the selected spell in `slot`, or clears the slot when it holds that spell.
 func save(slot: StringName) -> void:
-	var k := spells()[selected].key()
+	var k := _spell_key()
 	var had: bool = settings.spells.get(slot, "") == k
 	for s in settings.spells.keys():
 		if settings.spells[s] == k:
 			settings.spells.erase(s)
 	if not had:
 		settings.spells[slot] = k
-	selected = mini(selected, maxi(0, spells().size() - 1))
+	sized().select(list.selected)
 
 
 ## Menu movement `nav` on the page's list; what the game should do.
 func _move(nav: StringName) -> StringName:
 	var out := &""
+	if sized().move(nav):
+		_left_row()
+		return out
 	match nav:
-		&"up", &"down", &"page_up", &"page_down", &"home", &"end" when not panel().bar:
-			# A page that is only read scrolls, with no row selected.
-			var last := maxi(0, panel().rows.size() - _fits())
-			top = ListNav.step(nav, mini(top, last), last + 1, _fits())
-		&"up", &"down", &"page_up", &"page_down", &"home", &"end":
-			var shown := panel()
-			var count: int = shown.rows.size()
-			selected = ListNav.step(nav, selected, count, _fits(), shown.get("inert", []))
-			top = ListNav.reveal(top, selected, count, _fits())
 		&"left", &"right":
 			out = _change(1 if nav == &"right" else -1)
 		&"enter":
@@ -396,8 +390,8 @@ static func slot_key(spells: Dictionary, key: String) -> String:
 
 ## Enter in the spellbook: cast the selected spell, or close when there is none.
 func _choose() -> StringName:
-	var list := spells()
-	chosen = list[selected] if not list.is_empty() else null
+	var all := spells()
+	chosen = all[list.selected] if not all.is_empty() else null
 	return &"cast" if chosen != null else &"close"
 
 
@@ -414,9 +408,9 @@ func spells() -> Array[Spell]:
 
 
 ## Every spell as a row: its slot key if saved, slots, name and cost.
-func _spells(list: Array[Spell]) -> Array:
+func _spells(all: Array[Spell]) -> Array:
 	var rows := []
-	for s in list:
+	for s in all:
 		var key := slot_key(settings.spells, s.key())
 		var row := [[key, Palette.KEY, 4.0 - Term.key_cells(key), &"key"]]
 		for k in s.slots.size():
@@ -433,16 +427,16 @@ func _spells(list: Array[Spell]) -> Array:
 
 ## The example of the selected spell (CodexSim) in the top right corner, where none of the
 ## rows or the detail reaches; empty when the page has no room for it.
-func _example(list: Array[Spell], rows: Array, detail: Array) -> Dictionary:
+func _example(all: Array[Spell], rows: Array, detail: Array) -> Dictionary:
 	var texts: Array[Rect2] = []
 	for k in rows.size():
-		texts.append(Rect2(2, 3 + k - top, PanelView.end(rows[k]) - 2, 1))
+		texts.append(Rect2(2, 3 + k - list.top, PanelView.end(rows[k]) - 2, 1))
 	for k in detail.size():
 		texts.append(Rect2(2, room.y - detail.size() + k, PanelView.end(detail[k]) - 2, 1))
 	var fit := CodexSim.corner(room, texts)
-	if list.is_empty() or fit.is_empty():
+	if list.selected >= all.size() or fit.is_empty():
 		return {}
-	var spell := list[selected]
+	var spell := all[list.selected]
 	return fit.merged({entry = [page, spell.key()], scene = SpellScene.of(spell.cards), rank = 0})
 
 
@@ -468,11 +462,11 @@ func _dispels() -> Array:
 	return rows if rows else [[[Lang.t("풀 수 있는 주문이 없다"), Palette.DIM]]]
 
 
-## The pointer is over row k (-1 for none): it lights.
-func point(k: int) -> void:
-	hovered = k
-	codex.hover = k
-	debug.point(k)
+## The pointer is over row k (-1 for none): it lights. Whether that changed.
+func point(k: int) -> bool:
+	var was := _list().hover
+	_list().hover = k
+	return k != was
 
 
 ## A left click over row `row` and tab `tab` (-1 for none): a tab shows, a row is
@@ -488,7 +482,7 @@ func click(row: int, tab: int) -> StringName:
 			return &""
 		if page == &"cheat":
 			return debug.click(row)
-		if not PanelView.acts(panel(), row):
+		if sized().reading or list.inert.has(row):
 			return &""
 		select(row)
 		return use() if page in [&"options", &"keys", &"spells", &"dispel"] else &""
@@ -497,8 +491,14 @@ func click(row: int, tab: int) -> StringName:
 
 ## Selects row `row` of the page's list, without using it.
 func select(row: int) -> void:
-	selected = row
-	top = ListNav.reveal(top, selected, panel().rows.size(), _fits())
+	sized().select(row)
+	_left_row()
+
+
+## The question of 처음부터 goes once the selection leaves its row.
+func _left_row() -> void:
+	if asked != list.selected:
+		asked = -1
 
 
 ## The wheel turns `dir` notches (1 down) over the detail (`aside`) or the list.
@@ -510,14 +510,13 @@ func wheel(dir: int, aside: bool) -> void:
 func scroll_by(lines: int, aside: bool) -> void:
 	if page == &"codex":
 		codex.scroll_by(lines, aside)
-	elif page == &"cheat":
-		debug.scroll_by(lines)
 	elif page == &"spells" and aside:
-		var detail: Array = SpellInfo.spell(spells()[selected]) if not spells().is_empty() else []
+		var detail := _detail()
 		var last := detail.size() - _detail_fit(detail)
-		detail_tops[selected] = clampi(detail_tops.get(selected, 0) + lines, 0, last)
+		var k := _spell_key()
+		detail_tops[k] = clampi(detail_tops.get(k, 0) + lines, 0, last)
 	else:
-		top = ListNav.scrolled(top, lines, panel().rows.size(), _fits())
+		sized().scroll(lines)
 
 
 ## Enter on the selected row.
@@ -537,7 +536,7 @@ func use() -> StringName:
 
 
 func _use_option() -> StringName:
-	var row: StringName = _listed()[selected]
+	var row: StringName = _listed()[list.selected]
 	match row:
 		&"keys", &"codex", &"spells", &"dispel", &"log", &"help", &"credits":
 			_enter(row)
@@ -557,7 +556,7 @@ func _use_option() -> StringName:
 
 
 func _use_key_row() -> StringName:
-	if selected >= _actions().size():
+	if list.selected >= _actions().size():
 		Keys.reset()
 		return &"changed"
 	waiting = true
@@ -591,13 +590,12 @@ func _leave() -> StringName:
 		return &""
 	if page == &"codex" and codex.back():
 		return &""
-	if origin == &"":
+	var place := list.back()
+	if place.is_empty():
 		return &"close"
-	var from := origin
-	var row := origin_row
-	open(from)
-	selected = row
-	top = ListNav.reveal(0, row, panel().rows.size(), _fits())
+	_show(place.page)
+	list.restore(place)
+	sized()
 	return &""
 
 
@@ -605,7 +603,7 @@ func _leave() -> StringName:
 func _change(step: int) -> StringName:
 	if page != &"options":
 		return &""
-	match _listed()[selected]:
+	match _listed()[list.selected]:
 		&"volume":
 			settings.volume = clampi(settings.volume + step * 10, 0, 100)
 		&"music":
@@ -647,7 +645,7 @@ func _bind(e: InputEventKey) -> StringName:
 	if e.keycode == KEY_ESCAPE:
 		return &""
 	var k := OS.get_keycode_string((Keys.pad(e) as InputEventKey).get_keycode_with_modifiers())
-	var action: StringName = _actions()[selected]
+	var action: StringName = _actions()[list.selected]
 	for other in Keys.ACTIONS:
 		var keys := Keys.keys_of(other)
 		if keys.has(k) and other != action:
@@ -726,11 +724,11 @@ func _options() -> Array:
 		if values.has(o):
 			row.append([values[o], Palette.SIDE[0]])
 		rows.append(row)
-	return _aligned(rows)
+	return aligned(rows)
 
 
 ## Puts the value of each row that has one a GAP past the longest name among those rows.
-static func _aligned(rows: Array) -> Array:
+static func aligned(rows: Array) -> Array:
 	var valued := rows.filter(func(r): return r.size() > 1)
 	var widest: float = valued.reduce(func(n, r): return maxf(n, PanelView.end([r[0]])), 2.0)
 	for row: Array in valued:
@@ -747,7 +745,7 @@ func _keys() -> Array:
 	for k in _actions().size():
 		var action: StringName = _actions()[k]
 		var keys := ", ".join(Keys.keys_of(action).map(Keys.label))
-		if waiting and k == selected:
+		if waiting and k == list.selected:
 			keys = Lang.t("키 입력 대기")
 		rows.append([[Lang.t(Keys.ACTIONS[action][0]), Palette.TEXT], [keys, Palette.SIDE[0]]])
 	rows.append([[Lang.t("모두 기본값"), Palette.TEXT]])
@@ -803,136 +801,10 @@ static func _cut(line: String, width: float) -> String:
 	return " ".join(words)
 
 
-## Every action with its keys, in groups under a title, side by side in two columns
-## when the screen is wide enough (DCSS _add_formatted_keyhelp).
+## The rows of the help page (HelpPage), made once while the page is open, for its width
+## and language.
 func _help() -> Array:
-	var groups := [_moves()]
-	for group: Array in HELP:
-		groups.append(_titled(group[0], _named(group[1].map(_help_row))))
-	var mouse := MOUSE.map(
-		func(m): return [[Lang.t(m[0]), Palette.TEXT], [Lang.t(m[1]), Palette.DIM]]
-	)
-	var mice := _titled("마우스", _named(mouse))
-	var look: String = Lang.t(LOOK[1]) % [LOOK_FAR, Exclusions.MAX_RADIUS]
-	var lines := Keywords.rows_of([[look, Palette.DIM]], _width(groups + [mice]) - INDENT)
-	groups.append(_titled(LOOK[0], lines.map(func(l): return [l[0] + [0.0]] + l.slice(1))))
-	groups.append(mice)
-	# The two columns that fit the screen with the fewest rows; one column if none do.
-	var count := func(gs: Array) -> int: return gs.reduce(func(n, g): return n + g.size(), 0)
-	var best := [groups.size(), 0.0, INF]
-	for k in range(1, groups.size()):
-		var right := 2.0 + _width(groups.slice(0, k)) + GAP * 2
-		var rows: int = maxi(count.call(groups.slice(0, k)), count.call(groups.slice(k)))
-		if right + _width(groups.slice(k)) <= room.x and rows < best[2]:
-			best = [k, right, rows]
-	return _beside(groups.slice(0, best[0]), groups.slice(best[0]), best[1])
-
-
-## The cells the widest line of the groups `groups` takes.
-static func _width(groups: Array) -> float:
-	var lines: Array = groups.reduce(func(all, g): return all + g, [])
-	return lines.reduce(func(n, line): return maxf(n, PanelView.end(line, 0.0)), 0.0)
-
-
-## The rows of the groups `left`, and beside them from column `right` the groups `right`.
-static func _beside(left: Array, right: Array, at: float) -> Array:
-	var one := func(gs: Array) -> Array: return gs.reduce(func(all, g): return all + g, [])
-	var a: Array = one.call(left)
-	var b: Array = one.call(right)
-	var rows := []
-	for k in maxi(a.size(), b.size()):
-		var row := _shifted(a[k], 2.0) if k < a.size() else []
-		rows.append(row + (_shifted(b[k], at) if k < b.size() else []))
-	return rows
-
-
-## A line whose runs have their columns moved `by` cells.
-static func _shifted(line: Array, by: float) -> Array:
-	return line.map(func(run): return run.map(func(v): return v + by if v is float else v))
-
-
-## A group of the help page: its title over its lines.
-static func _titled(title: String, lines: Array) -> Array:
-	var title_line := [[Lang.t(title), Palette.KIND[&"miho"], 0.0]]
-	return [title_line] + lines.map(func(line): return _shifted(line, INDENT))
-
-
-## Lines of a name and a value, the names at column 0 and the values lined up a GAP past
-## the longest name.
-static func _named(lines: Array) -> Array:
-	for line: Array in lines:
-		line[0].append(0.0)
-	return _aligned(lines)
-
-
-## An action as a line of the help page: its name and its keys. The talismans and the saved
-## spells share one line each.
-static func _help_row(action: StringName) -> Array:
-	var name: String = " · ".join(
-		(ALSO.get(action, []) + [Keys.ACTIONS[action][0]]).map(func(w): return Lang.t(w))
-	)
-	var keys := ", ".join(Keys.keys_of(action).map(Keys.label))
-	if action in SHARED:
-		name = Lang.t(SHARED[action])
-		var all: Array = Keys.SLOTS
-		if action == &"pick_1":
-			all = range(1, Cards.ALL.size() + 1).map(func(i): return StringName("pick_%d" % i))
-		keys = " ".join(all.map(func(a): return "/".join(Keys.keys_of(a).map(Keys.label))))
-	return [[name, Palette.TEXT], [keys, Palette.SIDE[0]]]
-
-
-## The move keys as a square for each set of them (the keypad, the arrows, the others), the
-## wait key of the set in the middle and the name the set's keys share over it.
-static func _moves() -> Array:
-	var sets := {}
-	for action in Keys.MOVES.keys() + [&"wait"]:
-		var dir: Vector2i = Keys.MOVES.get(action, Vector2i.ZERO)
-		for key in Keys.keys_of(action):
-			var kind := _key_set(key)
-			if action != &"wait":
-				sets.get_or_add(kind, {})
-			if sets.has(kind) and not sets[kind].has(dir):
-				sets[kind][dir] = key
-	var lines := [[], [], [], []]
-	var x := 0.0
-	for keys: Dictionary in sets.values():
-		var labels := {}
-		for dir in keys:
-			labels[dir] = _glyph(keys[dir])
-		var shared := _prefix(labels.values())
-		var widths := [0.0, 0.0, 0.0]
-		for dir in labels:
-			labels[dir] = labels[dir].trim_prefix(shared)
-			widths[dir.x + 1] = maxf(widths[dir.x + 1], Term.text_cells(labels[dir]))
-		if shared != "":
-			lines[0].append([shared.strip_edges(), Palette.DIM, x])
-		for dir in labels:
-			var at: float = x + widths.slice(0, dir.x + 1).reduce(func(n, w): return n + w, 0.0)
-			at += dir.x + 1 + (widths[dir.x + 1] - Term.text_cells(labels[dir])) / 2.0
-			lines[dir.y + 2].append([labels[dir], Palette.SIDE[0], at])
-		x += widths.reduce(func(n, w): return n + w, 0.0) + 2.0 + GAP * 2
-	return _titled("이동", lines if lines[0] else lines.slice(1))
-
-
-## Which set a key belongs to: the keypad, the arrows or the others.
-static func _key_set(key: String) -> StringName:
-	var code := OS.find_keycode_from_string(key)
-	if key.begins_with("Kp "):
-		return &"pad"
-	return &"arrows" if code in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] else &"other"
-
-
-## A key as one character where it is one with no modifier, such as the full stop, else its
-## label.
-static func _glyph(key: String) -> String:
-	var code := OS.find_keycode_from_string(key)
-	return char(code) if code > 32 and code < 127 else Keys.label(key)
-
-
-## The words every label starts with, up to the last space they share.
-static func _prefix(labels: Array) -> String:
-	var out: String = labels[0]
-	for l: String in labels:
-		while not l.begins_with(out):
-			out = out.left(-1)
-	return out.left(out.rfind(" ") + 1)
+	if help_for != [room.x, Lang.key()]:
+		help_rows = HelpPage.rows(room.x)
+		help_for = [room.x, Lang.key()]
+	return help_rows

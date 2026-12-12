@@ -49,9 +49,9 @@ const FAR := 5
 var world: World
 ## The list shown: empty for the commands, else the command whose list it is.
 var page := &""
-var selected := 0
-var top := 0
-var hovered := -1
+## The place in the list shown; its trail holds the row of the commands a list of its own
+## was opened from.
+var list := ListNav.new()
 var amount := 2
 ## The picks of 지도 생성: {depth, shape, concept, seed_value}, &"" for 무작위. They start
 ## from the run the page is first opened in (`_picked_in`): its storey and seed.
@@ -63,7 +63,6 @@ var ask := {}
 var room := Vector2i(40, 18)
 ## The box is opening again after a command: on the list it was left on.
 var resume := false
-var _row := 0
 var _picked_in: World
 
 
@@ -71,20 +70,29 @@ var _picked_in: World
 ## command (`resume`) on the list that command was chosen from.
 func open(size: Vector2i) -> void:
 	room = size
-	if not resume:
-		selected = clampi(_row if page != &"" else selected, 0, COMMANDS.size() - 1)
-		page = &""
+	if not resume and page != &"":
+		back()
 	resume = false
-	top = ListNav.reveal(0, selected, _rows().size(), _fits())
-	hovered = -1
+	list.select(sized().selected)
+	list.hover = -1
 	request = {}
 
 
 func panel() -> Dictionary:
 	var title: String = Lang.t(Cheat.NAME.get(page, "디버그 명령"))
 	return {
-		title = title, rows = _rows(), selected = selected, top = top, hover = hovered, box = _box()
+		title = title,
+		rows = _rows(),
+		selected = list.selected,
+		top = list.top,
+		hover = list.hover,
+		box = _box()
 	}
+
+
+## The list shown, sized to its box.
+func sized() -> ListNav:
+	return list.size(_rows().size(), _fits())
 
 
 ## The box in the top right corner of the screen, in cells: as wide as its rows,
@@ -212,16 +220,14 @@ func key(e: InputEventKey, nav: StringName) -> StringName:
 	if Keys.action_of(e) == &"regenerate":
 		var next := next_seed(world)
 		return _plays(next) if not next.is_empty() else &""
+	if sized().move(nav):
+		return &""
 	match nav:
-		&"up", &"down", &"page_up", &"page_down", &"home", &"end":
-			var count := _rows().size()
-			selected = ListNav.step(nav, selected, count, _fits())
-			top = ListNav.reveal(top, selected, count, _fits())
 		&"left", &"right":
-			if page == &"" and COMMANDS[selected] == &"damage":
+			if page == &"" and COMMANDS[list.selected] == &"damage":
 				amount = posmod(amount + (1 if nav == &"right" else -1), AMOUNTS.size())
 			elif page == &"generate":
-				_step(_fields()[selected], 1 if nav == &"right" else -1)
+				_step(_fields()[list.selected], 1 if nav == &"right" else -1)
 		&"enter":
 			return _use()
 		&"back":
@@ -229,21 +235,16 @@ func key(e: InputEventKey, nav: StringName) -> StringName:
 	return &""
 
 
-func point(k: int) -> void:
-	hovered = k
-
-
 ## A left click on row `row` (-1 for none): the row is chosen.
 func click(row: int) -> StringName:
 	if row < 0:
 		return &""
-	selected = row
-	top = ListNav.reveal(top, selected, _rows().size(), _fits())
+	sized().select(row)
 	return _use()
 
 
 func scroll_by(lines: int) -> void:
-	top = ListNav.scrolled(top, lines, _rows().size(), _fits())
+	sized().scroll(lines)
 
 
 ## Esc: a list of its own goes back to the commands, on the row that opened it.
@@ -251,8 +252,8 @@ func back() -> StringName:
 	if page == &"":
 		return &"close"
 	page = &""
-	selected = _row
-	top = ListNav.reveal(0, selected, COMMANDS.size(), _fits())
+	list.restore(list.back())
+	list.forget()
 	return &""
 
 
@@ -260,13 +261,13 @@ func back() -> StringName:
 func _use() -> StringName:
 	if page != &"":
 		return _chosen()
-	var cmd := COMMANDS[selected]
+	var cmd := COMMANDS[list.selected]
 	match cmd:
 		&"kill", &"floor", &"card", &"summon", &"generate":
-			_row = selected
+			list.save()
 			page = cmd
-			selected = 0
-			top = 0
+			list.selected = 0
+			list.top = 0
 			return &""
 		&"teleport":
 			return _asks(cmd, [&"tile"])
@@ -279,6 +280,7 @@ func _use() -> StringName:
 
 ## Enter on a row of a list of its own.
 func _chosen() -> StringName:
+	var selected := list.selected
 	match page:
 		&"kill":
 			return _asks(&"kill", [&"foe"]) if selected == 0 else _plays({cmd = &"kill_all"})

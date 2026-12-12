@@ -48,7 +48,7 @@ func _click_tile(m: Node, tile: Vector2i, button := MOUSE_BUTTON_LEFT) -> void:
 
 
 func _row(m: Node, cmd: StringName) -> void:
-	m.menu.debug.selected = DebugMenu.COMMANDS.find(cmd)
+	m.menu.debug.list.selected = DebugMenu.COMMANDS.find(cmd)
 
 
 ## A free tile `far` tiles from Miho in one of the eight ways.
@@ -114,7 +114,7 @@ func test_the_key_opens_the_commands_in_a_box_and_escape_closes_them() -> void:
 func test_the_game_menu_row_opens_the_box_and_escape_closes_to_the_game() -> void:
 	var m := _main()
 	await _key(m, "Escape")
-	m.menu.selected = Menu.OPTIONS.find(&"cheat")
+	m.menu.list.selected = Menu.OPTIONS.find(&"cheat")
 	await _key(m, "Enter")
 	assert_eq(m.term.panel.rows.size(), DebugMenu.COMMANDS.size())
 	assert_true(m.term.panel.has("box"), "not the settings page")
@@ -127,7 +127,7 @@ func test_the_game_menu_row_opens_the_box_and_escape_closes_to_the_game() -> voi
 func test_a_right_click_on_the_box_from_the_game_menu_closes_it_to_the_game() -> void:
 	var m := _main()
 	await _key(m, "Escape")
-	m.menu.selected = Menu.OPTIONS.find(&"cheat")
+	m.menu.list.selected = Menu.OPTIONS.find(&"cheat")
 	await _key(m, "Enter")
 	await _mouse(m, Vector2(2, 2), MOUSE_BUTTON_RIGHT)
 	assert_eq(m.panels.overlay, &"")
@@ -143,7 +143,7 @@ func test_a_toggle_is_played_and_recorded_and_the_list_is_back_on_its_row() -> v
 	assert_eq(m.run.actions.back(), {t = &"cheat", cmd = &"god"})
 	assert_eq(m.panels.overlay, &"cheat", "the list is back")
 	assert_eq(m.term.panel.rows[DebugMenu.COMMANDS.find(&"god")][1][0], "켜짐")
-	assert_eq(m.menu.debug.selected, DebugMenu.COMMANDS.find(&"god"), "it keeps its row")
+	assert_eq(m.menu.debug.list.selected, DebugMenu.COMMANDS.find(&"god"), "it keeps its row")
 	await _key(m, "Enter")
 	assert_false(Cheat.on(m.world, &"god"), "a second command without opening it again")
 	assert_eq(m.panels.overlay, &"cheat")
@@ -188,7 +188,7 @@ func test_left_and_right_step_the_harm_and_a_list_of_its_own_goes_back_to_its_ro
 	assert_eq(m.term.panel.rows[0][1][0], "지금")
 	await _key(m, "Escape")
 	assert_eq(m.panels.overlay, &"cheat")
-	assert_eq(m.menu.debug.selected, DebugMenu.COMMANDS.find(&"floor"))
+	assert_eq(m.menu.debug.list.selected, DebugMenu.COMMANDS.find(&"floor"))
 
 
 func test_a_storey_chosen_from_its_list_is_gone_to_and_the_list_stays_on_its_row() -> void:
@@ -202,10 +202,10 @@ func test_a_storey_chosen_from_its_list_is_gone_to_and_the_list_stays_on_its_row
 	assert_eq(m.world.depth, 3)
 	assert_eq(m.panels.overlay, &"cheat", "another storey keeps the list open")
 	assert_eq(m.menu.debug.page, &"floor")
-	assert_eq(m.menu.debug.selected, 2)
+	assert_eq(m.menu.debug.list.selected, 2)
 	assert_eq(m.term.panel.rows[2][1][0], "지금")
 	await _key(m, "Escape")
-	assert_eq(m.menu.debug.selected, DebugMenu.COMMANDS.find(&"floor"))
+	assert_eq(m.menu.debug.list.selected, DebugMenu.COMMANDS.find(&"floor"))
 	await _key(m, "Escape")
 	assert_eq(m.panels.overlay, &"")
 
@@ -227,7 +227,7 @@ func test_teleport_waits_for_a_tile_then_goes_on_enter_or_a_click() -> void:
 	assert_eq(m.world.player().pos, at)
 	assert_eq(m.world.round_no, 0)
 	assert_eq(m.panels.overlay, &"cheat", "the list is back after the pick")
-	assert_eq(m.menu.debug.selected, DebugMenu.COMMANDS.find(&"teleport"))
+	assert_eq(m.menu.debug.list.selected, DebugMenu.COMMANDS.find(&"teleport"))
 	await _key(m, "Enter")
 	await _click_tile(m, start)
 	assert_eq(m.world.player().pos, start, "a click picks too")
@@ -338,7 +338,7 @@ func test_a_right_click_in_a_list_of_its_own_goes_back_to_its_row_as_escape_does
 	m._unhandled_input(click)
 	assert_eq(m.panels.overlay, &"cheat", "the page stays")
 	assert_eq(m.menu.debug.page, &"", "on the commands")
-	assert_eq(m.menu.debug.selected, DebugMenu.COMMANDS.find(&"floor"))
+	assert_eq(m.menu.debug.list.selected, DebugMenu.COMMANDS.find(&"floor"))
 	m._unhandled_input(click)
 	assert_eq(m.panels.overlay, &"", "a second one closes it")
 
@@ -369,7 +369,7 @@ func test_a_creature_picked_for_damage_brings_the_list_back_on_that_row() -> voi
 	await _key(m, "Enter")
 	await _key(m, "Enter")
 	assert_eq(m.panels.overlay, &"cheat")
-	assert_eq(m.menu.debug.selected, DebugMenu.COMMANDS.find(&"damage"))
+	assert_eq(m.menu.debug.list.selected, DebugMenu.COMMANDS.find(&"damage"))
 
 
 func test_a_row_is_found_where_the_box_draws_it_and_a_click_on_it_plays_it() -> void:
@@ -387,7 +387,7 @@ func test_a_row_is_found_where_the_box_draws_it_and_a_click_on_it_plays_it() -> 
 	await _mouse(m, _row_cell(m, god))
 	assert_true(Cheat.on(m.world, &"god"))
 	assert_eq(m.panels.overlay, &"cheat")
-	assert_eq(m.menu.debug.selected, god)
+	assert_eq(m.menu.debug.list.selected, god)
 
 
 func test_the_pointer_lights_the_row_it_is_over_and_a_click_beside_the_box_does_nothing() -> void:
@@ -426,7 +426,7 @@ func test_the_box_fits_every_screen_and_zoom_with_the_status_rows_left() -> void
 		for view in [Vector2(1280, 720), Vector2(390, 844), Vector2(844, 390)]:
 			m.term.fit(view, zoom)
 			m.menu.room = Vector2i(m.term.cols, m.term.rows)
-			m.menu.debug.selected = 0
+			m.menu.debug.list.selected = 0
 			m.panels.open(&"cheat")
 			var box := PanelView.frame(m.term)
 			var where := "%s at %s" % [view, zoom]
@@ -520,14 +520,14 @@ func test_the_map_page_steps_its_values_with_left_and_right_and_shows_the_maze_r
 	assert_eq(m.term.panel.rows[3][1][0], str(seed_value + 1))
 	await _key(m, "Down")
 	await _key(m, "Down")
-	assert_eq(m.menu.debug.selected, 0, "Down wraps")
+	assert_eq(m.menu.debug.list.selected, 0, "Down wraps")
 	await _key(m, "End")
-	assert_eq(m.menu.debug.selected, 4)
+	assert_eq(m.menu.debug.list.selected, 4)
 	await _key(m, "Home")
-	assert_eq(m.menu.debug.selected, 0)
+	assert_eq(m.menu.debug.list.selected, 0)
 	await _key(m, "Escape")
 	assert_eq(m.menu.debug.page, &"")
-	assert_eq(m.menu.debug.selected, DebugMenu.COMMANDS.find(&"generate"))
+	assert_eq(m.menu.debug.list.selected, DebugMenu.COMMANDS.find(&"generate"))
 
 
 func test_build_plays_the_picks_and_the_page_stays_on_its_row() -> void:
@@ -553,7 +553,7 @@ func test_build_plays_the_picks_and_the_page_stays_on_its_row() -> void:
 	assert_true(Cheat.on(m.world, &"reveal"))
 	assert_eq(m.panels.overlay, &"cheat", "the page is back")
 	assert_eq(m.menu.debug.page, &"generate")
-	assert_eq(m.menu.debug.selected, 3)
+	assert_eq(m.menu.debug.list.selected, 3)
 
 
 func test_a_maze_picked_and_hidden_by_another_shape_is_not_sent() -> void:

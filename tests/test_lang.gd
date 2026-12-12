@@ -53,7 +53,7 @@ func test_choosing_the_language_in_the_options_shows_it_without_a_restart() -> v
 	menu.settings = Settings.new()
 	menu.settings.language = "ko"
 	menu.open(&"options")
-	menu.selected = Menu.OPTIONS.find(&"language")
+	menu.list.selected = Menu.OPTIONS.find(&"language")
 	assert_eq(menu._change(1), &"changed")
 	assert_eq(menu.settings.language, "en")
 	assert_eq(Lang.active(), &"en")
@@ -245,7 +245,7 @@ func test_the_log_page_follows_a_language_chosen_in_the_same_menu() -> void:
 	m.apply()
 	m.messages.add_round(World.create(7), World.create(7), [{t = &"ascend", depth = 2}])
 	m.panels.open(&"options")
-	m.menu.selected = Menu.OPTIONS.find(&"language")
+	m.menu.list.selected = Menu.OPTIONS.find(&"language")
 	var right := Keys.event("Right")
 	right.pressed = true
 	m.panels.input(right)
@@ -315,7 +315,7 @@ func test_toggling_the_option_in_the_menu_changes_the_symbols_at_once() -> void:
 	menu.settings.language = "en"
 	menu.settings.apply_language()
 	menu.open(&"options")
-	menu.selected = Menu.OPTIONS.find(&"korean_symbols")
+	menu.list.selected = Menu.OPTIONS.find(&"korean_symbols")
 	var glyph: String = Bestiary.info(&"dokkaebi").glyph
 	assert_eq(Lang.t(glyph, "creature"), glyph)
 	assert_eq(menu._change(1), &"changed")

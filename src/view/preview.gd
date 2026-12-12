@@ -16,9 +16,10 @@ static func point(m: Node, screen: Vector2) -> void:
 	var hinted := not term.hint.is_empty()
 	var local: Vector2 = m.to_term(screen)
 	if m.panels.overlay != &"" and term.pin.is_empty():
-		m.menu.point(PanelView.row_at(term, local))
-		m.menu.codex.lit = PanelView.choice_at(term, local)
-		term.panel = m.menu.panel()
+		var lit := PanelView.choice_at(term, local)
+		if m.menu.point(PanelView.row_at(term, local)) or lit != m.menu.codex.lit:
+			m.menu.codex.lit = lit
+			term.panel = m.menu.panel()
 	var tile := term.tile_at(local)
 	if not Grid.inside(tile):
 		tile = term.side_at(local)

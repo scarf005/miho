@@ -126,7 +126,7 @@ func test_the_settings_page_has_a_scent_row_that_flips_the_setting() -> void:
 	menu.open(&"options")
 	var row := Menu.OPTIONS.find(&"scent")
 	assert_gt(row, -1)
-	menu.selected = row
+	menu.list.selected = row
 	assert_eq(menu.panel().rows[row][0][0], "냄새 보기")
 	assert_eq(menu.panel().rows[row][1][0], "켜짐")
 	assert_eq(menu.key(_press("Right")), &"changed")

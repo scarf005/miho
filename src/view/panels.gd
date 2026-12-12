@@ -64,7 +64,7 @@ func input(event: InputEvent) -> void:
 			return
 		&"dispel":
 			close()
-			m.act({t = &"dispel", kind = menu.buffs[menu.selected]})
+			m.act({t = &"dispel", kind = menu.buffs[menu.list.selected]})
 			return
 		&"ask":
 			m.sfx.play(&"warn")

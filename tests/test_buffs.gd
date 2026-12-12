@@ -282,9 +282,9 @@ func test_g_with_several_lists_them_and_the_row_chosen_ends_that_one() -> void:
 	assert_eq(m.panels.overlay, &"dispel")
 	assert_eq(m.world.round_no, round_no, "listing takes no round")
 	_press(m, "Up")
-	assert_eq(m.menu.selected, 1, "up wraps to the last row")
+	assert_eq(m.menu.list.selected, 1, "up wraps to the last row")
 	_press(m, "Down")
-	assert_eq(m.menu.selected, 0, "down wraps to the first row")
+	assert_eq(m.menu.list.selected, 0, "down wraps to the first row")
 	_press(m, "Enter")
 	await _settle(m)
 	assert_eq(m.panels.overlay, &"")
@@ -310,7 +310,7 @@ func test_a_click_on_a_row_of_the_list_ends_that_one() -> void:
 	_wear(m.world, Guise.TALON)
 	_press(m, "G")
 	assert_eq(m.menu.click(1, -1), &"dispel")
-	assert_eq(m.menu.buffs[m.menu.selected], Guise.CLOAK)
+	assert_eq(m.menu.buffs[m.menu.list.selected], Guise.CLOAK)
 
 
 func test_a_click_on_her_with_no_queue_lists_the_buffs_and_takes_no_round() -> void:
@@ -329,9 +329,9 @@ func test_the_options_list_the_dispel_page_and_esc_goes_back() -> void:
 	var m := _main()
 	_wear(m.world, Guise.TALON)
 	m.panels.open(&"options")
-	m.menu.selected = Menu.OPTIONS.find(&"dispel")
+	m.menu.list.selected = Menu.OPTIONS.find(&"dispel")
 	_press(m, "Enter")
 	assert_eq(m.menu.page, &"dispel")
 	_press(m, "Escape")
 	assert_eq(m.menu.page, &"options")
-	assert_eq(m.menu.selected, Menu.OPTIONS.find(&"dispel"))
+	assert_eq(m.menu.list.selected, Menu.OPTIONS.find(&"dispel"))

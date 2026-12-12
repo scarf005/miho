@@ -46,7 +46,7 @@ func _text(m: Node) -> String:
 
 
 func _entry(m: Node) -> Vector2i:
-	return Vector2i(m.menu.codex.tab, m.menu.codex.selected)
+	return Vector2i(m.menu.codex.tab, m.menu.codex.list.selected)
 
 
 func _kind_entry() -> Vector2i:

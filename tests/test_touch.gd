@@ -234,7 +234,7 @@ func test_the_debug_list_fits_the_screen_after_the_phone_is_turned() -> void:
 	get_tree().root.size = Vector2i(390, 844)
 	m.fit()
 	m.panels.open(&"cheat")
-	m.menu.debug.selected = DebugMenu.COMMANDS.size() - 1
+	m.menu.debug.list.selected = DebugMenu.COMMANDS.size() - 1
 	get_tree().root.size = Vector2i(844, 390)
 	m.fit()
 	var e := Keys.event("Up")
@@ -392,13 +392,13 @@ func test_a_drag_scrolls_a_page_by_its_rows() -> void:
 	for i in 60:
 		m.messages.add([["줄 %d" % i, Palette.TEXT]], 0)
 	m.panels.open(&"log")
-	m.menu.top = 0
+	m.menu.list.top = 0
 	var from := _rows(m, 2)
 	var row: float = PanelView.stride * Term.CELL.y * m.term.scale.y
 	_finger(m, from, from - Vector2(0, row * 3.2))
-	assert_eq(m.menu.top, 3, "three rows up, three rows on")
+	assert_eq(m.menu.list.top, 3, "three rows up, three rows on")
 	_finger(m, from, from + Vector2(0, row * 2.2))
-	assert_eq(m.menu.top, 1, "and back two")
+	assert_eq(m.menu.list.top, 1, "and back two")
 
 
 func test_a_tap_on_a_codex_tab_and_a_swipe_sideways_change_the_tab() -> void:
@@ -417,7 +417,7 @@ func test_a_tap_on_a_codex_tab_and_a_swipe_sideways_change_the_tab() -> void:
 func test_a_swipe_sideways_on_the_options_steps_the_value() -> void:
 	var m := _main()
 	m.panels.open(&"options")
-	m.menu.selected = Menu.OPTIONS.find(&"volume")
+	m.menu.list.selected = Menu.OPTIONS.find(&"volume")
 	var before: int = m.settings.volume
 	var from := _rows(m, 5)
 	_finger(m, from, from + Vector2(-120, 0))

@@ -309,7 +309,7 @@ func test_the_rows_show_a_glyph_and_a_name_and_the_detail_sits_to_the_right() ->
 
 func test_the_page_is_opaque_and_draws_no_dim_text() -> void:
 	var menu := _open()
-	menu.codex.selected = Codex.foes().find(&"bulgae")
+	menu.codex.list.selected = Codex.foes().find(&"bulgae")
 	var panel := menu.panel()
 	assert_true(panel.opaque)
 	for line in panel.aside:
@@ -320,7 +320,7 @@ func test_the_page_is_opaque_and_draws_no_dim_text() -> void:
 func test_the_detail_wraps_to_the_room_and_scrolls() -> void:
 	var menu := Menu.new()
 	menu.open(&"codex", Vector2i(30, 10))
-	menu.codex.selected = Codex.foes().find(&"cheonnyeon")
+	menu.codex.list.selected = Codex.foes().find(&"cheonnyeon")
 	var width := 30 - Codex.SIDE_X - 1.0
 	var panel := menu.panel()
 	assert_eq(panel.aside.size(), 6, "the rows left under the title")
@@ -335,7 +335,7 @@ func test_the_detail_wraps_to_the_room_and_scrolls() -> void:
 	while menu.panel().aside_down:
 		menu.key(_press("PageDown"))
 	assert_eq(menu.panel().aside.size(), 6, "the scroll stops at the last line")
-	assert_eq(menu.codex.selected, Codex.foes().find(&"cheonnyeon"), "and the entry stays")
+	assert_eq(menu.codex.list.selected, Codex.foes().find(&"cheonnyeon"), "and the entry stays")
 
 
 func test_flow_breaks_after_a_space_and_inside_a_long_word() -> void:
@@ -445,7 +445,7 @@ func test_the_wheel_scrolls_the_list_without_moving_the_selection() -> void:
 
 func test_the_wheel_over_the_detail_scrolls_the_detail() -> void:
 	var menu := _small()
-	menu.codex.selected = Codex.foes().find(&"cheonnyeon")
+	menu.codex.list.selected = Codex.foes().find(&"cheonnyeon")
 	menu.wheel(1, true)
 	assert_true(menu.panel().aside_up)
 	assert_eq(menu.panel().top, 0, "the list stays")
@@ -518,12 +518,12 @@ func test_reopening_keeps_the_tab_and_the_entry() -> void:
 func test_the_codex_opened_from_the_options_goes_back_to_them() -> void:
 	var menu := Menu.new()
 	menu.open(&"options")
-	menu.selected = Menu.OPTIONS.find(&"codex")
+	menu.list.selected = Menu.OPTIONS.find(&"codex")
 	assert_eq(menu.use(), &"")
 	assert_eq(menu.page, &"codex")
 	assert_eq(menu.key(_tap("Escape")), &"", "Esc does not close the game menu")
 	assert_eq(menu.page, &"options")
-	assert_eq(menu.selected, Menu.OPTIONS.find(&"codex"))
+	assert_eq(menu.list.selected, Menu.OPTIONS.find(&"codex"))
 	menu.use()
 	assert_eq(menu.key(_tap("Slash")), &"")
 	assert_eq(menu.page, &"options", "the codex key goes back too")
