@@ -6,6 +6,7 @@ nightly := env_var_or_default("MIHO_NIGHTLY", "nightly-2026-05-03")
 emsdk := env_var_or_default("MIHO_EMSDK", data_directory() / "emsdk-4.0.20")
 template_src := env_var_or_default("MIHO_GODOT_SRC", data_directory() / "godot-4.7.2-src")
 template := env_var_or_default("MIHO_WEB_TEMPLATE", data_directory() / "miho-web-template.zip")
+playwright := "1.52.0"
 cargo_target := env_var_or_default("MIHO_CARGO_TARGET", cache_directory() / "miho" / "target")
 
 # List recipes.
@@ -174,6 +175,10 @@ gate check status:
 test-file +files:
     {{ just_executable() }} test {{ files }}
 
+# Run the quick set of tests that CI runs before it deploys the web build (.github/workflows/pages.yml).
+test-check:
+    {{ just_executable() }} test tests/test_rules.gd tests/test_storeys.gd tests/test_info.gd tests/test_messages.gd tests/test_keys.gd tests/test_save.gd tests/test_snapshot.gd tests/test_save_digest.gd tests/test_mcp.gd tests/test_mcp_stdio.gd
+
 # Print digests of what seeds build and play, to hold a speed change to the same result.
 digest seeds="33" rounds="40": rust
     {{ godot }} --headless --path . -s tools/storey_digest.gd -- {{ seeds }} {{ rounds }}
@@ -242,6 +247,11 @@ export-tree version:
         -e "s|^application/short_version=.*|application/short_version=\"$v\"|" -e "s|^application/version=.*|application/version=\"$v\"|" \
         -e "s|^application/file_version=.*|application/file_version=\"$v.0\"|" -e "s|^application/product_version=.*|application/product_version=\"$v.0\"|" \
         "$out/export_presets.cfg"
+
+# Load the web build of `just web` in headless Chromium; fails on a console error, a failed request or a Rust extension that does not start.
+web-check *install:
+    uv run --with playwright=={{ playwright }} playwright install {{ install }} chromium
+    uv run --with playwright=={{ playwright }} tools/web_check.py build/web
 
 # Build the Godot 4.7.2 web template without 3D, advanced GUI and unused modules (about 15 min on 8 cores, 12 GB).
 web-template:

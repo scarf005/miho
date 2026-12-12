@@ -5,16 +5,52 @@ on:
 
 concurrency: { group: pages, cancel-in-progress: true }
 
-permissions: { contents: read, pages: write, id-token: write }
+permissions: { contents: read }
 
 jobs:
-  pages:
+  check:
     runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    env: { MIHO_CARGO_TARGET: rust/target }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v3
+      - uses: astral-sh/setup-uv@v6
+      - name: Godot
+        run: |
+          version=4.7.2
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/$version-stable/Godot_v$version-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v$version-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: check-${{ hashFiles('rust/Cargo.lock', 'rust/src/**') }}
+          restore-keys: check-
+      - name: Lint
+        run: |
+          uv tool install gdtoolkit==4.5.0
+          just lint
+      - name: Tests
+        run: just test-check
+
+  build:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/web
+      - uses: astral-sh/setup-uv@v6
+      - name: Load check
+        run: just web-check --with-deps
       - uses: actions/upload-pages-artifact@v5
         with: { path: build/web }
+
+  pages:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
