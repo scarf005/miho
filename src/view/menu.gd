@@ -354,7 +354,9 @@ func key(e: InputEventKey) -> StringName:
 	return out
 
 
-## Saves the selected spell in `slot`, or clears the slot when it holds that spell.
+## Saves the selected spell in `slot`, or clears the slot when it holds that spell. The
+## selection stays on the spell, which moves to the place of its slot, or, when it leaves
+## the list, on the row it was on.
 func save(slot: StringName) -> void:
 	var k := _spell_key()
 	var had: bool = settings.spells.get(slot, "") == k
@@ -363,7 +365,8 @@ func save(slot: StringName) -> void:
 			settings.spells.erase(s)
 	if not had:
 		settings.spells[slot] = k
-	sized().select(list.selected)
+	var at := spells().find_custom(func(s): return s.key() == k)
+	sized().select(at if at >= 0 else list.selected)
 
 
 ## Menu movement `nav` on the page's list; what the game should do.

@@ -643,3 +643,16 @@ func test_a_key_let_go_on_a_page_does_nothing() -> void:
 	e.pressed = false
 	assert_eq(menu.key(e), &"")
 	assert_eq(menu.panel().selected, Menu.OPTIONS.find(&"close"))
+
+
+func test_the_selection_stays_on_a_spell_saved_to_another_slot() -> void:
+	var menu := Menu.new()
+	menu.settings.spells = {&"slot_1": "orb+fire", &"slot_3": "orb+water"}
+	menu.open(&"spells")
+	assert_eq(menu.spells()[menu.panel().selected].key(), "orb+fire")
+	assert_eq(menu.key(_press("D")), &"changed")
+	assert_eq(menu.settings.spells, {&"slot_3": "orb+water", &"slot_6": "orb+fire"})
+	assert_eq(menu.spells()[menu.panel().selected].key(), "orb+fire", "on the spell moved")
+	menu.key(_press("D"))
+	assert_eq(menu.settings.spells, {&"slot_3": "orb+water"}, "cleared")
+	assert_eq(menu.panel().selected, 0, "kept on the list")
