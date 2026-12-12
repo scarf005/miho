@@ -36,10 +36,11 @@ func _seed_of(concept: StringName) -> int:
 	return s
 
 
-func test_each_shape_is_built_on_the_first_middle_and_last_storey_with_miho_at_its_start() -> void:
+func test_each_shape_is_built_on_the_first_middle_and_last_storey_it_stands_on() -> void:
 	for depth in DEPTHS:
 		var maps := {}
-		for shape in Skeletons.ALL:
+		var shapes := Skeletons.ALL.filter(func(s): return RunPlan.FIRST.get(s, 1) <= depth)
+		for shape in shapes:
 			var w := Built.world(SEED)
 			_gen(w, depth, shape)
 			var label := "%s on %d" % [shape, depth]
@@ -48,7 +49,7 @@ func test_each_shape_is_built_on_the_first_middle_and_last_storey_with_miho_at_i
 			assert_eq(w.depth, depth, label)
 			assert_eq(w.player().pos, w.start, label)
 			maps[w.tiles] = true
-		assert_eq(maps.size(), Skeletons.ALL.size(), "every shape differs on %d" % depth)
+		assert_eq(maps.size(), shapes.size(), "every shape differs on %d" % depth)
 
 
 func test_each_maze_concept_is_built_and_the_run_s_own_matches_the_seed_s_draw() -> void:
