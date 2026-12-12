@@ -201,10 +201,15 @@ mcp: rust
 strings:
     rg -o --no-filename '"[^"]*[가-힣][^"]*"' src | sort -u
 
-# Format and lint GDScript.
-lint:
+# Format and lint GDScript, and check the members used on project classes.
+lint: types
     gdformat --check src tests tools
     gdlint src tests tools
+
+# List each member that src/ uses and a class_name class or Node does not have (tools/types.gd).
+# Exit 1 if there is one. Drop stderr: it also gets one compiler error for each unsafe access on Variant.
+types: rust import
+    {{ godot }} --headless --no-header --path . -s tools/types.gd 2>/dev/null
 
 # Export the web build to build/web, with the version the title shows if one is given: just web 0.3.1
 web version="": rust-web
