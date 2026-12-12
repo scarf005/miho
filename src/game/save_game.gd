@@ -6,7 +6,9 @@ extends RefCounted
 ## the message log and the kill count. Beside it, in a file of its own, lie the last state
 ## written (Snapshot) and, once a run has gone back to one, the state its actions start from.
 ## `replay` starts from the last state and plays only the actions after it; a run the rules
-## no longer fit goes on from the last state, without those actions.
+## no longer fit goes on from the last state, without those actions. So does a run whose replay
+## leaves a world other than the one saved (`checked`): a change of the rules without a new
+## VERSION would else play the actions into another world.
 ## A round played waits in memory until `flush` (Autosave) writes what has changed.
 
 const PATH := "user://save.cfg"
@@ -22,6 +24,9 @@ var path := PATH
 var seed_value := 0
 var actions: Array[Dictionary] = []
 var kills := 0
+## {played, digest}: the `digest` of the world after the first `played` actions, the last
+## world kept (empty when none was).
+var checked := {}
 ## The travel exclusions of the storey Miho is on (Exclusions.zones). They are
 ## the player's marks, not actions, so they play no part in the replay.
 var exclusions := {}
@@ -75,6 +80,9 @@ static func load_from(from := PATH) -> SaveGame:
 		return s if s.states.has("last") else null
 	s.kills = count
 	s.actions.assign(list)
+	var check: Variant = c.get_value("run", "checked", {})
+	if check is Dictionary and check.get("played") is int and check.get("digest") is String:
+		s.checked = check
 	return s
 
 
@@ -90,6 +98,8 @@ func record(action: Dictionary, total: int, over: bool) -> void:
 
 ## Takes a state of the round just played, with its lines in `log`, when one is due.
 func keep(w: World, log: Messages) -> void:
+	if path != "" and w.outcome == &"":
+		checked = {played = actions.size(), digest = digest(w)}
 	if w.outcome == &"" and _state_due(w):
 		states.last = {
 			world = Snapshot.of(w),
@@ -120,6 +130,7 @@ func write() -> void:
 	c.set_value("run", "actions", actions)
 	c.set_value("run", "exclusions", exclusions)
 	c.set_value("run", "based", based)
+	c.set_value("run", "checked", checked)
 	c.save(path)
 
 
@@ -166,6 +177,7 @@ func fall_back() -> bool:
 	kills = states.base.kills
 	states.base.played = 0
 	actions.clear()
+	checked = {}
 	begin()
 	messages.add_text(ROLLED_BACK, world.round_no, world.rounds)
 	states.base.log = messages.saved()
@@ -183,7 +195,24 @@ func step() -> bool:
 	var before := world.clone()
 	messages.add_round(before, world, world.act(action))
 	played += 1
+	if played == checked.get("played", -1) and digest(world) != checked.digest:
+		push_warning(
+			(
+				"%s: the replay did not reach the saved world, so the run goes on from the last state"
+				% path
+			)
+		)
+		return fall_back()
 	return true
+
+
+## A digest of what a change of the rules moves: the dice, the round, the storey, the tiles and
+## where each creature stands and how hurt it is. Cheap enough to take every round.
+static func digest(w: World) -> String:
+	var parts := [w.rng.state, w.round_no, w.rounds, w.depth, w.tails, w.tiles.hex_encode()]
+	for a in w.actors:
+		parts.append([a.kind, a.pos, a.hp])
+	return str(parts).sha256_text()
 
 
 ## All of the actions at once; false when one does not fit the rules and no state is left.
