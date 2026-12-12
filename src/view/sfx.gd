@@ -189,8 +189,10 @@ const REACT := {
 	Cards.WATER: &"root",
 	Cards.FIRE: &"hiss",
 }
+## The sound of each word a noise is heard by (Hearing.noise), the words the rules name
+## by their names. A word missing here is an error (`_word`).
 const WORDS := {
-	"탁": &"step",  # i18n: keep
+	Leap.WORD: &"step",
 	"휙": &"foxfire",  # i18n: keep
 	"웅": &"orb",  # i18n: keep
 	"쾅": &"blast",  # i18n: keep
@@ -204,17 +206,18 @@ const WORDS := {
 	"쨍그랑": &"shatter",  # i18n: keep
 	"우지끈": &"fall",  # i18n: keep
 	"사각": &"rustle",  # i18n: keep
-	"바스락": &"rustle",  # i18n: keep
-	"철벅": &"splash",  # i18n: keep
+	Guise.CAST_WORD: &"rustle",
+	Status.SPLASH_WORD: &"splash",
 	"삐걱": &"creak",  # i18n: keep
 	"드르륵": &"door",  # i18n: keep
 	"둥": &"drum",  # i18n: keep
-	"댕": &"gong",  # i18n: keep
+	Traps.GONG: &"gong",
 	"찌익": &"tear",  # i18n: keep
 	"푸드덕": &"hiss",  # i18n: keep
 	"타닥": &"burn",  # i18n: keep
-	"캥": &"foxfire",  # i18n: keep
-	"콜록": &"cough",  # i18n: keep
+	Lure.WORD: &"foxfire",
+	Sister.COUGH_WORD: &"cough",
+	Leap.SWAP_WORD: &"foxfire",
 }
 
 ## Every stream is read once for the whole run, not once per Sfx.
@@ -454,7 +457,7 @@ static func _impact(spell: Spell) -> Array[StringName]:
 static func sound_of(e: Dictionary) -> StringName:
 	match e.t:
 		&"move":
-			return WORDS.get(e.word, &"step")
+			return _word(e.word)
 		&"leap", &"vault":
 			return &"hiss"
 		&"unvault":
@@ -557,5 +560,16 @@ static func sound_of(e: Dictionary) -> StringName:
 		&"lost":
 			return &"lose"
 		&"noise":
-			return WORDS.get(e.word, &"charge" if Bestiary.shouted(e.word) else &"step")
+			return _word(e.word)
 	return &""
+
+
+## The sound of a noise heard by `word`: its own (WORDS), a creature's shout's, else a step,
+## with an error, as a word with no sound is a sound forgotten.
+static func _word(word: String) -> StringName:
+	if WORDS.has(word):
+		return WORDS[word]
+	if Bestiary.shouted(word):
+		return &"charge"
+	push_error("no sound for the noise word %s" % word)
+	return &"step"

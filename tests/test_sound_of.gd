@@ -370,6 +370,76 @@ func test_every_sound_is_a_listed_file() -> void:
 		assert_true(ResourceLoader.exists(Sfx.DIR % n), "%s has a file" % n)
 
 
+func test_every_word_a_noise_is_heard_by_has_a_sound() -> void:
+	for word: String in _noise_words():
+		assert_true(Sfx.WORDS.has(word) or Bestiary.shouted(word), "%s has a sound" % word)
+
+
+## Every word the rules hear a noise by: those the calls of Hearing.noise name, as a string or
+## a constant, the treads and knocks of the tiles, and the casts of every spell in the 도감 and
+## of every creature.
+func _noise_words() -> Dictionary:
+	var words := {}
+	for file in DirAccess.get_files_at("res://src/core"):
+		if not file.ends_with(".gd"):
+			continue
+		var path := "res://src/core/" + file
+		var text := FileAccess.get_file_as_string(path)
+		var at := text.find("Hearing.noise(")
+		while at >= 0:
+			var word := _named(path, _args(text, at + "Hearing.noise(".length())[3])
+			if word != "":
+				words[word] = true
+			at = text.find("Hearing.noise(", at + 1)
+	for t in Tiles.ROWS:
+		words[Tiles.of(t, "tread")[1]] = true
+		words[Tiles.of(t, "hit")[1]] = true
+	var recipes := []
+	for tab in Codex.TABS.size():
+		for e: Dictionary in Codex.entries(tab):
+			recipes.append_array(e.get("recipes", []))
+	for kind in Codex.foes():
+		for rank in range(1, Bestiary.RANKS + 1):
+			recipes.append_array(Bestiary.casts(kind, rank))
+	for cards: Array in recipes:
+		var s := Spell.make(cards)
+		words[s.cast_word()] = true
+		if s.shape == Spell.SPRAY:
+			words[Spray._word(s)] = true
+	return words
+
+
+## The arguments of the call whose parentheses open before `from` in `text`, as written.
+func _args(text: String, from: int) -> Array:
+	var args := [""]
+	var depth := 0
+	for c in text.substr(from):
+		if depth == 0 and c == ")":
+			break
+		if depth == 0 and c == ",":
+			args.append("")
+			continue
+		depth += 1 if c in "([{" else -1 if c in ")]}" else 0
+		args[-1] += c
+	return args.map(func(a: String): return a.strip_edges())
+
+
+## The word that `arg`, an argument in the script at `path`, names: a string, or a constant of
+## that script or of a class; empty for a word the call works out.
+func _named(path: String, arg: String) -> String:
+	if arg.begins_with('"'):
+		return arg.trim_prefix('"').trim_suffix('"')
+	var parts := arg.split(".")
+	if not RegEx.create_from_string("^[A-Z_]+$").search(parts[-1]):
+		return ""
+	var script: Script = load(path)
+	if parts.size() == 2:
+		for c in ProjectSettings.get_global_class_list():
+			if c.class == parts[0]:
+				script = load(c.path)
+	return script.get_script_constant_map().get(parts[-1], "")
+
+
 func test_miho_stepping_on_the_alarm_plate_in_sight_hears_the_gong() -> void:
 	var w := _world()
 	w.player().pos = PLATE - E
