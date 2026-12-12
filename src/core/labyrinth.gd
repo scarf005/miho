@@ -60,9 +60,12 @@ const PATCH_FLOORS: Array[int] = [World.LEAVES, World.SHALLOW, World.STRAW]
 ## The share of CELLS' chambers with a pillar and the chance of a door standing open there.
 const CHAMBER_PILLARS := 0.25
 const OPEN_DOORS := 0.25
-## ISLAND: how many cells wide its walled sky is, how far from the sky's wall its floor stands,
-## and how far apart the windows in that wall are.
+## ISLAND: how many cells wide its walled sky is at most and at least, how far from the sky's
+## wall its floor stands, and how far apart the windows in that wall are. The sky spans half
+## the maze or less, so that no row or column of the maze always holds it; a maze too small
+## for the least is not drawn for an island.
 const BLOCK := 7
+const BLOCK_LEAST := 6
 const ISLAND_IN := 3
 const WINDOW_EVERY := 3
 ## How many peaches lie in a maze and how many creatures live in it (least, most), and how many
@@ -78,10 +81,13 @@ const GUARD_KINDS := [[4, &"bitjaru"], [6, &"dueoksini"], [World.FLOORS, &"eodeo
 static func draw(w: World, concept := &"") -> Dictionary:
 	if concept == &"":
 		concept = RunPlan.labyrinth(w.rng.seed).concept
-	var wide: int = WIDE[w.rng.randi_range(0, WIDE.size() - 1)]
+	var fits := func(n: int) -> bool: return concept != ISLAND or (n - 1) / 2 >= 2 * BLOCK_LEAST
+	var wides := WIDE.filter(fits)
+	var talls := TALL.filter(fits)
+	var wide: int = wides[w.rng.randi_range(0, wides.size() - 1)]
 	var gap := w.rng.randi_range(GAP.x, GAP.y)
 	var on_west := w.rng.randf() < 0.5
-	var tall: int = TALL[w.rng.randi_range(0, TALL.size() - 1)]
+	var tall: int = talls[w.rng.randi_range(0, talls.size() - 1)]
 	var top := w.rng.randi_range(1, Grid.H - 1 - tall)
 	var area := Rect2i(1 if on_west else Grid.W - 1 - wide, top, wide, tall)
 	var hall_x := area.end.x + gap if on_west else 1
@@ -315,15 +321,17 @@ static func _windows(w: World, ring: Rect2i) -> void:
 		w.tiles[Grid.index(ring.position + Vector2i(ring.size.x - 1, k))] = World.WINDOW
 
 
-## Where the block of ISLAND stands: never in the middle of the cells.
+## Where the block of ISLAND stands: by an edge of the cells, never in their middle, and half
+## of them across or less.
 static func _block_of(rng: RandomNumberGenerator, cells: Vector2i) -> Rect2i:
+	var size := (cells / 2).mini(BLOCK)
 	var x := rng.randi_range(0, 1)
 	var y := rng.randi_range(0, 1)
 	return Rect2i(
-		x if rng.randf() < 0.5 else cells.x - BLOCK - x,
-		y if rng.randf() < 0.5 else cells.y - BLOCK - y,
-		BLOCK,
-		BLOCK
+		x if rng.randf() < 0.5 else cells.x - size.x - x,
+		y if rng.randf() < 0.5 else cells.y - size.y - y,
+		size.x,
+		size.y
 	)
 
 

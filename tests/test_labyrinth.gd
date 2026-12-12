@@ -235,6 +235,28 @@ func test_the_prize_lies_far_along_the_walk_and_never_at_a_middle_to_guess() -> 
 	assert_lt(near_middle, count / 3)
 
 
+## The islands of the mazes of one size, 24 runs in all: no row or column of a maze holds the
+## island in every run of that size. A 7-cell island in a 10-cell maze always took columns 3
+## to 6.
+func test_no_row_or_column_of_a_maze_holds_its_island_in_every_run() -> void:
+	var by_size := {}
+	for skip in 24:
+		var site := Labyrinth.site(_storey(Labyrinth.ISLAND, skip))
+		var land: Rect2i = site.island
+		var area: Rect2i = site.area
+		var at := land.position - area.position
+		if not by_size.has(area.size):
+			by_size[area.size] = [[], []]
+		by_size[area.size][0].append(range(at.x, at.x + land.size.x))
+		by_size[area.size][1].append(range(at.y, at.y + land.size.y))
+	for size: Vector2i in by_size:
+		for spans: Array in by_size[size]:
+			if spans.size() < 4:
+				continue
+			var always: Array = spans[0].filter(func(k): return spans.all(func(r): return k in r))
+			assert_eq(always, [], "a maze of %s, %d runs" % [size, spans.size()])
+
+
 func test_two_or_three_peaches_lie_in_the_maze_with_the_talisman() -> void:
 	for concept: StringName in Labyrinth.CONCEPTS:
 		var w := _storey(concept)
