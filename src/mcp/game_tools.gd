@@ -12,6 +12,8 @@ extends RefCounted
 
 const PROTOCOL := "2025-06-18"
 const MAX_ROUNDS := 200
+## What every act and forecast says once the run has ended.
+const GAME_OVER := "The game is over. Call new_game."
 ## What a walk says for each Travel.hazard.
 const HAZARDS := {
 	&"hurt": "the next step would hurt Miho",
@@ -309,8 +311,12 @@ func _call(id: Variant, params: Variant) -> Dictionary:
 	var args: Variant = params.get("arguments", {})
 	if not args is Dictionary:
 		return error(id, -32602, "Invalid params: arguments must be an object")
-	if not TOOLS.any(func(t): return t.name == params.name):
+	var tool: Array = TOOLS.filter(func(t): return t.name == params.name)
+	if tool.is_empty():
 		return error(id, -32602, "Unknown tool: " + params.name)
+	var wrong := _wrong(tool[0].inputSchema, args)
+	if wrong != "":
+		return _result(id, _fail("arguments" + wrong))
 	if world == null and params.name != "new_game":
 		return _result(id, _fail("No game is running. Call new_game first."))
 	return _result(id, call("_" + params.name, args))
@@ -396,6 +402,8 @@ func _forecast(args: Dictionary) -> Dictionary:
 
 
 func _act(args: Dictionary) -> Dictionary:
+	if world.outcome != &"":
+		return _fail(GAME_OVER)
 	var action := _action(args)
 	if action.has("error"):
 		return _fail(action.error)
@@ -495,7 +503,7 @@ func _card(name: Variant) -> StringName:
 
 func _refusal(action: Dictionary) -> String:
 	if world.outcome != &"":
-		return "The game is over. Call new_game."
+		return GAME_OVER
 	if world.elixir_asked or action.t == &"drink":
 		return (
 			"The elixir waits for an answer: only drink, with yes, is allowed."
@@ -504,17 +512,26 @@ func _refusal(action: Dictionary) -> String:
 		)
 	if world.player().ailments.stunned > 0:
 		return "Miho is stunned and cannot act."
-	if action.t == &"move":
-		return "Miho cannot step there: it is blocked, off the map, or she is rooted."
-	if action.t == &"close":
-		return "There is no open door with nothing in it in that direction."
-	return (
-		"That cast is not allowed: each spell needs talismans Miho holds, "
-		+ ("filling at most %d slots, " % Spell.MAX_SLOTS)
-		+ (
-			"its own open direction (self only for fox with water, or wood with earth "
-			+ "once a creature has fallen), "
-			+ "and all spells together cost at most the %d unspent tails." % world.tails
+	var worn := Guise.worn(world, world.player())
+	var why := {
+		&"move": "Miho cannot step there: it is blocked, off the map, or she is rooted.",
+		&"close": "There is no open door with nothing in it in that direction.",
+		&"dispel":
+		(
+			"Miho has no %s on her to drop; she has %s."
+			% [action.get("kind"), ", ".join(worn) if not worn.is_empty() else "none"]
+		),
+	}
+	return why.get(
+		action.t,
+		(
+			"That cast is not allowed: each spell needs talismans Miho holds, "
+			+ ("filling at most %d slots, " % Spell.MAX_SLOTS)
+			+ (
+				"its own open direction (self only for fox with water, or wood with earth "
+				+ "once a creature has fallen), "
+				+ "and all spells together cost at most the %d unspent tails." % world.tails
+			)
 		)
 	)
 
@@ -591,3 +608,33 @@ static func _whom(w: World, id: int) -> String:
 
 static func _whole(v: Variant) -> bool:
 	return (v is float or v is int) and v == floorf(v)
+
+
+## What is wrong with `value` by the JSON schema `schema` (type, enum, properties, required and
+## items), as the end of a sentence about it (" must be of type string."), or empty when nothing
+## is. A JSON number arrives as a float, so a whole one counts as an integer.
+static func _wrong(schema: Dictionary, value: Variant) -> String:
+	var types := {
+		"string": value is String,
+		"integer": _whole(value),
+		"boolean": value is bool,
+		"array": value is Array,
+		"object": value is Dictionary,
+	}
+	if not types.get(schema.get("type"), true):
+		return " must be of type %s." % schema.type
+	if schema.has("enum") and not schema.enum.has(value):
+		return " must be one of: %s." % ", ".join(schema.enum)
+	for key: String in schema.get("required", []):
+		if not value.has(key):
+			return " needs %s." % key
+	var properties: Dictionary = schema.get("properties", {})
+	for key: String in properties:
+		var wrong := _wrong(properties[key], value[key]) if value.has(key) else ""
+		if wrong != "":
+			return "." + key + wrong
+	for i in value.size() if value is Array and schema.has("items") else 0:
+		var wrong := _wrong(schema.items, value[i])
+		if wrong != "":
+			return "[%d]%s" % [i, wrong]
+	return ""
