@@ -442,6 +442,10 @@ bench: rust
     {{ godot }} --headless --path . -s tools/bench_example.gd
     {{ godot }} --headless --path . -s tools/bench_term.gd
 
+# Time the core benchmarks of two commits in turn on this machine, e.g. on CI: gh workflow run bench -f base=<commit>.
+bench-ab base head="main" runs="5":
+    python3 tools/bench_ab.py {{ quote(base) }} {{ quote(head) }} {{ quote(runs) }}
+
 # List what each 도감 example does in its window as markdown rows, and exit 1 if a row is a MISS (an example that does not show what its entry says).
 audit-codex: rust import
     {{ godot }} --headless --path . -s tools/audit_codex.gd

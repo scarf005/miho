@@ -1,0 +1,25 @@
+name: bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      base: { description: "The commit to compare against.", required: true }
+      head: { description: "The commit to time.", default: main }
+      runs: { description: "Runs of each commit.", default: "5" }
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: extractions/setup-just@v3
+      - name: Godot
+        run: |
+          version=4.7.2
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/$version-stable/Godot_v$version-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v$version-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Bench
+        env: { BASE: "${{ inputs.base }}", HEAD: "${{ inputs.head }}", RUNS: "${{ inputs.runs }}" }
+        run: just bench-ab "$BASE" "$HEAD" "$RUNS"
