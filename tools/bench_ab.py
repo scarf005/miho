@@ -43,7 +43,7 @@ def times(tree: Path, env: dict[str, str]) -> dict[str, float]:
             if not hits:
                 continue
             last = hits[-1]
-            key = (line[: last.start()] + "#" + line[last.end(1) :]).strip()
+            key = " ".join((line[: last.start()] + "#" + line[last.end(1) :]).split())
             found[key] = float(last.group(1))
     return found
 
