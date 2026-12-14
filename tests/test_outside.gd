@@ -193,9 +193,13 @@ func test_the_outside_is_kept_as_she_left_it() -> void:
 func test_the_moon_lights_all_the_outside_ground_the_map_s_edge_too() -> void:
 	for s in 3:
 		var w := Built.world(s)
-		for p: Vector2i in w.outside:
+		var ground: Array[Vector2i] = []
+		for i in w.outside.size():
+			if w.outside[i] == 1:
+				ground.append(Grid.at(i))
+		for p in ground:
 			assert_true(w.lit(p), "seed %d at %s" % [s, p])
-		assert_true(w.outside.keys().any(Outside._edge), "seed %d reaches the edge" % s)
+		assert_true(ground.any(Outside._edge), "seed %d reaches the edge" % s)
 
 
 func test_the_moon_lights_no_vent_but_those_outside() -> void:

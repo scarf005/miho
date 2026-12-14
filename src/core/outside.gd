@@ -113,7 +113,7 @@ static func lay(w: World) -> void:
 	for i in sky.size():
 		var p := Grid.at(i)
 		if sky[i] == 1 and p not in path:
-			w.outside[p] = true
+			w.open_to_sky(p)
 		if sky[i] == 1 and p not in path and Gas.holds(w, p):
 			w.vents[p] = Gas.FOG
 			w.vent_levels[p] = FOG_LEAST + a[i] + b[i]

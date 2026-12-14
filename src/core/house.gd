@@ -61,7 +61,7 @@ static func build(w: World) -> void:
 		w.tiles[Grid.index(p)] = World.COURTYARD
 	for i in open.size():
 		if open[i] == 1 and Grid.at(i) not in path:
-			w.outside[Grid.at(i)] = true
+			w.open_to_sky(Grid.at(i))
 	w.trail_end = path[-1]
 	w.start = path[-2]
 	w.player().pos = w.start

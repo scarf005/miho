@@ -186,8 +186,8 @@ var vents := {}
 ## The gas a vent keeps, where it is not Gas.VENT_LEVEL: position -> 2..4 (Outside).
 var vent_levels := {}
 ## The ground under the moon round the pavilion on storey 1 and round the hut of the house,
-## but the trail: position -> true (Outside, House).
-var outside := {}
+## but the trail: 1 on each such tile, or empty on a storey with none (Outside, House).
+var outside := PackedByteArray()
 ## The tile of the map's edge where the trail leaves storey 1 for the house and the house for
 ## storey 1, or (-1, -1) (Outside, House).
 var trail_end := Vector2i(-1, -1)
@@ -464,6 +464,13 @@ func _light_inputs() -> Array:
 	return [tiles, burning, flares, outside, actors, shots, Entity.lights, bearer]
 
 
+## Lays p in the ground under the moon (`outside`).
+func open_to_sky(p: Vector2i) -> void:
+	if outside.is_empty():
+		outside.resize(tiles.size())
+	outside[Grid.index(p)] = 1
+
+
 func light() -> PackedVector3Array:
 	if _light_inputs() != _light_of:
 		_light_of = _light_inputs().map(copied)
@@ -473,8 +480,10 @@ func light() -> PackedVector3Array:
 			while i >= 0:
 				_light[i] += Light.MOON
 				i = tiles.find(t, i + 1)
-		for p: Vector2i in outside:
-			_light[Grid.index(p)] += Light.MOON
+		var o := outside.find(1)
+		while o >= 0:
+			_light[o] += Light.MOON
+			o = outside.find(1, o + 1)
 		_lit = Native.lit(_light, Light.LIT)
 	return _light
 
