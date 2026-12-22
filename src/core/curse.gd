@@ -58,7 +58,7 @@ const TOLD := {
 	SIGHT: [["적의 어두운 곳 시야: +%d칸", MORE_SIGHT], ONLY_THERE],
 	BODY:
 	[
-		["시체: %d초 뒤 되살아남", RISE_ROUNDS],
+		["%d초 뒤 시체가 되살아난다.", RISE_ROUNDS],
 		["되살아난 적: %s", Bestiary.KINDS[Raise.WEAK]["name"]],
 		["%d층부터: %s", STRONG_FROM, Bestiary.KINDS[Raise.STRONG]["name"]],
 	],

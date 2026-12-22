@@ -33,14 +33,13 @@ func test_a_creature_that_heeds_a_change_is_named_in_the_log() -> void:
 	assert_eq(Messages.plain(lines[0]), "도깨비가 재를 보고 살피러 갔다")
 
 
-func test_a_body_mark_tells_who_fell_and_that_the_seer_searches() -> void:
+func test_a_body_mark_tells_who_fell_and_that_it_is_a_trace() -> void:
 	var w := _world()
 	var foe := FloorGen.spawn(w, &"dokkaebi", AT)
 	Harm.hurt(w, foe, 99)
 	w.sense()
 	var text := Info.plain(Info.terrain(w, AT))
 	assert_string_contains(text, "쓰러진 도깨비: 0초 전\n" + Info.TRACE)
-	assert_has(Glossary.rows()["흔적"], "수색하는 적: 추격 중이 아닌 적")
 
 
 func test_a_body_not_yet_seen_is_not_told() -> void:

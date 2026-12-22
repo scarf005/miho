@@ -45,8 +45,9 @@ const NO_SLEEP := "잠들지 않음"
 ## name `_conditions` shows, one `이름: 값` line each: the 도감's 상태이상.
 const CONDITIONS := {
 	"묶임": ["움직일 수 없다."],
-	"기절": ["움직일 수도, 주문을 쓸 수도 없다.", "모으던 주문: 취소"],
-	"경계": [["시간: %d초", World.WARY_ROUNDS], "수색 끝: 경계가 끝난 뒤", ["어두운 곳 시야: +%d칸", World.WARY_SIGHT]],
+	"기절": ["움직일 수도, 주문을 쓸 수도 없다.", "모으던 주문이 취소된다."],
+	"경계":
+	[["시간: %d초", World.WARY_ROUNDS], "경계가 끝날 때까지 계속 수색한다.", ["어두운 곳 시야: +%d칸", World.WARY_SIGHT]],
 	Guise.NAME[Guise.GUISE]:
 	[
 		["풀림: 피해, 주문, 적 옆 %d초 연속", Guise.BESIDE],
@@ -62,7 +63,7 @@ const CONDITIONS := {
 	],
 	Guise.NAME[Guise.CLOAK]:
 	[
-		["보임: %d칸 안, 도깨비불 붙음", Hat.REACH],
+		["%d칸 안에 있거나 도깨비불이 붙었을 때만 보인다.", Hat.REACH],
 		["소음: %d", Guise.CAST_LOUD],
 		CLOAK_SMELT,
 		CLOAK_SHOT,
@@ -74,7 +75,7 @@ const CONDITIONS := {
 	Curse.NAME[Curse.BODY]: Curse.TOLD[Curse.BODY],
 }
 ## How a clever creature looks for Miho under her 은신 (Aim.suspected).
-const SUSPECTS := "은신한 당신을 놓치면: 의심 가는 칸에 도깨비불을 쏨"
+const SUSPECTS := "은신한 당신을 찾아 의심 가는 칸에 도깨비불을 쏜다."
 
 
 ## A status (Status), by its key, as the 도감 tells it: name, time, what it does.
@@ -441,8 +442,6 @@ static func _immunities(kind: StringName, wet: bool, sleepless: bool) -> Array:
 	return [line] + mixed
 
 
-## What holds it now, with the seconds left: blind, rooted, stunned, wary, and
-## standing in fire unless it eats fire.
 ## How many more looks around its spot a searching creature takes before it
 ## rests (Mind.search); a wary one keeps looking until it is no longer wary.
 static func _search_left(a: Actor) -> String:
@@ -452,6 +451,8 @@ static func _search_left(a: Actor) -> String:
 	return Lang.t("수색: %d번 더") % left
 
 
+## What holds it now, with the seconds left: blind, rooted, stunned, wary, and
+## standing in fire unless it eats fire.
 static func _conditions(w: World, a: Actor) -> Array:
 	var out := []
 	for c in [
@@ -636,7 +637,7 @@ static func _lies(w: World, p: Vector2i, plain: Array) -> Array:
 	if p == w.down:
 		return ["내려가는 계단", [Curse.NAME[Curse.REAPER]]]
 	if p == w.elixir:
-		return ["영약", ["효과: 사람이 됨"]]
+		return ["영약", ["마시고 사람이 될 수 있다."]]
 	if w.peaches.has(p):
 		return ["복숭아", [Lang.t("체력: +%d") % World.HEAL, Lang.t("가득 찼을 때 최대 체력: +%d") % World.HEAL]]
 	if Jars.spots(w).has(p):
@@ -644,7 +645,7 @@ static func _lies(w: World, p: Vector2i, plain: Array) -> Array:
 			Jars.name_of(Jars.KIMCHI),
 			[
 				Lang.t("체력: +%d") % World.HEAL,
-				Lang.t("먹은 뒤 냄새: %d초 동안 진함") % Jars.PUNGENT_ROUNDS,
+				Lang.t("당신의 냄새가 %d초 동안 진해진다.") % Jars.PUNGENT_ROUNDS,
 			]
 		]
 	if Scrolls.card_at(w, p) != &"":
@@ -781,7 +782,7 @@ static func _fixture_notes(t: int) -> Array[String]:
 		World.LANTERN:
 			out.append(Lang.t("빛: %d칸") % Light.LANTERN_RADIUS)
 		World.LANTERN_OUT:
-			out.append(Lang.t("다시 켜짐: 불, 수색하는 적"))
+			out.append(Lang.t("불이나 수색하는 적이 다시 켤 수 있다."))
 		World.BAMBOO:
 			out.append(Lang.t("막음: 시야, 빛"))
 		World.PILLAR:
@@ -823,18 +824,18 @@ static func _device_notes(t: int) -> Array[String]:
 			out.append(Lang.t("여닫을 때 소음: %d") % Terrain.SLIDE)
 		World.DRUM:
 			out.append(Lang.t("칠 때 소음: 층 전체"))
-			out.append(Lang.t("북소리를 들은 적: 북 친 적이 당신을 마지막으로 본 곳을 수색"))
-			out.append(Lang.t("북 치는 적: 당신을 쫓는 영리한 적, 걸어서 %d칸 안") % Drums.REACH)
+			out.append(Lang.t("북소리를 들은 적은 당신이 마지막으로 보인 곳을 수색한다."))
+			out.append(Lang.t("걸어서 %d칸 안에서 추격을 시작한 영리한 적이 치러 온다.") % Drums.REACH)
 			out.append(Lang.t("찢어짐: 구슬, 부딪침"))
 		World.TRAP_ALARM:
 			out.append(Lang.t("소음: 층 전체"))
 		World.TRAP_COLLAPSE:
-			out.append(Lang.t("작동: 하늘로 추락"))
+			out.append(Lang.t("바닥이 꺼져 하늘로 떨어진다."))
 		World.TRAP_FIRE:
-			out.append(Lang.t("작동: 진행 방향 앞 %d칸에 불") % Traps.FLAME_REACH)
+			out.append(Lang.t("지나가던 방향으로 %d칸까지 불을 뿜는다.") % Traps.FLAME_REACH)
 		World.TRAP_VINE:
 			var side := 2 * Traps.VINE_REACH + 1
-			out.append(Lang.t("작동: 주위 %d×%d 모두 묶임") % [side, side])
+			out.append(Lang.t("주위 %d×%d칸의 생물을 모두 묶는다.") % [side, side])
 			out.append(Lang.t("묶임: %d초") % Traps.ROOT_ROUNDS)
 	return out
 
@@ -852,7 +853,7 @@ static func _ground_notes(t: int) -> Array[String]:
 		World.SKY:
 			out.append(Lang.t("이동 불가."))
 			out.append(Lang.t("막음: 기체"))
-			out.append(Lang.t("사라짐: 추락한 적"))
+			out.append(Lang.t("추락한 적은 사라진다."))
 			out.append(Lang.t("층당 추락 피해: %d") % Fall.DAMAGE)
 		World.THORNS:
 			out.append(Lang.t("지날 때 피해: %d") % Compounds.THORN)

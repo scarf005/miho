@@ -750,9 +750,6 @@ msgstr "Throw"
 msgid "말할 수 있다."
 msgstr "Can speak."
 
-msgid "보임: %d칸 안, 도깨비불 붙음"
-msgstr "Visible: within %d tiles, with Dokkaebi fire attached"
-
 msgid "먹이: "
 msgstr "Food: "
 
@@ -897,9 +894,6 @@ msgstr "Noise when hit: whole floor"
 msgid "찢어짐: 구슬, 부딪침"
 msgstr "Tears: orb, collision"
 
-msgid "다시 켜짐: 불, 수색하는 적"
-msgstr "Relit by: fire, searching enemy"
-
 msgid "막음: 시야, 빛"
 msgstr "Blocks: sight, light"
 
@@ -930,20 +924,11 @@ msgstr "Noise: %d"
 msgid "근접 소음: %d"
 msgstr "Melee noise: %d"
 
-msgid "사라짐: 추락한 적"
-msgstr "Gone: enemy that falls"
-
 msgid "층당 추락 피해: %d"
 msgstr "Fall damage per floor: %d"
 
 msgid "지날 때 피해: %d"
 msgstr "Damage when passing: %d"
-
-msgid "작동: 하늘로 추락"
-msgstr "Set off: falls into the sky"
-
-msgid "작동: 진행 방향 앞 %d칸에 불"
-msgstr "Set off: fire %d tiles ahead in the direction of travel"
 
 msgid "함정."
 msgstr "Trap."
@@ -1401,9 +1386,6 @@ msgstr "Left click yourself"
 msgid " 붙음"
 msgstr " clinging"
 
-msgid "눈앞에서 둔갑: 추격"
-msgstr "Disguise in its sight: hunts"
-
 msgid "망자"
 msgstr "Undead"
 
@@ -1421,15 +1403,6 @@ msgstr "Immune to %s"
 
 msgid "%s 면역인 적: +%d"
 msgstr "Immune to %s: +%d"
-
-msgid "은신한 당신을 놓치면: 의심 가는 칸에 도깨비불을 쏨"
-msgstr "Lost you in cloak: shoots a wisp at a suspected tile"
-
-msgid "은신한 당신을 추격할 때: 냄새부터 따라감"
-msgstr "Hunting you in cloak: follows scent first"
-
-msgid "둔갑: 속지 않음"
-msgstr "Disguise: not fooled"
 
 msgid "문을 열었다"
 msgstr "Opened the door"
@@ -1833,15 +1806,6 @@ msgstr "Tails: %d"
 msgid "바꿔치기"
 msgstr "Swap"
 
-msgid "멈춘 칸으로"
-msgstr "To the stop tile"
-
-msgid "맞힌 적"
-msgstr "Enemy hit"
-
-msgid "자리 교환"
-msgstr "Swap places"
-
 msgid "벽, 닫힌 문, 등불"
 msgstr "Wall, closed door, lantern"
 
@@ -1859,9 +1823,6 @@ msgstr "Range"
 
 msgid "가장 가까운 적"
 msgstr "Nearest enemy"
-
-msgid "교활한 적"
-msgstr "Cunning enemies"
 
 msgid "폭발"
 msgstr "Blast"
@@ -2106,9 +2067,6 @@ msgstr "%d copied"
 msgid "%d초마다 %d"
 msgstr "Every %d s, %d"
 
-msgid "%d칸 안, 도깨비불 붙음"
-msgstr "within %d tiles, with Dokkaebi fire attached"
-
 msgid "%d칸 앞에서 직각으로 %d칸"
 msgstr "%d tiles ahead, %d tiles across"
 
@@ -2183,9 +2141,6 @@ msgstr ", a random curse: %s"
 
 msgid "객귀의 저주"
 msgstr "Curse of the Wandering Ghost"
-
-msgid "시체: %d초 뒤 되살아남"
-msgstr "Body: rises in %d s"
 
 msgid "되살아난 적: %s"
 msgstr "Rises as: %s"
@@ -2289,14 +2244,8 @@ msgstr "Flammable and combustible tiles"
 msgid "감소: 초당 %d%%"
 msgstr "Thins: %d%% per second"
 
-msgid "감투 쓴 적: 보임"
-msgstr "Hat wearers: seen"
-
 msgid "건너는 것"
 msgstr "Crossed by"
-
-msgid "경계한 적: %d칸 안"
-msgstr "Alerted enemies: within %d tiles"
 
 msgid "경로"
 msgstr "Path"
@@ -2315,9 +2264,6 @@ msgstr "Pierces"
 
 msgid "균열"
 msgstr "Rift"
-
-msgid "그 칸으로 이동"
-msgstr "Move to that tile"
 
 msgid "그 칸의 적"
 msgstr "Enemy on that tile"
@@ -2346,9 +2292,6 @@ msgstr "Cannot rest with an awake enemy in sight"
 msgid "깨어 있는 적이 보여서 탐험할 수 없다"
 msgstr "Cannot explore with an awake enemy in sight"
 
-msgid "깨어 있을 때: 옆 칸의 꺼진 등불을 먼저 켬"
-msgstr "When awake: relights an unlit lantern beside it first"
-
 msgid "깨어남: 소음, 피해"
 msgstr "Wakes to: noise, damage"
 
@@ -2361,23 +2304,11 @@ msgstr "Unlimited tails"
 msgid "꼬리가 %d개 모자라다"
 msgstr "Short of tails: %d"
 
-msgid "끝: 수색 중"
-msgstr "Ends: searching"
-
-msgid "끝: 쉬는 중"
-msgstr "Ends: resting"
-
 msgid "나왔다"
 msgstr "came out"
 
-msgid "남김: 당신이 선 칸"
-msgstr "Leaves: your tile"
-
 msgid "남는 시간: %d초"
 msgstr "Time remaining: %d s"
-
-msgid "남은 냄새: %d초 이내"
-msgstr "Scent left: within %d s"
 
 msgid "후각이 뛰어나다"
 msgstr "Keen smell"
@@ -2387,9 +2318,6 @@ msgstr "Erased: scent"
 
 msgid "냄새가 남지 않음."
 msgstr "Leaves no scent."
-
-msgid "놓치면: 마지막으로 본 곳, 냄새를 따라감"
-msgstr "If it loses you: goes to the last place it saw you, follows the scent"
 
 msgid "다른 부적과 섞을 수 없는 주문이다"
 msgstr "This spell cannot be mixed with other talismans"
@@ -2415,9 +2343,6 @@ msgstr "Sticks"
 msgid "대기"
 msgstr "Wait"
 
-msgid "던진 곳 수색"
-msgstr "Search where it was thrown"
-
 msgid "덩굴"
 msgstr "Vine"
 
@@ -2430,17 +2355,8 @@ msgstr "Casts at once: %d"
 msgid "두 곳에서 %d"
 msgstr "%d at both places"
 
-msgid "둘러봄: %d번"
-msgstr "Looks around: %d times"
-
 msgid "뒤로"
 msgstr "Back"
-
-msgid "듣지 못하는 적: 소음 면역"
-msgstr "Enemies that cannot hear: immune to noise"
-
-msgid "들은 적: 추격 중이 아니면 당신을 본 곳을 수색"
-msgstr "Enemy that hears: if not chasing, searches where it saw you"
 
 msgid "등불 켜기"
 msgstr "Lights lanterns"
@@ -2469,9 +2385,6 @@ msgstr "Struck enemy"
 msgid "지도 밝히기"
 msgstr "Reveal map"
 
-msgid "먹은 뒤 냄새: %d초 동안 진함"
-msgstr "Scent after eating: strong for %d s"
-
 msgid "멈춘 곳 %s의 불, 등불"
 msgstr "Fire and lanterns in the %s at the stop"
 
@@ -2483,12 +2396,6 @@ msgstr "Menu"
 
 msgid "면역"
 msgstr "Immune"
-
-msgid "모으던 주문: 취소"
-msgstr "Charging spell: cancelled"
-
-msgid "무리: 대장을 따라다님"
-msgstr "Pack: follows its leader"
 
 msgid "무적"
 msgstr "Invincible"
@@ -2517,9 +2424,6 @@ msgstr "Distance you see: %d tiles"
 msgid "당신은 범위 안의 소음을 모두 들을 수 있다."
 msgstr "You hear every noise in the area."
 
-msgid "당신을 보면: 추격 중"
-msgstr "Sees you: chasing"
-
 msgid "당신을 볼 수 없다"
 msgstr "Cannot see you"
 
@@ -2546,9 +2450,6 @@ msgstr "Stepped on"
 
 msgid "밟으면: 묶임 %d초"
 msgstr "Stepped on: rooted for %d s"
-
-msgid "작동: 주위 %d×%d 모두 묶임"
-msgstr "Set off: roots everything in %d×%d around"
 
 msgid "소음: 층 전체"
 msgstr "Noise: whole floor"
@@ -2580,9 +2481,6 @@ msgstr "Spread chance"
 msgid "범위"
 msgstr "Area"
 
-msgid "범위: 소음 값만큼의 칸, 벽을 돌아서"
-msgstr "Area: as many tiles as the noise value, around walls"
-
 msgid "벽까지 직선"
 msgstr "Straight to a wall"
 
@@ -2591,9 +2489,6 @@ msgstr "Visible enemies, nearest first, as far as remaining health goes"
 
 msgid "보이지 않음."
 msgstr "Cannot be seen."
-
-msgid "보지 못해도 당신을 쫓아감"
-msgstr "Chases you without seeing you"
 
 msgid "부적 얻기"
 msgstr "Get talisman"
@@ -2610,20 +2505,8 @@ msgstr "Fan %d°"
 msgid "부채꼴 %d° 안의 적"
 msgstr "Enemies within a %d° fan"
 
-msgid "북 치기: 추격 중 걸어서 %d칸 안"
-msgstr "Drum beating: while chasing, within %d tiles on foot"
-
-msgid "북 치는 적: 당신을 쫓는 영리한 적, 걸어서 %d칸 안"
-msgstr "Drum beater: a sharp enemy chasing you, within %d tiles on foot"
-
 msgid "북: %d초 동안 소음 없음"
 msgstr "Drum: silent for %d s"
-
-msgid "북소리를 들은 적: 북 친 적이 당신을 마지막으로 본 곳을 수색"
-msgstr "Enemy that hears the drum: searches where the beater last saw you"
-
-msgid "불붙음: 불이 든 주문에 맞을 때"
-msgstr "Burning: when hit by a spell with fire"
 
 msgid "불에 타 쓰러졌다"
 msgstr "Burned to death"
@@ -2639,9 +2522,6 @@ msgstr "After burning: ash"
 
 msgid "빈 독"
 msgstr "Empty jar"
-
-msgid "빛: 맞은 대상을 따라 움직임"
-msgstr "Light: moves with the target it hits"
 
 msgid "빼기"
 msgstr "Undo"
@@ -2661,29 +2541,17 @@ msgstr "Iron talons"
 msgid "수색"
 msgstr "Search"
 
-msgid "수색 끝: 경계가 끝난 뒤"
-msgstr "Search ends: after the alert ends"
-
 msgid "수색: 경계가 끝날 때까지"
 msgstr "Search: until the alert ends"
 
 msgid "수색을 시작했다"
 msgstr "started searching"
 
-msgid "수색하는 적: 추격 중이 아닌 적"
-msgstr "Searching enemy: an enemy not chasing"
-
 msgid "순간이동"
 msgstr "Teleport"
 
 msgid "순간이동했다"
 msgstr "Teleported"
-
-msgid "쉬거나 수색 중: 당신의 냄새를 따라감"
-msgstr "While resting or searching: follows your scent"
-
-msgid "쉴 때: 방 사이를 돌아다님"
-msgstr "When resting: wanders between rooms"
 
 msgid "쉼표(,)"
 msgstr "Comma (,)"
@@ -2709,14 +2577,8 @@ msgstr "Sight: none"
 msgid "시야를 막음."
 msgstr "Blocks sight."
 
-msgid "시작: 당신을 봄, 주문에 맞음"
-msgstr "Starts: sees you, hit by a spell"
-
 msgid "시작: 소음, 흔적, 날아오는 주문"
 msgstr "Starts: noise, trace, incoming spell"
-
-msgid "시작: 추격을 시작할 때"
-msgstr "Starts: when a chase begins"
 
 msgid "시체"
 msgstr "Corpse"
@@ -2730,17 +2592,11 @@ msgstr "spilled"
 msgid "쓰러진 허수아비"
 msgstr "Fallen scarecrow"
 
-msgid "안 남는 칸: %s"
-msgstr "No scent on: %s"
-
 msgid "어두운 곳 시야: +%d칸"
 msgstr "Sight in the dark: +%d tiles"
 
 msgid "어두움"
 msgstr "Dark"
-
-msgid "여우불 소음: 던진 곳을 수색"
-msgstr "Foxfire noise: searches where it was thrown"
 
 msgid "옆 칸 초당 피해: %d"
 msgstr "Damage/s on tiles beside it: %d"
@@ -2762,9 +2618,6 @@ msgstr "Senses position"
 
 msgid "재등장: %d초 뒤"
 msgstr "Returns: after %d s"
-
-msgid "재등장 간격: 매번 절반"
-msgstr "Return wait: halves each time"
 
 msgid "위험구역 너머는 탐험할 수 없다"
 msgstr "Cannot explore past a danger zone"
@@ -2820,23 +2673,8 @@ msgstr "Move enemy"
 msgid "적 제거"
 msgstr "Remove enemies"
 
-msgid "적: 소음이 난 곳을 수색"
-msgstr "Enemies: search where the noise came from"
-
-msgid "적에게 보임: %d칸 안"
-msgstr "Seen by enemies: within %d tiles"
-
-msgid "적에게 보임: 시야 안 어디서나"
-msgstr "Seen by enemies: anywhere in sight"
-
 msgid "적에게 피해"
 msgstr "Damage enemies"
-
-msgid "작동: 밟은 생물, 지나간 투사체"
-msgstr "Set off by: a creature stepping on it, a projectile passing over it"
-
-msgid "밟는 적: 추격 중인 적"
-msgstr "Enemies that step on it: those hunting"
 
 msgid "적을 모두 없앴다"
 msgstr "Removed all enemies"
@@ -2873,15 +2711,6 @@ msgstr "Impassable."
 
 msgid "넘을 수 있음: 주문, %s"
 msgstr "Crossed by: spells, %s"
-
-msgid "주문을 보면: 날아가는 칸을 수색"
-msgstr "Sees a spell: searches the tiles it flies over"
-
-msgid "주문을 보면: 쏜 곳에서 추격"
-msgstr "Sees a spell: chases from where it was cast"
-
-msgid "주문을 보면: 쏜 곳을 수색"
-msgstr "Sees a spell: searches where it was cast"
 
 msgid "주위 %d칸, 피해 %d"
 msgstr "%d tiles around, damage %d"
@@ -2939,12 +2768,6 @@ msgstr "Hypnosis"
 
 msgid "추격"
 msgstr "Chase"
-
-msgid "추격 중인 적: 수색하지 않음"
-msgstr "Enemy chasing: does not search"
-
-msgid "추격: 항상"
-msgstr "Chase: always"
 
 msgid "추격을 시작했다"
 msgstr "started chasing"
@@ -3020,12 +2843,6 @@ msgstr "Regen: every %d s, %d"
 
 msgid "회전"
 msgstr "Turn"
-
-msgid "횟수: 적마다 한 번"
-msgstr "Times: once per enemy"
-
-msgid "효과: 사람이 됨"
-msgstr "Effect: becomes human"
 
 msgid "흩어졌다"
 msgstr "scattered"
@@ -3109,12 +2926,6 @@ msgstr "N"
 
 msgid "아군"
 msgstr "Ally"
-
-msgid "자리 바꿈: 걸어 들어갈 때"
-msgstr "Trades places: when you walk into it"
-
-msgid "함께 올라감: %d칸 안에 있을 때"
-msgstr "Comes upstairs: within %d tiles"
 
 msgid "주문: "
 msgstr "Spell: "
@@ -3342,9 +3153,6 @@ msgstr "You went back to the last save point."
 msgid "근접신관"
 msgstr "Proximity fuse"
 
-msgid "작동: 날아가는 중 %d칸 안의 적"
-msgstr "Set off by: a foe within %d tile in flight"
-
 msgid "터질 때 %s 위의 적: 피해 %d"
 msgstr "Foe on %s when it goes off: damage %d"
 
@@ -3365,9 +3173,6 @@ msgstr "Douses"
 
 msgid "소화."
 msgstr "Douses."
-
-msgid "붙지 않음: %s"
-msgstr "Does not catch: %s"
 
 msgid "깔리지 않음: %s"
 msgstr "Does not take: %s"
@@ -3593,3 +3398,168 @@ msgstr "Game"
 
 msgid "디버그 사용"
 msgstr "Debug used"
+
+msgid "걸어 들어가 자리를 바꿀 수 있다."
+msgstr "You can trade places by walking into it."
+
+msgid "%d칸 안의 아군은 함께 올라간다."
+msgstr "Allies within %d tiles come upstairs with you."
+
+msgid "불이 붙지 않는다."
+msgstr "Does not catch fire."
+
+msgid "적은 추격 중일 때만 밟는다."
+msgstr "Enemies step on it only while hunting."
+
+msgid "밟은 생물과 지나가는 투사체에 작동한다."
+msgstr "Creatures stepping on it and projectiles crossing it set it off."
+
+msgid "추격 중이 아닌 적이 한 번씩 수색한다."
+msgstr "Each enemy that is not hunting searches it once."
+
+msgid "날아가다 %d칸 안의 적에 반응해 터진다."
+msgstr "In flight it goes off at a foe within %d tiles."
+
+msgid "맞은 대상을 따라다니며 빛을 낸다."
+msgstr "It gives light and moves with what it hit."
+
+msgid "감투를 쓴 적도 보인다."
+msgstr "Even a hat wearer is seen."
+
+msgid "당신의 주문이 날아가는 곳을 수색한다."
+msgstr "It searches where it sees your spell fly."
+
+msgid "당신이 주문을 쏜 곳을 수색한다."
+msgstr "It searches where you cast a spell it sees fly."
+
+msgid "당신이 주문을 쏜 곳으로 쫓아온다."
+msgstr "It hunts you from where you cast a spell it sees fly."
+
+msgid "눈앞에서 둔갑한 당신을 쫓아온다."
+msgstr "It hunts you once it sees you disguise."
+
+msgid "둔갑에 속지 않는다."
+msgstr "A disguise does not fool it."
+
+msgid "추격을 시작할 때 걸어서 %d칸 안의 북을 치러 간다."
+msgstr "Starting to hunt, it goes to beat a drum within %d tiles on foot."
+
+msgid "여우불 소리를 듣고 던진 곳을 수색한다."
+msgstr "Hearing a foxfire, it searches where you threw it."
+
+msgid "은신한 당신을 찾아 의심 가는 칸에 도깨비불을 쏜다."
+msgstr "Looking for you in cloak, it shoots a wisp at a tile it suspects."
+
+msgid "쉴 때도 방 사이를 돌아다닌다."
+msgstr "It wanders between rooms even at rest."
+
+msgid "무리는 대장을 따라다닌다."
+msgstr "A pack follows its leader."
+
+msgid "불이 든 주문에 불이 붙는다."
+msgstr "A spell with fire sets it alight."
+
+msgid "보이지 않아도 항상 당신을 쫓아온다."
+msgstr "It always hunts you, even without seeing you."
+
+msgid "쉬거나 수색하다가도 당신의 냄새를 따라온다."
+msgstr "It follows your scent even while resting or searching."
+
+msgid "은신한 당신도 냄새로 쫓아온다."
+msgstr "It hunts you by scent even in cloak."
+
+msgid "%d초 안에 남긴 냄새만 맡을 수 있다."
+msgstr "It can smell only scent left within %d s."
+
+msgid "옆 칸의 꺼진 등불을 다시 켠다."
+msgstr "It relights an unlit lantern beside it."
+
+msgid "적에게 보이는 거리: 제한 없음"
+msgstr "Seen by enemies from: any distance"
+
+msgid "적에게 보이는 거리: %d칸"
+msgstr "Seen by enemies from: %d tiles"
+
+msgid "경계한 적에게 보이는 거리: %d칸"
+msgstr "Seen by alerted enemies from: %d tiles"
+
+msgid "추격을 시작할 때 외친다."
+msgstr "It shouts when it starts to hunt."
+
+msgid "추격 중이 아닌 적이 듣고 당신이 있던 곳을 수색한다."
+msgstr "Enemies that hear it and are not hunting search where you were seen."
+
+msgid "그곳으로 가서 %d번 둘러본 뒤 돌아간다."
+msgstr "It goes there, looks around %d times, then goes back."
+
+msgid "당신을 보거나 당신의 주문에 맞은 적이 쫓아온다."
+msgstr "Enemies that see you or are hit by your spell hunt you."
+
+msgid "당신을 놓친 적은 마지막으로 본 곳까지 가서 냄새를 따라간다."
+msgstr "One that loses you goes to where it last saw you and follows your scent."
+
+msgid "냄새까지 놓친 적은 수색한다."
+msgstr "One that loses the scent too searches."
+
+msgid "소음 값만큼 떨어진 칸까지 벽을 돌아서 퍼진다."
+msgstr "It spreads around walls, as many tiles as its value."
+
+msgid "추격 중이 아닌 적은 소음이 난 곳을 수색한다."
+msgstr "Enemies that are not hunting search where the noise came from."
+
+msgid "당신이 지나간 칸에 남는다."
+msgstr "It stays on the tiles you passed."
+
+msgid "남지 않는 칸: %s"
+msgstr "No scent on: %s"
+
+msgid "모으던 주문이 취소된다."
+msgstr "The spell being charged is cancelled."
+
+msgid "경계가 끝날 때까지 계속 수색한다."
+msgstr "It keeps searching until the alert ends."
+
+msgid "%d칸 안에 있거나 도깨비불이 붙었을 때만 보인다."
+msgstr "Seen only within %d tiles or with Dokkaebi fire attached."
+
+msgid "북소리를 들은 적은 당신이 마지막으로 보인 곳을 수색한다."
+msgstr "Enemies that hear the drum search where you were last seen."
+
+msgid "걸어서 %d칸 안에서 추격을 시작한 영리한 적이 치러 온다."
+msgstr "A sharp enemy starting to hunt within %d tiles on foot comes to beat it."
+
+msgid "불이나 수색하는 적이 다시 켤 수 있다."
+msgstr "Fire or a searching enemy can relight it."
+
+msgid "추락한 적은 사라진다."
+msgstr "An enemy that falls is gone."
+
+msgid "바닥이 꺼져 하늘로 떨어진다."
+msgstr "The floor gives way to the sky."
+
+msgid "지나가던 방향으로 %d칸까지 불을 뿜는다."
+msgstr "It spits fire %d tiles in the direction of travel."
+
+msgid "주위 %d×%d칸의 생물을 모두 묶는다."
+msgstr "It roots every creature in %d×%d around."
+
+msgid "당신의 냄새가 %d초 동안 진해진다."
+msgstr "Your scent is strong for %d s."
+
+msgid "마시고 사람이 될 수 있다."
+msgstr "You can drink it and become human."
+
+msgid "%d초 뒤 시체가 되살아난다."
+msgstr "Bodies rise in %d s."
+
+msgid "다시 나타날 때마다 간격이 절반으로 준다."
+msgstr "The wait halves each time it returns."
+
+msgid "교활한 적은 던진 곳을 수색한다."
+msgstr "Cunning enemies search where it was thrown."
+
+msgid "멈춘 칸으로 이동한다."
+msgstr "You move to the tile where it stops."
+
+msgid "맞힌 적과 자리를 바꾼다."
+msgstr "You trade places with the enemy it hits."

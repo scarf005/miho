@@ -417,7 +417,7 @@ func test_sky_and_deep_water_are_tagged_impassable_and_the_tag_tells_what_crosse
 	assert_has(Glossary.rows()["이동 불가"], "넘을 수 있음: 주문, 멀리뛰기")
 	w.tiles[Grid.index(p)] = World.SKY
 	var sky := Info.plain(Info.terrain_facts(w, p))
-	assert_string_contains(sky, "사라짐: 추락한 적\n층당 추락 피해: 1")
+	assert_string_contains(sky, "추락한 적은 사라진다.\n층당 추락 피해: 1")
 
 
 func test_a_compound_hover_tells_its_elements_and_one_with_none_tells_nothing() -> void:

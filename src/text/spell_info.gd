@@ -277,7 +277,7 @@ static func ward(s: Spell) -> Array:
 	if kind == Guise.CLOAK:
 		return [
 			_line(on, name),
-			_pair(hat_seen()),
+			[[hat_seen(), Palette.TEXT]],
 			[[Info._text(Info.CLOAK_SMELT), Palette.TEXT]],
 			[[Info._text(Info.CLOAK_SHOT), Palette.TEXT]],
 			_line(Lang.t("%s 소음") % Lang.t(name), "%d" % Guise.CAST_LOUD),
@@ -316,7 +316,7 @@ static func ward(s: Spell) -> Array:
 ## When the next 저승사자 comes: on the hover of the one whose fall starts it, in the 도감 (`w` null).
 static func returns(a: Actor, w: World) -> Array:
 	var first := w == null or (a.id == w.first_reaper and w.depth < World.FLOORS)
-	var out := [Lang.t("재등장: %d초 뒤") % World.REAPER_AGAIN, Lang.t("재등장 간격: 매번 절반")]
+	var out := [Lang.t("재등장: %d초 뒤") % World.REAPER_AGAIN, Lang.t("다시 나타날 때마다 간격이 절반으로 준다.")]
 	return (
 		out.slice(0, 2 if w == null else 1).map(Info.labelled)
 		if a.kind == &"saja" and first
@@ -678,9 +678,9 @@ static func _alight_on() -> Array:
 	return ["불붙음", Lang.t("%d초") % Status.ALIGHT]
 
 
-## What the hat of 감투 도깨비 and 은신 do to sight (Hat), as [label, value].
-static func hat_seen() -> Array:
-	return ["보임", Lang.t("%d칸 안, 도깨비불 붙음") % Hat.REACH]
+## What the hat of 감투 도깨비 and 은신 do to sight (Hat).
+static func hat_seen() -> String:
+	return Lang.t("%d칸 안에 있거나 도깨비불이 붙었을 때만 보인다.") % Hat.REACH
 
 
 ## The numbers of each status (Status) past its name and time, one `이름: 값`
@@ -702,14 +702,13 @@ static func _lines(pairs: Array, color := Palette.TEXT) -> Array:
 
 
 static func _swap() -> Array:
-	return _lines(
-		[
-			[Leap.SWAP_NAME, "멈춘 칸으로"],
-			["맞힌 적", "자리 교환"],
-			[Lang.t("%s 소음") % Lang.t(Leap.SWAP_NAME), Lang.t("두 곳에서 %d") % Leap.SWAP_LOUD],
-		],
-		Palette.card(Cards.VAULT)
-	)
+	var color := Palette.card(Cards.VAULT)
+	var noise := Lang.t("%s 소음") % Lang.t(Leap.SWAP_NAME)
+	return [
+		[[Lang.t("멈춘 칸으로 이동한다."), color]],
+		[[Lang.t("맞힌 적과 자리를 바꾼다."), color]],
+		_line(noise, Lang.t("두 곳에서 %d") % Leap.SWAP_LOUD, color),
+	]
 
 
 ## The tag of a proximity fuse (Flight.fused, Shot.fused), told in the glossary.
@@ -816,7 +815,7 @@ static func _harm(label: String, n: int) -> Array:
 ## 여우 홀림: what a hovering wisp of 여 alone is heard as (Lure).
 static func _lure(s: Spell) -> Array:
 	var loud := _line("정지 중 소음", Lang.t("%d초마다 %d") % [Lure.EVERY, Lure.loud(s)], Palette.SOUND)
-	return [loud, _line("교활한 적", "던진 곳 수색", Palette.SOUND)]
+	return [loud, [[Lang.t("교활한 적은 던진 곳을 수색한다."), Palette.SOUND]]]
 
 
 ## Whether its fuse sets off its blast before it can strike the foe that set it off.
