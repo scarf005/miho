@@ -38,7 +38,7 @@ func test_walls_show_their_health_but_the_outer_edge_shows_none() -> void:
 func test_a_talisman_tells_what_it_does_and_what_the_queue_becomes() -> void:
 	var text := Info.plain(SpellInfo.card(Cards.ORB, Spell.make([Cards.FOX, Cards.ORB])))
 	assert_true(text.begins_with("구슬 부적 · 꼬리: 1"), text)
-	assert_string_contains(text, "피해: 1\n4칸 이상 날아간 뒤 피해: 2")
+	assert_string_contains(text, "피해: 1 · 4칸 이상 날아간 뒤 피해: 2")
 	assert_string_contains(text, "넣으면: 유도 구슬 · 꼬리: 2")
 
 
@@ -149,7 +149,7 @@ func test_a_creature_tells_what_it_is_weak_to() -> void:
 	assert_string_contains(dog, "약점: 흙, 전기\n")
 	var boss := Info.plain(Info.creature(w, FloorGen.spawn(w, &"cheonnyeon", at)))
 	assert_string_contains(boss, "약점: 물, 흙, 전기\n")
-	assert_has(Glossary.rows()["약점"], "피해: ×2", "the doubling is told once")
+	assert_string_contains(Glossary.rows()["약점"][0], "%d배" % Elements.WEAK)
 	var plain := Info.plain(Info.creature(w, FloorGen.spawn(w, &"jangseung", at)))
 	assert_false(plain.contains("약점"), "a creature without an element has no weakness")
 
@@ -292,12 +292,10 @@ func test_terrain_tells_its_light_noise_and_burn_time_from_the_rules() -> void:
 	var wall := Info.plain(Info.terrain(w, _seen_tile(w, World.WALL)))
 	assert_false(wall.contains("한 번에"), "the spell tells what breaks a wall at once")
 	var glossary := "\n".join(Glossary.rows()["가연성"])
-	assert_string_contains(glossary, "불타는 시간: %d초\n불탄 뒤: 재" % World.BURN_ROUNDS)
-	assert_string_contains(
-		glossary, "번지는 속도: 초당 1칸\n번질 확률: %d%%" % roundi(Tiles.DEFAULT.spread * 100)
-	)
+	assert_string_contains(glossary, "%d초 동안 타고 재가 된다." % World.BURN_ROUNDS)
+	assert_string_contains(glossary, "초당 1칸씩, %d%% 확률로 번진다." % roundi(Tiles.DEFAULT.spread * 100))
 	var fierce := "\n".join(Glossary.rows()["인화성"])
-	assert_string_contains(fierce, "번지는 속도: 초당 2칸\n초당 피해: %d" % World.FIERCE_DAMAGE)
+	assert_string_contains(fierce, "초당 2칸씩 번진다.\n초당 피해: %d" % World.FIERCE_DAMAGE)
 
 
 func test_stairs_and_peaches_tell_the_health_they_give() -> void:

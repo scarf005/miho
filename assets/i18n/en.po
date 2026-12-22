@@ -702,9 +702,6 @@ msgstr "Trace"
 msgid "약점"
 msgstr "Weakness"
 
-msgid "대상: 그 원소가 든 주문"
-msgstr "Target: spells with that element"
-
 msgid "젖은 적 시간: %d초"
 msgstr "Wet enemy time: %d s"
 
@@ -1587,9 +1584,6 @@ msgstr "Element talismans only"
 msgid "모양"
 msgstr "Shape"
 
-msgid "투사체 없이 닿는 칸"
-msgstr "Tiles reached with no projectile"
-
 msgid "만드는 법: "
 msgstr "Recipe: "
 
@@ -1608,20 +1602,11 @@ msgstr "none"
 msgid "자신에게"
 msgstr "On self"
 
-msgid "모습"
-msgstr "Form"
-
-msgid "마지막으로 처치한 적"
-msgstr "Last enemy slain"
-
 msgid "시간"
 msgstr "Time"
 
 msgid "%d초"
 msgstr "%d s"
-
-msgid "%s 한 장마다"
-msgstr "Per %s talisman"
 
 msgid "추격 중이 아닌 적"
 msgstr "Enemies not chasing"
@@ -1636,13 +1621,7 @@ msgid "%s 소음"
 msgstr "%s noise"
 
 msgid "둘레 %d칸"
-msgstr "Around: %d tiles"
-
-msgid "보임"
-msgstr "Seen"
-
-msgid "바로 옆에서만"
-msgstr "Only from the next tile"
+msgstr "the area within %d tiles"
 
 msgid "둘레의 불, 켜진 등불"
 msgstr "Fire around, lit lanterns"
@@ -1659,23 +1638,11 @@ msgstr "Push"
 msgid "%d칸"
 msgstr "%d tiles"
 
-msgid "불, 등불"
-msgstr "Fire, lanterns"
-
 msgid "금"
 msgstr "Crack"
 
-msgid "무너짐"
-msgstr "Collapses"
-
 msgid "모두"
 msgstr "All"
-
-msgid "%d명"
-msgstr "%d"
-
-msgid "거리"
-msgstr "Distance"
 
 msgid "대상"
 msgstr "Target"
@@ -1683,26 +1650,8 @@ msgstr "Target"
 msgid "최대 수"
 msgstr "Most at once"
 
-msgid "보이는 가까운 적 %s"
-msgstr "Nearest visible enemies: %s"
-
-msgid "보이는 칸만"
-msgstr "Visible tiles only"
-
 msgid "바로 옆 적 피해"
 msgstr "Damage to an enemy next to you"
-
-msgid "%d칸 앞 %s"
-msgstr "%d tiles ahead %s"
-
-msgid "보이는 적 모두, 당신"
-msgstr "All visible enemies, you"
-
-msgid "보이는 적 모두"
-msgstr "All visible enemies"
-
-msgid "%d칸 안 첫 벽과 그 양옆"
-msgstr "First wall within %d tiles and the tiles beside it"
 
 msgid "초당 피해"
 msgstr "Damage/s"
@@ -1731,35 +1680,11 @@ msgstr "Sky, deep water"
 msgid "냄새"
 msgstr "Scent"
 
-msgid "싸움"
-msgstr "Fight"
-
-msgid "추격 중인 적"
-msgstr "Enemies chasing"
-
 msgid "체력"
 msgstr "Health"
 
-msgid "약점인 적 피해"
-msgstr "Damage to a weak enemy"
-
-msgid "%d칸, 바깥으로"
-msgstr "%d tiles, outward"
-
-msgid "폭발 반지름"
-msgstr "Blast radius"
-
 msgid "폭발 피해"
 msgstr "Blast damage"
-
-msgid "주위 벽"
-msgstr "Surrounding walls"
-
-msgid "멈춘 곳에서 %d칸 안 첫 벽과 그 양옆"
-msgstr "First wall within %d tiles of the stop and the tiles beside it"
-
-msgid "멈춘 곳 %s"
-msgstr "Stop point %s"
 
 msgid "당신의 "
 msgstr "Your "
@@ -1772,9 +1697,6 @@ msgstr "Elements"
 
 msgid "전기"
 msgstr "Electric"
-
-msgid "막는 원소가 섞인 주문: ×%d"
-msgstr "Spells with a blocked element mixed in: ×%d"
 
 msgid "내성"
 msgstr "Resistance"
@@ -1791,9 +1713,6 @@ msgstr "Spells with {0} mixed in"
 msgid "불에 타지 않음"
 msgstr "Does not burn"
 
-msgid "피해 없음: %s"
-msgstr "No harm: %s"
-
 msgid "초당 %d칸"
 msgstr "%d tiles/s"
 
@@ -1806,35 +1725,17 @@ msgstr "Tails: %d"
 msgid "바꿔치기"
 msgstr "Swap"
 
-msgid "벽, 닫힌 문, 등불"
-msgstr "Wall, closed door, lantern"
-
-msgid "%s %d발"
-msgstr "%s ×%d"
-
 msgid "발당 피해"
 msgstr "Damage per shot"
-
-msgid "맞히면"
-msgstr "On hit"
 
 msgid "사거리"
 msgstr "Range"
 
-msgid "가장 가까운 적"
-msgstr "Nearest enemy"
-
 msgid "폭발"
 msgstr "Blast"
 
-msgid "나무 적"
-msgstr "Wooden enemies"
-
 msgid "%s %d초"
 msgstr "%s %d s"
-
-msgid "멈춘 곳에 직각으로 %d칸"
-msgstr "%d tiles across at the stop"
 
 msgid "어둠 %d칸"
 msgstr "Dark %d tiles"
@@ -2067,9 +1968,6 @@ msgstr "%d copied"
 msgid "%d초마다 %d"
 msgstr "Every %d s, %d"
 
-msgid "%d칸 앞에서 직각으로 %d칸"
-msgstr "%d tiles ahead, %d tiles across"
-
 msgid "%d칸 이상 날아간 뒤 폭발 피해"
 msgstr "Blast damage after %d tiles of flight"
 
@@ -2094,15 +1992,6 @@ msgstr "%s max amount: %d"
 msgid "%s 폭발에 쓰러졌다"
 msgstr "Fell to a %s blast"
 
-msgid "%s 한 장마다 +%d칸"
-msgstr "Each %s talisman: +%d tiles"
-
-msgid "%s, 곧게 %d칸"
-msgstr "%s, straight, %d tiles"
-
-msgid "%s, 생물"
-msgstr "%s, creatures"
-
 msgid "%s: 맨 앞, 또는 %s"
 msgstr "%s: at the front, or %s"
 
@@ -2115,23 +2004,14 @@ msgstr "Fell to %s"
 msgid "%s의 %s에 쓰러졌다"
 msgstr "Fell to %s's %s"
 
-msgid "%s이 됨"
-msgstr "Turns to %s"
-
 msgid "%s키를 눌러 기록 보기"
 msgstr "Press %s to view the log"
 
 msgid "%s한 당신을 알아볼 수 없다"
 msgstr "Does not recognize you under %s"
 
-msgid "+%d칸"
-msgstr "+%d tiles"
-
 msgid ", 냄새 지움"
 msgstr ", erases scent"
-
-msgid ", 반지름 %d"
-msgstr ", radius %d"
 
 msgid ", 보는 적이 이 칸 수색"
 msgstr ", enemies that see it search this tile"
@@ -2229,26 +2109,14 @@ msgstr "{0} did not fall asleep"
 msgid "{0}했다"
 msgstr "Used {0}"
 
-msgid "가까운 적끼리 둘씩"
-msgstr "Nearest enemies in pairs"
-
 msgid "가림: %s"
 msgstr "Cover: %s"
 
 msgid "가속"
 msgstr "Acceleration"
 
-msgid "가연성·인화성 칸"
-msgstr "Flammable and combustible tiles"
-
 msgid "감소: 초당 %d%%"
 msgstr "Thins: %d%% per second"
-
-msgid "건너는 것"
-msgstr "Crossed by"
-
-msgid "경로"
-msgstr "Path"
 
 msgid "고른 부적도, 저장한 주문도 없다"
 msgstr "No talisman picked and no saved spell"
@@ -2264,12 +2132,6 @@ msgstr "Pierces"
 
 msgid "균열"
 msgstr "Rift"
-
-msgid "그 칸의 적"
-msgstr "Enemy on that tile"
-
-msgid "금이 감"
-msgstr "Cracks"
 
 msgid "기다릴 때 들킴: %s"
 msgstr "Noticed when waiting: %s"
@@ -2292,12 +2154,6 @@ msgstr "Cannot rest with an awake enemy in sight"
 msgid "깨어 있는 적이 보여서 탐험할 수 없다"
 msgstr "Cannot explore with an awake enemy in sight"
 
-msgid "깨어남: 소음, 피해"
-msgstr "Wakes to: noise, damage"
-
-msgid "꺼지지 않는 칸"
-msgstr "Tiles that do not sink"
-
 msgid "꼬리 무제한"
 msgstr "Unlimited tails"
 
@@ -2306,9 +2162,6 @@ msgstr "Short of tails: %d"
 
 msgid "나왔다"
 msgstr "came out"
-
-msgid "남는 시간: %d초"
-msgstr "Time remaining: %d s"
 
 msgid "후각이 뛰어나다"
 msgstr "Keen smell"
@@ -2327,12 +2180,6 @@ msgstr "Again"
 
 msgid "다시 볼 수 있게 되었다"
 msgstr "could see again"
-
-msgid "다시 켜짐"
-msgstr "Relights"
-
-msgid "다음 피해: ×%d"
-msgstr "Next damage: ×%d"
 
 msgid "피해 ×%d"
 msgstr "Damage ×%d"
@@ -2364,29 +2211,14 @@ msgstr "Lights lanterns"
 msgid "디버그 명령"
 msgstr "Debug commands"
 
-msgid "땅속 덩굴"
-msgstr "Underground vine"
-
 msgid "떨어져 쓰러졌다"
 msgstr "Fell from a height"
 
 msgid "마침표(.)"
 msgstr "Period (.)"
 
-msgid "막는 것"
-msgstr "Blocked by"
-
-msgid "맞은 북"
-msgstr "Struck drum"
-
-msgid "맞은 적"
-msgstr "Struck enemy"
-
 msgid "지도 밝히기"
 msgstr "Reveal map"
-
-msgid "멈춘 곳 %s의 불, 등불"
-msgstr "Fire and lanterns in the %s at the stop"
 
 msgid "멈춘 곳 소음"
 msgstr "Noise at the stop"
@@ -2403,9 +2235,6 @@ msgstr "Invincible"
 msgid "묶였다"
 msgstr "got rooted"
 
-msgid "묶임 %d초"
-msgstr "Rooted %d s"
-
 msgid "묶임: %d초"
 msgstr "Rooted: %d s"
 
@@ -2414,12 +2243,6 @@ msgstr "Close"
 
 msgid "물: %d초 동안 소음 없음"
 msgstr "Water: silent for %d s"
-
-msgid "당신이 선 칸, 계단으로 가는 길이 끊기는 칸"
-msgstr "Your tile, tiles that cut the way to the stairs"
-
-msgid "당신이 보는 거리: %d칸"
-msgstr "Distance you see: %d tiles"
 
 msgid "당신은 범위 안의 소음을 모두 들을 수 있다."
 msgstr "You hear every noise in the area."
@@ -2472,20 +2295,11 @@ msgstr "Arrow keys move the cursor (Shift: %d tiles), %s walks, %s marks a dange
 msgid "번개"
 msgstr "Lightning"
 
-msgid "번지는 속도: 초당 %d칸"
-msgstr "Spread speed: %d tiles/s"
-
 msgid "번질 확률"
 msgstr "Spread chance"
 
 msgid "범위"
 msgstr "Area"
-
-msgid "벽까지 직선"
-msgstr "Straight to a wall"
-
-msgid "보이는 적, 가까운 적부터 남은 체력만큼"
-msgstr "Visible enemies, nearest first, as far as remaining health goes"
 
 msgid "보이지 않음."
 msgstr "Cannot be seen."
@@ -2499,26 +2313,14 @@ msgstr "Talisman altar"
 msgid "부적 칸이 가득 찼다"
 msgstr "The talisman queue is full"
 
-msgid "부채꼴 %d°"
-msgstr "Fan %d°"
-
-msgid "부채꼴 %d° 안의 적"
-msgstr "Enemies within a %d° fan"
-
 msgid "북: %d초 동안 소음 없음"
 msgstr "Drum: silent for %d s"
 
 msgid "불에 타 쓰러졌다"
 msgstr "Burned to death"
 
-msgid "불타는 시간: %d초"
-msgstr "Burning time: %d s"
-
 msgid "불탄 뒤: %s"
 msgstr "After burning: %s"
-
-msgid "불탄 뒤: 재"
-msgstr "After burning: ash"
 
 msgid "빈 독"
 msgstr "Empty jar"
@@ -2571,14 +2373,8 @@ msgstr "Seed %d copied"
 msgid "시드를 복사했다"
 msgstr "Copied the seed"
 
-msgid "시야: 없음"
-msgstr "Sight: none"
-
 msgid "시야를 막음."
 msgstr "Blocks sight."
-
-msgid "시작: 소음, 흔적, 날아오는 주문"
-msgstr "Starts: noise, trace, incoming spell"
 
 msgid "시체"
 msgstr "Corpse"
@@ -2649,17 +2445,11 @@ msgstr "Erase the run in progress and start anew?"
 msgid "있음"
 msgstr "held"
 
-msgid "잠듦"
-msgstr "Sleep"
-
 msgid "저장한 주문이 없다"
 msgstr "No saved spell"
 
 msgid "적 멈춤"
 msgstr "Freeze enemies"
-
-msgid "적 모두, 벽 한 칸"
-msgstr "All enemies, one wall"
 
 msgid "적 소환"
 msgstr "Summon enemy"
@@ -2697,9 +2487,6 @@ msgstr "Wet enemy "
 msgid "제웅"
 msgstr "Effigy"
 
-msgid "제자리 수색"
-msgstr "Search in place"
-
 msgid "제한 없음"
 msgstr "No limit"
 
@@ -2712,35 +2499,17 @@ msgstr "Impassable."
 msgid "넘을 수 있음: 주문, %s"
 msgstr "Crossed by: spells, %s"
 
-msgid "주위 %d칸, 피해 %d"
-msgstr "%d tiles around, damage %d"
-
 msgid "지금"
 msgstr "now"
 
-msgid "지나간 가연성·인화성 칸"
-msgstr "Flammable and combustible tiles passed"
-
 msgid "지속 시간"
 msgstr "Duration"
-
-msgid "지워짐"
-msgstr "Erased"
-
-msgid "지워짐: %s"
-msgstr "Erased: %s"
 
 msgid "물 주문"
 msgstr "water spells"
 
 msgid "지진"
 msgstr "Earthquake"
-
-msgid "진한 냄새 남는 시간: %d초"
-msgstr "Strong scent lasts: %d s"
-
-msgid "진흙 착지 소음"
-msgstr "Noise landing on mud"
 
 msgid "찢어졌다"
 msgstr "tore"
@@ -2750,9 +2519,6 @@ msgstr "Landing noise"
 
 msgid "착지 후: "
 msgstr "After landing: "
-
-msgid "착지한 칸만"
-msgstr "Landing tile only"
 
 msgid "착지할 곳이 없다"
 msgstr "Nowhere to land"
@@ -2771,9 +2537,6 @@ msgstr "Chase"
 
 msgid "추격을 시작했다"
 msgstr "started chasing"
-
-msgid "추락"
-msgstr "Fall"
 
 msgid "충돌 소음"
 msgstr "Collision noise"
@@ -2820,14 +2583,8 @@ msgstr "was freed"
 msgid "풀림: 피해, 주문, 적 옆 %d초 연속"
 msgstr "Ends: damage, casting, %d s in a row beside an enemy"
 
-msgid "피해: ×%d"
-msgstr "Damage: ×%d"
-
 msgid "하나"
 msgstr "One"
-
-msgid "한 번에 부술 수 있다"
-msgstr "Can be broken at once"
 
 msgid "풀림"
 msgstr "Ends"
@@ -2873,10 +2630,6 @@ msgstr "Charcoal"
 msgid "생성"
 msgstr "Creates"
 
-
-msgid "궤적"
-msgstr "Trail"
-
 msgid "{0}이/가 {1}이/가 되었다"
 msgstr "{0} became {1}"
 
@@ -2888,12 +2641,6 @@ msgstr "Fire: turns to {0}"
 
 msgid "식으면: {0}"
 msgstr "Cools to {0}"
-
-msgid "{0}을/를 {1}으로/로 바꾼다."
-msgstr "Turns {0} into {1}."
-
-msgid "멈춘 곳 {2}의 {0}을/를 {1}으로/로 바꾼다."
-msgstr "Turns {0} in the {2} at the stop into {1}."
 
 msgid "당신"
 msgstr "you"
@@ -2932,18 +2679,6 @@ msgstr "Spell: "
 
 msgid "꼬리"
 msgstr "Tails"
-
-msgid "옆 빈 칸"
-msgstr "Free tile next to you"
-
-msgid "%s의 꼬리 수"
-msgstr "%s's tails"
-
-msgid "쓰는 주문"
-msgstr "Casts"
-
-msgid "당신이 마지막에 던진 것 (꼬리 %d개 이하)"
-msgstr "The last you threw (%d tails at most)"
 
 msgid "%s의 "
 msgstr "%s's "
@@ -2987,9 +2722,6 @@ msgstr "Used {0}"
 msgid "{0}을/를 걸었다"
 msgstr "Cast {0}"
 
-msgid "다음 낙하 피해"
-msgstr "Next fall harm"
-
 msgid "다음 낙하 피해: 0"
 msgstr "Next fall harm: 0"
 
@@ -3020,9 +2752,6 @@ msgstr "seized"
 
 msgid "수중"
 msgstr "Aquatic"
-
-msgid "이동: %s"
-msgstr "Moves on: %s"
 
 msgid "끌어당김"
 msgstr "Drags"
@@ -3059,15 +2788,6 @@ msgstr "Pick an example in the codex"
 
 msgid "[ ]"
 msgstr "[ ]"
-
-msgid "%d칸 안의 적, 최대 %d번"
-msgstr "Foes within %d tiles, up to %d times"
-
-msgid "옮겨붙음"
-msgstr "Arcs"
-
-msgid "날아오는 투사체를 피할 수 있다."
-msgstr "It can dodge a projectile coming at it."
 
 msgid "{0}이/가 벽에 부딪혀 피해를 {1} 입었다"
 msgstr "{0} slammed into the wall for {1} damage"
@@ -3113,35 +2833,11 @@ msgstr "Moves erratically"
 msgid "%d번에 1번은 아무 방향으로 움직인다."
 msgstr "One move in %d goes a random way."
 
-msgid "넘을 수 있음: %s"
-msgstr "Crosses: %s"
-
-msgid "밟지 않음: 함정, %s"
-msgstr "Does not step on: plates, %s"
-
-msgid "부딪친 벽의 피해"
-msgstr "Harm to the wall hit"
-
-msgid "남은 칸 수"
-msgstr "tiles left"
-
 msgid "%s %d장"
 msgstr "%s ×%d"
 
-msgid "앞으로 %d×%d칸"
-msgstr "%d×%d tiles ahead"
-
 msgid "구슬 없이는 던질 수 없다"
 msgstr "It cannot be thrown without an orb"
-
-msgid "%d칸 안 무작위 빈 칸"
-msgstr "a random free tile within %d"
-
-msgid "발사 간격"
-msgstr "Firing interval"
-
-msgid "%d방향"
-msgstr "%d directions"
 
 msgctxt "creature"
 msgid "광"
@@ -3152,9 +2848,6 @@ msgstr "You went back to the last save point."
 
 msgid "근접신관"
 msgstr "Proximity fuse"
-
-msgid "터질 때 %s 위의 적: 피해 %d"
-msgstr "Foe on %s when it goes off: damage %d"
 
 msgid "바로 옆 적 피해"
 msgstr "Harm to a foe right beside you"
@@ -3173,9 +2866,6 @@ msgstr "Douses"
 
 msgid "소화."
 msgstr "Douses."
-
-msgid "깔리지 않음: %s"
-msgstr "Does not take: %s"
 
 msgid "불: 폭발"
 msgstr "Fire: explodes"
@@ -3429,20 +3119,8 @@ msgstr "Even a hat wearer is seen."
 msgid "당신의 주문이 날아가는 곳을 수색한다."
 msgstr "It searches where it sees your spell fly."
 
-msgid "당신이 주문을 쏜 곳을 수색한다."
-msgstr "It searches where you cast a spell it sees fly."
-
-msgid "당신이 주문을 쏜 곳으로 쫓아온다."
-msgstr "It hunts you from where you cast a spell it sees fly."
-
-msgid "눈앞에서 둔갑한 당신을 쫓아온다."
-msgstr "It hunts you once it sees you disguise."
-
 msgid "둔갑에 속지 않는다."
 msgstr "A disguise does not fool it."
-
-msgid "추격을 시작할 때 걸어서 %d칸 안의 북을 치러 간다."
-msgstr "Starting to hunt, it goes to beat a drum within %d tiles on foot."
 
 msgid "여우불 소리를 듣고 던진 곳을 수색한다."
 msgstr "Hearing a foxfire, it searches where you threw it."
@@ -3474,23 +3152,11 @@ msgstr "It can smell only scent left within %d s."
 msgid "옆 칸의 꺼진 등불을 다시 켠다."
 msgstr "It relights an unlit lantern beside it."
 
-msgid "적에게 보이는 거리: 제한 없음"
-msgstr "Seen by enemies from: any distance"
-
-msgid "적에게 보이는 거리: %d칸"
-msgstr "Seen by enemies from: %d tiles"
-
-msgid "경계한 적에게 보이는 거리: %d칸"
-msgstr "Seen by alerted enemies from: %d tiles"
-
 msgid "추격을 시작할 때 외친다."
 msgstr "It shouts when it starts to hunt."
 
 msgid "추격 중이 아닌 적이 듣고 당신이 있던 곳을 수색한다."
 msgstr "Enemies that hear it and are not hunting search where you were seen."
-
-msgid "그곳으로 가서 %d번 둘러본 뒤 돌아간다."
-msgstr "It goes there, looks around %d times, then goes back."
 
 msgid "당신을 보거나 당신의 주문에 맞은 적이 쫓아온다."
 msgstr "Enemies that see you or are hit by your spell hunt you."
@@ -3506,12 +3172,6 @@ msgstr "It spreads around walls, as many tiles as its value."
 
 msgid "추격 중이 아닌 적은 소음이 난 곳을 수색한다."
 msgstr "Enemies that are not hunting search where the noise came from."
-
-msgid "당신이 지나간 칸에 남는다."
-msgstr "It stays on the tiles you passed."
-
-msgid "남지 않는 칸: %s"
-msgstr "No scent on: %s"
 
 msgid "모으던 주문이 취소된다."
 msgstr "The spell being charged is cancelled."
@@ -3563,3 +3223,410 @@ msgstr "You move to the tile where it stops."
 
 msgid "맞힌 적과 자리를 바꾼다."
 msgstr "You trade places with the enemy it hits."
+
+msgid "%d번 둘러본 뒤 돌아간다."
+msgstr "It looks around %d times, then goes back."
+
+msgid "%d칸 안에 있는 첫 벽과 그 양옆"
+msgstr "the first wall within %d tiles and the walls beside it"
+
+msgid "%d칸 앞 %s 범위"
+msgstr "the area %d tiles ahead (%s)"
+
+msgid "%d칸 앞 가로 %d칸"
+msgstr "a row %d tiles ahead, %d tiles wide"
+
+msgid "%s 위를 날 수 있다."
+msgstr "It can fly over: %s."
+
+msgid "%s에 피해를 입지 않는다."
+msgstr "Unharmed by: %s."
+
+msgid "%s에는 남지 않는다."
+msgstr "It does not stay on: %s."
+
+msgid "%s에서만 움직인다."
+msgstr "It moves only in: %s."
+
+msgid "{0} 바꾼다."
+msgstr "Turns {0}."
+
+msgid "{0} 부적 한 장마다 {1}칸 더 뛴다."
+msgstr "Leaps {1} tiles farther for each {0} talisman."
+
+msgid "{0} 부적 한 장마다 어둠이 {1}칸 넓어진다."
+msgstr "The dark grows by {1} tiles for each {0} talisman."
+
+msgid "{0} 부채꼴 안의 적에게 구슬을 {1}발 나눠 던진다."
+msgstr "Hurls {1} orbs, spread among the enemies in a {0} fan."
+
+msgid "{0} 부채꼴 안의 적을 나눠 쫓아가는 구슬을 {1}발 던진다."
+msgstr "Hurls {1} homing orbs, spread among the enemies in a {0} fan."
+
+msgid "{0}까지 {1}을/를 쏜다."
+msgstr "Fires a {1} along {0}."
+
+msgid "{0}까지 물줄기를 쏘아 적을 밀쳐내고 불과 등불을 끈다."
+msgstr "Shoots a jet of water along {0}, pushing an enemy back and putting out fires and lanterns."
+
+msgid "{0}방향으로 {1}을/를 하나씩 쏜다."
+msgstr "Hurls one {1} in each of {0} directions."
+
+msgid "{0}에 {1}을/를 쏜다."
+msgstr "Fires a {1} over {0}."
+
+msgid "{0}에 나무벽을 세운다."
+msgstr "Raises a wooden wall in {0}."
+
+msgid "{0}에 불길을 내뿜어 가연성·인화성 칸과 적에게 불을 붙인다."
+msgstr "Breathes flame over {0}, setting enemies and anything that burns alight."
+
+msgid "{0}에 불길을 내뿜어 가연성·인화성 칸에 불을 붙인다."
+msgstr "Breathes flame over {0}, setting anything that burns alight."
+
+msgid "{0}에 비를 내려 적을 묶고 불과 등불을 끈다."
+msgstr "Rains on {0}, rooting enemies and putting out fires and lanterns."
+
+msgid "{0}에 시야를 가리는 뜨거운 증기를 피운다."
+msgstr "Fills {0} with scalding steam that blocks sight."
+
+msgid "{0}에 유탄을 터뜨린다."
+msgstr "Bursts a grenade over {0}."
+
+msgid "{0}으로/로 지울 수 있다."
+msgstr "Washed away by: {0}."
+
+msgid "{0}을/를 {1}발 날린다."
+msgstr "Looses {0} ×{1}."
+
+msgid "{0}을/를 {1}으로/로"
+msgstr "{0} into {1}"
+
+msgid "{0}을/를 밟은 생물은 {1}초 동안 묶인다."
+msgstr "{0} roots whoever steps on it for {1} s."
+
+msgid "{0}을/를 소리 없이 무너뜨린다."
+msgstr "Brings down {0} without a sound."
+
+msgid "{0}을/를 짙은 안개로 뒤덮고 냄새를 지운다."
+msgstr "Covers {0} in thick fog and washes the scent away."
+
+msgid "{0}의 {1}에게 벼락을 내리친다."
+msgstr "Strikes {1} in {0} with lightning."
+
+msgid "{0}의 {1}을/를 얼리고 깊은 물을 얼음으로 바꾼다."
+msgstr "Freezes {1} in {0} and turns deep water to ice."
+
+msgid "{0}의 {1}을/를 잠재운다."
+msgstr "Puts {1} in {0} to sleep."
+
+msgid "{0}의 냄새를 지운다."
+msgstr "Washes the scent out of {0}."
+
+msgid "{0}의 땅과 하늘다리를 무너뜨려 그 위의 적을 추락시킨다."
+msgstr "Collapses the ground and skybridges in {0}, and the enemies on them fall."
+
+msgid "{0}의 땅을 {1}로 뒤덮는다."
+msgstr "Covers the ground in {0} with {1}."
+
+msgid "{0}의 벽을 무너뜨리고 땅을 진흙으로 바꾸며, 적을 묶는다."
+msgstr "Brings down the walls in {0}, turns the ground to mud and roots enemies."
+
+msgid "{0}의 벽을 무너뜨리고 적을 바깥으로 밀쳐내 기절시킨다."
+msgstr "Brings down the walls in {0}, throwing enemies outward and stunning them."
+
+msgid "{0}의 불과 등불을 끄고 땅을 진흙으로 바꾼다."
+msgstr "Puts out the fires and lanterns in {0} and turns the ground to mud."
+
+msgid "{0}의 불과 등불을 모두 끈다."
+msgstr "Puts out every fire and lantern in {0}."
+
+msgid "{0}의 적들을 가까운 순서로 둘씩 싸우게 만든다."
+msgstr "Sets the enemies in {0} to fight each other in pairs, the nearest together."
+
+msgid "{0}의 적을 모두 공격한다. 약점이 있는 적에게는 피해를 {1}배로 준다."
+msgstr "Hurts every enemy in {0}. One that has a weakness takes {1} times the damage."
+
+msgid "{0}의 적을 찌르고 땅에 가시덤불을 키운다."
+msgstr "Pricks the enemies in {0} and grows thorns on the ground."
+
+msgid "{0}의 하늘에 하늘다리를 놓는다."
+msgstr "Lays a skybridge across the sky in {0}."
+
+msgid "{0}이/가 깔리지 않는다."
+msgstr "Never covered by: {0}."
+
+msgid "{0}칸 안의 무작위 빈 칸에 용광로를 세운다."
+msgstr "Sets a furnace on a random free tile within {0} tiles."
+
+msgid "가시덤불을 지나는 생물도 찔린다."
+msgstr "The thorns prick whoever walks through them."
+
+msgid "가연성·인화성 칸과 나무 적, 꺼진 등불에 불을 붙인다."
+msgstr "Lights anything that burns, wooden enemies and dark lanterns."
+
+msgid "가장 가까운 적을 쫓아가는 구슬을 던진다."
+msgstr "Hurls an orb that homes in on the nearest enemy."
+
+msgid "걸을 때 물소리가 난다."
+msgstr "Its steps splash."
+
+msgid "곧게 날아가는 구슬을 던진다."
+msgstr "Hurls an orb that flies straight."
+
+msgid "그 원소가 든 주문에는 피해를 %d배로 입는다."
+msgstr "A spell with that element does %d times the damage."
+
+msgid "금 간 벽을 무너뜨린다."
+msgstr "Brings down cracked walls."
+
+msgid "날아오는 투사체를 피하고, 당신이 주문을 쏜 곳으로 곧장 쫓아온다."
+msgstr "It dodges projectiles and comes straight for the place you cast from."
+
+msgid "날아오는 투사체를 피하고, 당신이 주문을 쏜 곳을 수색한다."
+msgstr "It dodges projectiles and searches the place you cast from."
+
+msgid "냄새는 착지한 칸에만 남는다."
+msgstr "You leave scent only where you land."
+
+msgid "눈앞에서 둔갑한 당신을 알아보고 쫓아온다."
+msgstr "It knows you if you change shape in front of it, and hunts you."
+
+msgid "다음 한 번은 떨어져도 다치지 않는다."
+msgstr "Your next fall does no harm."
+
+msgid "다음에 입는 피해가 %d배가 된다."
+msgstr "The next damage is multiplied by %d."
+
+msgid "당신은 %d칸 앞까지만 볼 수 있다."
+msgstr "You see only %d tiles into it."
+
+msgid "당신의 체력을 {0} 회복하고 {1}의 적을 기절시킨다."
+msgstr "Heals you for {0} and stuns the enemies in {1}."
+
+msgid "당신이 마지막에 던진 주문 중 꼬리 {0}개 이하인 것을 따라 쓴다."
+msgstr "It repeats the last spell you threw that costs {0} tails or fewer."
+
+msgid "당신이 선 칸과 계단으로 가는 길은 무너지지 않는다."
+msgstr "Your own tile and the way to the stairs hold."
+
+msgid "당신이 지나간 칸에 %d초 동안 남는다."
+msgstr "It stays %d s where you have walked."
+
+msgid "덩굴은 {0}을/를 지나지 못한다."
+msgstr "The vines cannot pass: {0}."
+
+msgid "둔갑한 채로 발톱을 휘둘러 기습할 수 있다."
+msgstr "You can claw from the disguise as a sneak attack."
+
+msgid "둘레 {0}칸을 어둠으로 덮는다. 바로 옆의 적에게만 보인다."
+msgstr "Covers {0} tiles around you in dark. Only an enemy next to you can see you."
+
+msgid "땅속으로 덩굴을 뻗어 {0}칸 안에 보이는 가까운 적 {1}명을 묶는다."
+msgstr "Sends vines under the ground to root the nearest visible enemies within {0} tiles, up to {1}."
+
+msgid "땅속으로 덩굴을 뻗어 {0}칸 안에 보이는 적을 모두 묶는다."
+msgstr "Sends vines under the ground to root every visible enemy within {0} tiles."
+
+msgid "땅을 울려 {0}의 적을 기절시킨다."
+msgstr "Shakes the ground, stunning the enemies in {0}."
+
+msgid "마지막으로 처치한 적의 모습으로 둔갑한다."
+msgstr "You take the shape of the last enemy you killed."
+
+msgid "막는 원소가 함께 섞인 주문에는 피해가 늘지 않는다."
+msgstr "One mixed with an element it resists does no extra damage."
+
+msgid "맞은 적에게 달라붙는다."
+msgstr "It clings to the enemy it hits."
+
+msgid "맞은 적을 기절시킨다."
+msgstr "Stuns the enemy it hits."
+
+msgid "맞은 적을 묶는다."
+msgstr "Roots the enemy it hits."
+
+msgid "맞은 적을 밀쳐내고 벽을 한 번에 부순다."
+msgstr "Pushes back the enemy it hits and breaks a wall in one blow."
+
+msgid "맞은 적을 밀쳐낸다."
+msgstr "Pushes back the enemy it hits."
+
+msgid "멈춘 곳 %s 범위"
+msgstr "the %s area where it stops"
+
+msgid "멈춘 곳 {0} 범위의 {1} 바꾼다."
+msgstr "Turns {1} in the {0} area where it stops."
+
+msgid "멈춘 곳 {0} 범위의 불과 등불을 끈다."
+msgstr "Puts out the fires and lanterns in the {0} area where it stops."
+
+msgid "멈춘 곳에 {0}을/를 가로로 {1}칸 세운다."
+msgstr "Raises a {0}, {1} tiles wide, where it stops."
+
+msgid "멈춘 곳에서 %d칸 안에 있는 첫 벽과 그 양옆"
+msgstr "the first wall within %d tiles of where it stops and the walls beside it"
+
+msgid "멈춘 곳에서 폭발해 {0}칸 안의 적에게 피해를 주고 벽에 금을 낸다."
+msgstr "Explodes where it stops, hurting enemies within {0} tiles and cracking walls."
+
+msgid "멈춘 곳에서 폭발해 {0}칸 안의 적에게 피해를 준다."
+msgstr "Explodes where it stops, hurting enemies within {0} tiles."
+
+msgid "멈춘 곳에서 폭발해 주위 {0}칸에 피해를 준다."
+msgstr "Explodes where it stops, hurting the {0} tiles around it."
+
+msgid "모습을 감춘다."
+msgstr "You vanish from sight."
+
+msgid "물에 젖은 북은 소리가 나지 않는다."
+msgstr "A wet drum makes no sound."
+
+msgid "물줄기는 적을 관통한다."
+msgstr "The jet goes through enemies."
+
+msgid "발톱을 쇠처럼 날카롭게 벼린다."
+msgstr "Your claws grow as sharp as iron."
+
+msgid "밝은 칸에 있거나 %d칸 안에 있는 함정만 찾아낼 수 있다."
+msgstr "You can spot only traps on a bright tile or within %d tiles."
+
+msgid "벼락은 {0}칸 안의 다른 적에게 최대 {1}번 옮겨붙는다."
+msgstr "The lightning jumps to another enemy within {0} tiles, up to {1} times."
+
+msgid "벽, 닫힌 문, 등불은 넘지 못한다. 부딪친 벽은 남은 칸 수만큼 피해를 입는다."
+msgstr "Walls, closed doors and lanterns stop you. The wall you hit takes damage for each tile left."
+
+msgid "벽에 금을 낸다."
+msgstr "Cracks walls."
+
+msgid "벽에 닿을 때까지 곧게 날아가는 구슬을 던진다."
+msgstr "Hurls an orb that flies straight until it meets a wall."
+
+msgid "벽을 한 번에 부순다."
+msgstr "Breaks a wall in one blow."
+
+msgid "보이는 적 중 가장 가까운 적을 쫓아간다."
+msgstr "It chases the nearest visible enemy."
+
+msgid "보이는 적에게 가까운 순서로, 쓰러뜨릴 만큼씩 나눠 날아간다."
+msgstr "They split among visible enemies, nearest first, just enough for each to fall."
+
+msgid "분신은 꼬리 {0}개를 지니고 스스로 싸운다."
+msgstr "The double has {0} tails and fights on its own."
+
+msgid "불과 등불을 끈다."
+msgstr "Puts out fires and lanterns."
+
+msgid "불여우로 변한다."
+msgstr "You become a fire fox."
+
+msgid "불은 초당 %d칸씩 번진다."
+msgstr "Fire spreads %d tiles a second."
+
+msgid "불은 초당 %d칸씩, %d%% 확률로 번진다."
+msgstr "Fire spreads %d tiles a second, with a %d%% chance."
+
+msgid "불이 붙어 %d초 동안 맹렬하게 타고 재가 된다."
+msgstr "It burns fiercely for %d s and turns to ash."
+
+msgid "불이 붙어 %d초 동안 타고 재가 된다."
+msgstr "It burns for %d s and turns to ash."
+
+msgid "비가 내린 자리에 안개가 낀다."
+msgstr "Fog settles where the rain fell."
+
+msgid "소음, 흔적, 날아오는 주문을 알아채고 그곳으로 간다."
+msgstr "It notices a noise, a trace or a spell in flight and goes there."
+
+msgid "소음이나 피해에 깨어난다."
+msgstr "Noise or damage wakes it."
+
+msgid "시야"
+msgstr "sight"
+
+msgid "시야만 트여 있으면 아무리 멀어도 적에게 보인다."
+msgstr "Enemies with a clear view see you here from any distance."
+
+msgid "앞으로 {0}칸을 뛰어 {1}, 생물을 넘는다."
+msgstr "You leap {0} tiles ahead, over {1} and creatures."
+
+msgid "앞을 보지 못한다."
+msgstr "It sees nothing."
+
+msgid "앞쪽 %d×%d칸"
+msgstr "the %d×%d tiles ahead"
+
+msgid "앞쪽 %d° 부채꼴 %d칸"
+msgstr "a %d° fan %d tiles long"
+
+msgid "앞쪽 %d칸"
+msgstr "the %d tiles ahead"
+
+msgid "옆 빈 칸에 분신을 불러낸다. 한 층에 {0}명까지 둘 수 있다."
+msgstr "Calls a double onto a free tile next to you. Up to {0} can stand on a floor."
+
+msgid "용광로는 보이는 적에게 {0}초마다 {1}을/를 쏜다."
+msgstr "The furnace hurls {1} at an enemy it sees every {0} s."
+
+msgid "잠들지 않는 적에게는 효과가 없다."
+msgstr "No effect on enemies that never sleep."
+
+msgid "적은 %d칸, 경계한 적은 %d칸 안에 있는 당신만 볼 수 있다."
+msgstr "Enemies see you only within %d tiles, wary ones within %d."
+
+msgid "적을 관통한다."
+msgstr "It goes through enemies."
+
+msgid "적을 기절시킨다."
+msgstr "Stuns enemies."
+
+msgid "적을 모두 관통하고 벽도 한 칸 뚫는다."
+msgstr "It goes through every enemy and one tile of wall."
+
+msgid "적을 묶는다."
+msgstr "Roots enemies."
+
+msgid "적을 밀쳐내고 불과 등불을 끈다."
+msgstr "Pushes enemies back and puts out fires and lanterns."
+
+msgid "젖은 북은 소리가 나지 않는다."
+msgstr "A wet drum makes no sound."
+
+msgid "지나간 가연성·인화성 칸과 맞은 나무 적에게 불을 붙인다."
+msgstr "Lights anything that burns on its way and a wooden enemy it hits."
+
+msgid "지나간 가연성·인화성 칸과 맞은 적에게 불을 붙인다."
+msgstr "Lights anything that burns on its way and the enemy it hits."
+
+msgid "지나간 자리에 {0}을/를 남긴다."
+msgstr "You leave {0} behind you."
+
+msgid "진한 냄새는 %d초 동안 남는다."
+msgstr "A strong scent stays %d s."
+
+msgid "진흙에는 소리 없이 착지한다."
+msgstr "You land on mud without a sound."
+
+msgid "추격 중이던 적은 당신을 놓치고 그 자리를 수색한다."
+msgstr "Enemies hunting you lose you and search where they stand."
+
+msgid "추격을 시작하며 걸어서 %d칸 안에 있는 북을 치러 간다."
+msgstr "As it starts to hunt, it goes to beat a drum within a walk of %d tiles."
+
+msgid "터지면서 {0} 위의 적에게 피해를 {1} 준다."
+msgstr "Its burst does {1} damage to enemies on {0}."
+
+msgid "투사체를 날리지 않고 곧바로 효과를 낸다."
+msgstr "It works at once, with no projectile."
+
+msgid "함정, {0}을/를 밟지 않는다."
+msgstr "It never steps on: traps, {0}."
+
+msgctxt "reached"
+msgid "첫 적"
+msgstr "the first enemy"
+
+msgctxt "reached"
+msgid "적"
+msgstr "the enemies"

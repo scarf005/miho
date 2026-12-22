@@ -440,10 +440,12 @@ func test_a_gun_that_gives_no_light_in_flight_tells_only_its_muzzle_flash() -> v
 	bolt.wisp_name = "번개"
 	for s: Spell in [bolt, Spell.make([FOX, METAL]), Spell.make([FOX, METAL, METAL])]:
 		assert_eq(s.light(Actor.FOX), {})
-		var lines := Info.plain(SpellInfo.spell(s)).split("\n")
+		var lines := Info.plain(SpellInfo.spell(s)).split("\n")[-1].split(Codex.SEP)
 		assert_true(lines.has("발사 빛: 쏜 칸"), str(s.cards))
 		assert_false(lines.has("빛: 없음"), str(s.cards))
-	var cannon := Info.plain(SpellInfo.spell(Spell.make([ORB, METAL]))).split("\n")
+	var cannon := Info.plain(SpellInfo.spell(Spell.make([ORB, METAL]))).split("\n")[-1].split(
+		Codex.SEP
+	)
 	assert_true(cannon.has("발사 빛: 쏜 칸"), "an orb has both")
 	assert_true(cannon.has("빛: %d칸" % Spell.make([ORB, METAL]).light(Actor.FOX).radius))
 

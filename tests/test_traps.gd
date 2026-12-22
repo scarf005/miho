@@ -310,7 +310,7 @@ func test_hovering_a_plate_tells_its_rule_from_the_constants() -> void:
 	)
 	for kind in KINDS:
 		assert_true(text[kind].split("\n").has("함정."), text[kind])
-	assert_has(Glossary.rows()["함정"], "발견: 밝은 칸 또는 %d칸 안" % Traps.REACH)
+	assert_string_contains(Glossary.rows()["함정"][0], "%d칸 안에 있는 함정만" % Traps.REACH)
 
 
 func _hover(w: World, kind: int) -> Array:

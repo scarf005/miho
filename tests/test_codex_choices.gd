@@ -245,9 +245,9 @@ func test_the_leap_tells_the_stage_picked() -> void:
 	m.menu.codex.select(list.find_custom(func(e): return e.name == Cards.NAME[Cards.VAULT]))
 	m.term.panel = m.menu.panel()
 	var far := Spell.make(Cards.recipe(Cards.VAULT)).leap()
-	assert_string_contains(_aside(m), "곧게 %d칸" % far)
+	assert_string_contains(_aside(m), "앞으로 %d칸을 뛰어" % far)
 	_press(m, KEY_BRACKETRIGHT)
-	assert_string_contains(_aside(m), "곧게 %d칸" % (far + Spell.LEAP_PER_WOOD))
+	assert_string_contains(_aside(m), "앞으로 %d칸을 뛰어" % (far + Spell.LEAP_PER_WOOD))
 
 
 func test_the_elixir_is_one_entry_that_tells_what_it_does_when_carried() -> void:

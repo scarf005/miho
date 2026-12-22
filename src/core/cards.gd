@@ -106,8 +106,8 @@ const TALISMAN_GLYPH := {
 ## 쇠발톱 and 사령술 go on Miho (Guise) and 분신 next to her (Bunsin): none is ever
 ## sprayed, and a projectile that carries it does nothing with it. 도약 has none.
 ## sound: its spray, and what a projectile carries on top of its own (Sfx).
-## told: what it does where it reaches, for the hover (SpellInfo.compound): [label, value]
-## or [label, format, what fills it]. One whose lines are built in code has a case there.
+## told: its numbers for the hover (CompoundInfo.numbers): [label, value] or [label, format,
+## what fills it]. What it does there is a sentence (CompoundInfo.acts).
 ## nature: the elements a 3단 or more counts as against a creature's weakness and
 ## absorption, in 오행 order; a pair counts as both of its own.
 ## lobbed: it goes only with an orb (Forge.needs_orb).
@@ -124,7 +124,6 @@ const COMPOUND := {
 		sound = &"flame",
 		told =
 		[
-			["불", "가연성·인화성 칸"],
 			["번질 확률", "%d%%", roundi(Terrain.WILD_SPREAD * 100)],
 			["불붙음", "%d초", Status.ALIGHT],
 			["초당 피해", "%d", World.FIRE_DAMAGE],
@@ -167,8 +166,6 @@ const COMPOUND := {
 		told =
 		[
 			["묶임", "%d초", Compounds.RAIN],
-			["꺼짐", "불, 등불"],
-			["맞은 북", "젖음"],
 			["젖음", "%d초", Status.WET],
 		],
 	},
@@ -187,7 +184,6 @@ const COMPOUND := {
 		sound = &"thorn",
 		told =
 		[
-			["생성", Tiles.ROWS[World.THORNS].name],
 			["피해", "%d", Compounds.THORN],
 			["지날 때 피해", "%d", Compounds.THORN],
 		],
@@ -198,7 +194,6 @@ const COMPOUND := {
 		made = [WOOD, EARTH],
 		shape = [Spray.CLEAVE, 3],
 		sound = &"rumble",
-		told = [["무너짐", "벽"]],
 	},
 	&"mud":
 	{
@@ -206,13 +201,7 @@ const COMPOUND := {
 		made = [EARTH, WATER],
 		shape = [Spray.BURST, 2, 1],
 		sound = &"splash",
-		told =
-		[
-			["꺼짐", "불, 등불"],
-			["땅", Tiles.ROWS[World.MUD].name],
-			["밟으면", "묶임 %d초", Compounds.MUD],
-			["젖음", "%d초", Status.WET],
-		],
+		told = [["젖음", "%d초", Status.WET]],
 	},
 	&"furnace":
 	{
@@ -229,6 +218,7 @@ const COMPOUND := {
 		made = [WOOD, EARTH, WATER],
 		shape = [Spray.BREACH, 3, 2],
 		sound = &"splash",
+		told = [["묶임", "%d초", Compounds.SWAMP], ["젖음", "%d초", Status.WET]],
 		nature = [WATER, EARTH],
 	},
 	&"hypnosis":
@@ -237,7 +227,6 @@ const COMPOUND := {
 		made = [WATER, FIRE, METAL],
 		shape = [Spray.LINE, 5],
 		sound = &"hiss",
-		told = [["잠듦", "맞은 적"], ["면역", Info.NO_SLEEP]],
 		calm = true,
 	},
 	&"talon":
@@ -286,13 +275,6 @@ const COMPOUND := {
 		made = [WOOD, EARTH, WATER, FIRE],
 		shape = [Spray.BURST, 3, 1],
 		sound = &"rumble",
-		told =
-		[
-			["땅", Tiles.ROWS[World.SKY].name],
-			[Tiles.ROWS[World.BRIDGE].name, Tiles.ROWS[World.SKY].name],
-			["그 칸의 적", "추락"],
-			["꺼지지 않는 칸", "당신이 선 칸, 계단으로 가는 길이 끊기는 칸"],
-		],
 		nature = [EARTH],
 	},
 	&"newmoon":
@@ -301,7 +283,6 @@ const COMPOUND := {
 		made = [EARTH, WATER, FIRE, METAL],
 		shape = [Spray.AROUND, 8],
 		sound = &"rumble",
-		told = [["꺼짐", "불, 등불"]],
 		calm = true,
 	},
 	&"discord":
@@ -310,7 +291,7 @@ const COMPOUND := {
 		made = [WATER, FIRE, METAL, WOOD],
 		shape = [Spray.SIGHT, 0],
 		sound = &"charge",
-		told = [["싸움", "가까운 적끼리 둘씩"], ["시간", "%d초", Mind.GRUDGE_ROUNDS]],
+		told = [["시간", "%d초", Mind.GRUDGE_ROUNDS]],
 		calm = true,
 	},
 	&"thunder":
@@ -323,7 +304,6 @@ const COMPOUND := {
 		[
 			["피해", "%d", Compounds.THUNDER],
 			["기절", "%d초", Compounds.THUNDER_STUN],
-			["옮겨붙음", "%d칸 안의 적, 최대 %d번", [Compounds.ARC_REACH, Compounds.ARCS]],
 		],
 		electric = true,
 		boom = true,
@@ -334,7 +314,6 @@ const COMPOUND := {
 		made = [METAL, WOOD, EARTH, WATER],
 		shape = [Spray.AROUND, 6],
 		sound = &"hiss",
-		told = [["추격 중인 적", "제자리 수색"], ["지워짐", "냄새"]],
 		calm = true,
 	},
 	BUNSIN:
@@ -357,7 +336,7 @@ const COMPOUND := {
 		made = [EARTH, METAL, WATER, WOOD, FIRE],
 		shape = [Spray.SIGHT, 0, true],
 		sound = &"card",
-		told = [["체력", "+%d", World.HEAL], ["기절", "%d초", Compounds.SAMSARA_STUN]],
+		told = [["기절", "%d초", Compounds.SAMSARA_STUN]],
 	},
 	CONQUEST:
 	{
@@ -368,7 +347,6 @@ const COMPOUND := {
 		told =
 		[
 			["피해", "%d", Compounds.CONQUEST_HARM],
-			["약점인 적 피해", "%d", Elements.WEAK * Compounds.CONQUEST_HARM],
 		],
 		nature = ELEMENTS,
 		boom = true,
@@ -381,8 +359,7 @@ const COMPOUND := {
 		sound = &"thunder",
 		told =
 		[
-			["무너짐", "벽"],
-			["밀침", "%d칸, 바깥으로", Compounds.DRAGON_PUSH],
+			["밀침", "%d칸", Compounds.DRAGON_PUSH],
 			["기절", "%d초", Compounds.DRAGON_STUN],
 		],
 		nature = [EARTH],

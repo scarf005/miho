@@ -84,6 +84,7 @@ static func status_facts(key: StringName) -> Array:
 	var lines: Array = [Lang.t("시간: %d초") % time[key]]
 	if key == &"frozen":
 		lines.append(Lang.t("젖은 적 시간: %d초") % (Status.FROZEN_WET * Compounds.FROST))
+		lines.append("움직일 수 없다.")
 	lines.append_array(SpellInfo.status_does(key))
 	return [[[Lang.t(Status.NAME[key]), Palette.STATUS[key][1]]]] + _tags(lines)
 
