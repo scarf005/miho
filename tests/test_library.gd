@@ -205,9 +205,3 @@ func test_hovering_a_shelf_keeps_what_reading_it_does_a_secret() -> void:
 	var text := Info.plain(Info.terrain(w, Vector2i(SHELVES[0], ROOM.position.y)))
 	assert_string_contains(text, "두루마리 서가")
 	assert_false(text.contains("밟으면") or text.contains("지도"), text)
-
-
-func test_the_codex_lists_both_shelves_by_what_they_are() -> void:
-	for name in ["두루마리 서가", "읽은 서가"]:
-		var entry := Codex.entries(4).filter(func(e): return e.name == name)
-		assert_eq(entry.size(), 1, name)

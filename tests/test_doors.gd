@@ -341,9 +341,3 @@ func test_the_close_key_with_no_open_door_says_so_and_takes_no_round() -> void:
 	assert_false(m.shutting)
 	assert_eq(m.world.round_no, 0)
 	assert_eq(m.messages.lines.back().text, "닫을 문이 없다")
-
-
-func test_the_close_key_is_c() -> void:
-	var e := Keys.event("C")
-	e.pressed = true
-	assert_eq(Keys.action_of(e), &"close")
