@@ -1,12 +1,13 @@
 extends SceneTree
-## Holds the text of the game to one result across a change of how it is built. It prints one
-## line per group, `<language>.<group> <sha256>`, and a last line `all <sha256>`, in every
-## language of Lang.NAMES: SpellInfo.spell of every spell the talismans queue (1 to 3 cards in
-## every order, 4 and 5 as a set), SpellInfo.combo of each compound, every tab and rank of the 도감, the
-## glossary, and Info of every tile kind and every creature kind, the creature hover in every
-## state that text_oracle_cases.gd sets (resting, searching, held, burning, in or out of sight),
-## and the log lines of every kind of event. Lines are hashed with their colours. A group that
-## differs shows by its name. docs/plan-ecs.md describes tools/oracle.gd, its sibling.
+## Holds the text of the game to one result across a change of how it is built. It prints
+## one line per group, `<language>.<group> <sha256>`, and a last line `all <sha256>`, in
+## every language of Lang.NAMES: SpellInfo.spell of every spell the talismans queue (1 to 3
+## cards in every order, 4 and 5 as a set), SpellInfo.combo of each compound, every tab and
+## rank of the 도감, the glossary, and Info of every tile kind and every creature kind, the
+## creature hover in every state that text_oracle_cases.gd sets (resting, searching, held,
+## burning, in or out of sight), and the log lines of every kind of event. Lines are hashed
+## with their colours. A group that differs shows by its name. docs/plan-ecs.md describes
+## tools/oracle.gd, its sibling.
 ## godot --headless --path . -s tools/text_oracle.gd -- [--record]
 ## --record also writes tools/text_oracle.expected.
 
