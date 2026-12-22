@@ -2,7 +2,7 @@ extends SceneTree
 ## Holds the text of the game to one result across a change of how it is built. It prints one
 ## line per group, `<language>.<group> <sha256>`, and a last line `all <sha256>`, in every
 ## language of Lang.NAMES: SpellInfo.spell of every spell the talismans queue (1 to 3 cards in
-## every order, 4 and 5 as a set), SpellInfo.compound, every tab and rank of the 도감, the
+## every order, 4 and 5 as a set), SpellInfo.combo of each compound, every tab and rank of the 도감, the
 ## glossary, and Info of every tile kind and every creature kind, the creature hover in every
 ## state that text_oracle_cases.gd sets (resting, searching, held, burning, in or out of sight),
 ## and the log lines of every kind of event. Lines are hashed with their colours. A group that
@@ -51,11 +51,7 @@ func _language(code: StringName) -> void:
 		return
 	for n in range(1, Spell.MAX_SLOTS + 1):
 		_group(code, "spell%d" % n, _picks(n, n > ORDERED).map(_spell_of))
-	_group(
-		code,
-		"compound",
-		Cards.compounds().map(func(c): return [c, SpellInfo.compound(c), SpellInfo.combo(c)])
-	)
+	_group(code, "compound", Cards.compounds().map(func(c): return [c, SpellInfo.combo(c)]))
 	for tab in Codex.TABS.size():
 		for rank in range(1, Bestiary.RANKS + 1):
 			_group(code, "codex%d.%d" % [tab, rank], Codex.entries(tab, rank).map(_entry))

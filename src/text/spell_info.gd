@@ -506,11 +506,6 @@ static func _does(c: StringName, where := _area(c), first := false) -> Array:
 	return lines + _lines(CompoundInfo.numbers(c), Palette.card(c))
 
 
-## What compound `c` does alone (tools/text_oracle.gd).
-static func compound(c: StringName) -> Array:
-	return _does(c, _area(c), _first_only(c))
-
-
 ## What a 비격진 does where it ends.
 static func _mortar(s: Spell) -> Array:
 	return [
