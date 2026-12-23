@@ -34,7 +34,7 @@ static func draw(w: World) -> Dictionary:
 		return plan
 	join(w, blocks, plan.links)
 	var doors := (w.rooms.size() - blocks.size()) / 2
-	plan.sealed = FloorGen._loops(w, FloorGen._doorways(w, []), plan.links, doors)
+	plan.sealed = Carve.loops(w, Carve.doorways(w, []), plan.links, doors)
 	if not Skeletons.planks(w).is_empty():
 		plan.goal = Skeletons.far_ends(w)
 	return plan
@@ -73,19 +73,19 @@ static func _pavilion(w: World, stretch: Rect2i) -> Rect2i:
 	)
 	var block := Rect2i(at, size)
 	var none: Array[Rect2i] = []
-	FloorGen._fill(w, block, World.WALL)
-	FloorGen._fill(w, block.grow(-1), World.FLOOR)
-	FloorGen._split(w, block.grow(-1), none, false, ROOM_MOST)
+	Carve.fill(w, block, World.WALL)
+	Carve.fill(w, block.grow(-1), World.FLOOR)
+	Carve.split(w, block.grow(-1), none, false, ROOM_MOST)
 	return block
 
 
 ## Bridges between `blocks`: first where no walk joins the two ends yet, then where the
-## walk round is at least FloorGen.APART (each joins `links`). Some then turn to planks.
+## walk round is at least Carve.APART (each joins `links`). Some then turn to planks.
 static func join(w: World, blocks: Array[Rect2i], links: Array) -> void:
 	# In Rust. A way can be laid from room floor through a plain stretch of wall to room
 	# floor, over sky with sky on both sides, so that no bridge runs beside another.
 	var made := Native.join(
-		blocks, w.tiles, Tiles.walk, w.secrets.keys(), w.rng, _bridge_kinds, FloorGen.APART, Grid.W
+		blocks, w.tiles, Tiles.walk, w.secrets.keys(), w.rng, _bridge_kinds, Carve.APART, Grid.W
 	)
 	w.tiles = made[0]
 	var flat: PackedInt32Array = made[1]

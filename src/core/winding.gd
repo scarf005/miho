@@ -30,9 +30,9 @@ static func draw(w: World) -> Dictionary:
 		if i > 0:
 			parts.append(_cell(hall[i - 1], origin).merge(_cell(hall[i], origin)))
 	for r: Rect2i in spaces + parts:
-		FloorGen._fill(w, r.grow(1), World.WALL)
+		Carve.fill(w, r.grow(1), World.WALL)
 	for r: Rect2i in spaces + parts:
-		FloorGen._fill(w, r, World.FLOOR)
+		Carve.fill(w, r, World.FLOOR)
 	w.rooms.assign(spaces)
 	var home := FloorGen.room_at(w, _cell(path[0], origin).position)
 	var goal := FloorGen.room_at(w, _cell(path[-1], origin).position)

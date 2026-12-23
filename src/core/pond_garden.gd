@@ -36,15 +36,15 @@ static func draw(w: World, clumps := CLUMPS, lays := 1) -> Dictionary:
 	var tall := Grid.H - north - w.rng.randi_range(1, MARGIN.y)
 	var area := Rect2i(west, north, wide, tall)
 	var inside := area.grow(-1)
-	FloorGen._fill(w, area, World.WALL)
-	FloorGen._fill(w, inside, World.FLOOR)
+	Carve.fill(w, area, World.WALL)
+	Carve.fill(w, inside, World.FLOOR)
 	var none: Array[Rect2i] = []
-	FloorGen._split(w, inside, none)
+	Carve.split(w, inside, none)
 	var houses := _houses(w)
 	_raze(w, inside, houses)
 	_fray(w, area, houses)
 	w.rooms = _clipped(w, houses)
-	var plan := {spots = [], links = [], goal = Rect2i(), sealed = FloorGen._doorways(w, [])}
+	var plan := {spots = [], links = [], goal = Rect2i(), sealed = Carve.doorways(w, [])}
 	for i in lays:
 		_clumps(w, inside, houses, clumps)
 	_pillars(w, inside, houses)
@@ -145,7 +145,7 @@ static func _clipped(w: World, houses: Array[Rect2i]) -> Array[Rect2i]:
 	var out: Array[Rect2i] = []
 	for r in w.rooms:
 		var plot: Rect2i = r if houses.has(r) else _clip(w, r)
-		if mini(plot.size.x, plot.size.y) >= FloorGen.ROOM_LEAST:
+		if mini(plot.size.x, plot.size.y) >= Carve.ROOM_LEAST:
 			out.append(plot)
 	return out
 
@@ -183,7 +183,7 @@ static func _lies(w: World, p: Vector2i, houses: Array[Rect2i]) -> bool:
 	if w.tile(p) != World.FLOOR or houses.any(func(h): return h.grow(2).has_point(p)):
 		return false
 	var room := FloorGen.room_at(w, p)
-	return not room.has_area() or Grid.cheb(p, FloorGen._centre(room)) > 1
+	return not room.has_area() or Grid.cheb(p, Carve.centre(room)) > 1
 
 
 ## Cellular noise over `area`: {tile: true} for each solid one.

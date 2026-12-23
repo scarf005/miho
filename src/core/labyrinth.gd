@@ -93,17 +93,17 @@ static func draw(w: World, concept := &"") -> Dictionary:
 	var hall_x := area.end.x + gap if on_west else 1
 	var hall_end := Grid.W - 1 if on_west else area.position.x - gap
 	var hall := Rect2i(hall_x, 1, hall_end - hall_x, Grid.H - 2)
-	FloorGen._fill(w, area, World.PILLAR)
+	Carve.fill(w, area, World.PILLAR)
 	var maze := _maze(w, area, concept)
 	var galleries: Array[Rect2i] = []
-	FloorGen._fill(w, hall, World.WALL)
-	FloorGen._fill(w, hall.grow(-1), World.FLOOR)
-	FloorGen._split(w, hall.grow(-1), galleries, w.rng.randf() < FloorGen.GALLERIES, ROOM_MOST)
+	Carve.fill(w, hall, World.WALL)
+	Carve.fill(w, hall.grow(-1), World.FLOOR)
+	Carve.split(w, hall.grow(-1), galleries, w.rng.randf() < FloorGen.GALLERIES, ROOM_MOST)
 	var plan := {spots = [], links = [], goal = Rect2i(), maze = maze}
-	plan.sealed = FloorGen._loops(w, FloorGen._doorways(w, galleries), plan.links)
+	plan.sealed = Carve.loops(w, Carve.doorways(w, galleries), plan.links)
 	var home: Rect2i = w.rooms[w.rng.randi_range(0, w.rooms.size() - 1)]
 	Skeletons._first(w, home)
-	plan.goal = FloorGen._farthest(w, FloorGen._centre(home))
+	plan.goal = FloorGen.farthest(w, Carve.centre(home))
 	var door := _door(w, area, hall, on_west, galleries)
 	w.sites.append({kind = &"labyrinth", at = door, area = area, island = maze.island})
 	maze.door = door
@@ -142,11 +142,11 @@ static func _door(
 	if rows.is_empty():
 		return Vector2i(-1, -1)
 	var y: int = rows[w.rng.randi_range(0, rows.size() - 1)]
-	FloorGen._bridge(w, west, east, y)
+	Carve.bridge(w, west, east, y)
 	var door := Vector2i(west.end.x - 1 if on_west else east.position.x, y)
 	var mouth := Vector2i(east.position.x if on_west else west.end.x - 1, y)
-	FloorGen._doorway(w, mouth)
-	FloorGen._doorway(w, door)
+	Carve.doorway(w, mouth)
+	Carve.doorway(w, door)
 	if w.rng.randf() < 0.5:
 		w.tiles[Grid.index(door)] = World.WALL
 		w.secrets[door] = true
@@ -189,10 +189,10 @@ static func _maze(w: World, area: Rect2i, concept: StringName) -> Dictionary:
 		BAMBOO, CELLS:
 			_loops(w.rng, links)
 	for c: Vector2i in links:
-		FloorGen._fill(w, _tiles_of(m, c), World.FLOOR)
+		Carve.fill(w, _tiles_of(m, c), World.FLOOR)
 		if concept != CELLS:
 			for n: Vector2i in links[c]:
-				FloorGen._fill(w, _tiles_of(m, c).merge(_tiles_of(m, n)), World.FLOOR)
+				Carve.fill(w, _tiles_of(m, c).merge(_tiles_of(m, n)), World.FLOOR)
 	match concept:
 		ORTHODOX:
 			_patches(w, m)
@@ -275,10 +275,10 @@ static func _island(w: World, m: Dictionary, block: Rect2i) -> void:
 	var at: Vector2i = m.area.position + block.position * m.step
 	var outer := Rect2i(at, block.size * m.step + Vector2i.ONE)
 	var ring := outer.grow(-1)
-	FloorGen._fill(w, ring, World.WALL)
-	FloorGen._fill(w, ring.grow(-1), World.SKY)
+	Carve.fill(w, ring, World.WALL)
+	Carve.fill(w, ring.grow(-1), World.SKY)
 	var land := ring.grow(-ISLAND_IN)
-	FloorGen._fill(w, land, World.FLOOR)
+	Carve.fill(w, land, World.FLOOR)
 	m.island = land
 	_windows(w, ring)
 	var lamps := [
@@ -291,7 +291,7 @@ static func _island(w: World, m: Dictionary, block: Rect2i) -> void:
 	var mouth: Vector2i = way[0]
 	var side: Vector2i = way[1]
 	w.tiles[Grid.index(mouth)] = World.FLOOR
-	FloorGen._doorway(w, mouth - side)
+	Carve.doorway(w, mouth - side)
 	var p := mouth - side * 2
 	while not land.has_point(p):
 		w.tiles[Grid.index(p)] = World.BOARD_ROTTEN
@@ -479,7 +479,7 @@ static func settle(w: World, plan: Dictionary) -> void:
 	)
 	FloorGen.shuffle(w.rng, open)
 	for p: Vector2i in open.slice(0, w.rng.randi_range(GUARDS.x, GUARDS.y)):
-		FloorGen._arrive(w, kind, p)
+		FloorGen.arrive(w, kind, p)
 
 
 ## Where a patrol of the maze heads next: a random floor tile off its island.

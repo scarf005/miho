@@ -116,7 +116,7 @@ func test_every_storey_has_rooms_a_wall_apart_and_the_start_in_the_first() -> vo
 			assert_gte(w.rooms.size() + w.sites.size(), FloorGen.MIN_ROOMS - 1, _label(w, kind))
 			var faults := []
 			for a in w.rooms:
-				if mini(a.size.x, a.size.y) < FloorGen.ROOM_LEAST:
+				if mini(a.size.x, a.size.y) < Carve.ROOM_LEAST:
 					faults.append(a)
 				for b in w.rooms:
 					if a != b and a.grow(1).intersects(b):
@@ -224,13 +224,13 @@ func test_every_link_a_storey_cut_joined_two_places_far_apart() -> void:
 						Skeletons.ASKEW
 					]
 				):
-					assert_lte(doors.size(), FloorGen.LOOPS, _label(w, kind))
+					assert_lte(doors.size(), Carve.LOOPS, _label(w, kind))
 				var open := Masks.floor_of(w)
 				for k in range(links.size() - 1, -1, -1):
 					open[Grid.index(links[k].at)] = 0
 					var dist: int = Grid.search(links[k].a, open).dist[Grid.index(links[k].b)]
 					if dist >= 0:
-						assert_gte(dist, FloorGen.APART, "%s %s" % [_label(w, kind), links[k]])
+						assert_gte(dist, Carve.APART, "%s %s" % [_label(w, kind), links[k]])
 		if (
 			kind
 			not in [

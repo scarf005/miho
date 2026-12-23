@@ -32,11 +32,11 @@ static func draw(w: World) -> Dictionary:
 	if north:
 		goal.position.y = mid.position.y
 		nave.position.y = goal.end.y + 1
-	FloorGen._fill(w, Rect2i(wall, top, half + 1, bottom - top + 1), World.WALL)
-	FloorGen._fill(w, nave, World.FLOOR)
-	FloorGen._fill(w, goal, World.FLOOR)
+	Carve.fill(w, Rect2i(wall, top, half + 1, bottom - top + 1), World.WALL)
+	Carve.fill(w, nave, World.FLOOR)
+	Carve.fill(w, goal, World.FLOOR)
 	var plan := {spots = [], links = [], goal = Rect2i()}
-	var left := FloorGen._doorways(w, [nave])
+	var left := Carve.doorways(w, [nave])
 	_side_door(w, goal)
 	FloorGen.shuffle(w.rng, left)
 	var open := Masks.floor_of(w)
@@ -49,13 +49,13 @@ static func draw(w: World) -> Dictionary:
 		var rooms := FloorGen.room_at(w, p - d).has_area() and FloorGen.room_at(w, p + d).has_area()
 		if (
 			rooms
-			and FloorGen._walled(w, p, d)
+			and Carve.walled(w, p, d)
 			and Grid.distance(p - d, open, p + d) >= FloorGen.SHORTCUT
 		):
-			FloorGen._doorway(w, p)
+			Carve.doorway(w, p)
 			hidden.append(p)
 	left = left.filter(func(s): return not hidden.has(s[0]))
-	FloorGen._loops(w, left, [])
+	Carve.loops(w, left, [])
 	_turn_over(w)
 	for p: Vector2i in hidden:
 		var east := _mirror(p)
@@ -80,9 +80,9 @@ static func _wing(w: World, wall: int, top: int, bottom: int) -> void:
 			tall = bottom - y
 		var x := w.rng.randi_range(STEP.x, STEP.y)
 		var r := Rect2i(x, y, wall - x + 1, tall + 1)
-		FloorGen._fill(w, r, World.WALL)
-		FloorGen._fill(w, r.grow(-1), World.FLOOR)
-		FloorGen._split(w, r.grow(-1), none)
+		Carve.fill(w, r, World.WALL)
+		Carve.fill(w, r.grow(-1), World.FLOOR)
+		Carve.split(w, r.grow(-1), none)
 		y += tall
 
 
@@ -109,7 +109,7 @@ static func _mirror(p: Vector2i) -> Vector2i:
 ## A door of two tiles in the middle of the wall between `goal` and `nave`.
 static func _double_door(w: World, goal: Rect2i, nave: Rect2i, north: bool) -> void:
 	var y := goal.end.y if north else nave.end.y
-	FloorGen._doorway(w, Vector2i(Grid.W / 2 - 1, y))
+	Carve.doorway(w, Vector2i(Grid.W / 2 - 1, y))
 	w.tiles[Grid.index(Vector2i(Grid.W / 2, y))] = w.tiles[Grid.index(Vector2i(Grid.W / 2 - 1, y))]
 
 

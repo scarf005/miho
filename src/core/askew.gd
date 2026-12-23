@@ -48,7 +48,7 @@ static func draw(w: World) -> Dictionary:
 			break
 		_attach(w, parts, doors, mains)
 	for p in doors:
-		FloorGen._doorway(w, p)
+		Carve.doorway(w, p)
 	w.rooms.assign(mains)
 	var plan := {spots = [], links = [], goal = Rect2i()}
 	_hide_doors(w, plan.links)
@@ -60,7 +60,7 @@ static func draw(w: World) -> Dictionary:
 
 
 ## The storey's hidden doors at the mouths of straight ways, between floors that walk at least
-## FloorGen.APART apart. The first room is picked after, by none of them: it would show one.
+## Carve.APART apart. The first room is picked after, by none of them: it would show one.
 static func _hide_doors(w: World, links: Array) -> void:
 	var open := Masks.floor_of(w)
 	for g: Array in _gaps(w):
@@ -71,8 +71,8 @@ static func _hide_doors(w: World, links: Array) -> void:
 			return
 		if (
 			_gap(w, from, d) == g[2]
-			and FloorGen._walled(w, door, d)
-			and Grid.distance(from, open, from + d * (g[2] + 1)) >= FloorGen.APART
+			and Carve.walled(w, door, d)
+			and Grid.distance(from, open, from + d * (g[2] + 1)) >= Carve.APART
 		):
 			_way(w, from, d, g[2], links)
 			w.tiles[Grid.index(door)] = World.WALL
@@ -81,7 +81,7 @@ static func _hide_doors(w: World, links: Array) -> void:
 
 
 ## Up to LOOPS straight ways, up to GAP tiles long, across a wall or the sky between floors
-## that walk at least FloorGen.APART apart (Brogue addLoops): the rooms stand as a tree until
+## that walk at least Carve.APART apart (Brogue addLoops): the rooms stand as a tree until
 ## these open. Each joins `links`.
 static func _loops(w: World, links: Array) -> void:
 	var open := Masks.floor_of(w)
@@ -92,7 +92,7 @@ static func _loops(w: World, links: Array) -> void:
 		var to: Vector2i = from + d * (g[2] + 1)
 		if cut >= LOOPS:
 			return
-		if _gap(w, from, d) == g[2] and Grid.distance(from, open, to) >= FloorGen.APART:
+		if _gap(w, from, d) == g[2] and Grid.distance(from, open, to) >= Carve.APART:
 			_way(w, from, d, g[2], links)
 			open = Masks.floor_of(w)
 			cut += 1
@@ -124,9 +124,9 @@ static func _way(w: World, p: Vector2i, d: Vector2i, long: int, links: Array) ->
 		for s: Vector2i in [at + side, at - side]:
 			if w.tile(s) == World.SKY:
 				w.tiles[Grid.index(s)] = World.WALL
-	FloorGen._doorway(w, p + d)
+	Carve.doorway(w, p + d)
 	if long > 1:
-		FloorGen._doorway(w, p + d * long)
+		Carve.doorway(w, p + d * long)
 	links.append({at = p + d, a = p, b = p + d * (long + 1)})
 
 
@@ -182,9 +182,9 @@ static func _clear(w: World, r: Rect2i) -> bool:
 ## Draws `rects` as one space with its walls, and adds them to `parts`.
 static func _stand(w: World, rects: Array[Rect2i], parts: Array[Rect2i]) -> void:
 	for r in rects:
-		FloorGen._fill(w, r.grow(1), World.WALL)
+		Carve.fill(w, r.grow(1), World.WALL)
 	for r in rects:
-		FloorGen._fill(w, r, World.FLOOR)
+		Carve.fill(w, r, World.FLOOR)
 	parts.append_array(rects)
 
 
@@ -224,7 +224,7 @@ static func _shape(rng: RandomNumberGenerator) -> Dictionary:
 			rects = [Rect2i(0, 0, rng.randi_range(4, 11), rng.randi_range(3, 7))]
 	var main := rects[0]
 	for r in rects:
-		if mini(r.size.x, r.size.y) >= FloorGen.ROOM_LEAST and r.get_area() > main.get_area():
+		if mini(r.size.x, r.size.y) >= Carve.ROOM_LEAST and r.get_area() > main.get_area():
 			main = r
 	return {rects = rects, main = main}
 

@@ -28,28 +28,28 @@ static func draw(w: World) -> Dictionary:
 	var hall := Rect2i(west, north, wide, tall)
 	var galleries := raise(w, hall)
 	var plan := {spots = [], links = [], goal = Rect2i()}
-	plan.sealed = _loop(w, FloorGen._doorways(w, galleries), plan.links)
+	plan.sealed = _loop(w, Carve.doorways(w, galleries), plan.links)
 	tear(w, hall)
 	plan.goal = Skeletons.far_ends(w)
 	return plan
 
 
-## Far doorways (FloorGen._loops) on `spots` until none is left to open: what makes
+## Far doorways (Carve.loops) on `spots` until none is left to open: what makes
 ## two routes through one building. Returns the spots left.
 static func _loop(w: World, spots: Array, links: Array) -> Array:
 	var cut := -1
 	while cut != links.size():
 		cut = links.size()
-		spots = FloorGen._loops(w, spots, links)
+		spots = Carve.loops(w, spots, links)
 	return spots
 
 
 ## The building at `hall`, cut into rooms; returns its galleries.
 static func raise(w: World, hall: Rect2i) -> Array[Rect2i]:
 	var galleries: Array[Rect2i] = []
-	FloorGen._fill(w, hall, World.WALL)
-	FloorGen._fill(w, hall.grow(-1), World.FLOOR)
-	FloorGen._split(w, hall.grow(-1), galleries, w.rng.randf() < FloorGen.GALLERIES, ROOM_MOST)
+	Carve.fill(w, hall, World.WALL)
+	Carve.fill(w, hall.grow(-1), World.FLOOR)
+	Carve.split(w, hall.grow(-1), galleries, w.rng.randf() < FloorGen.GALLERIES, ROOM_MOST)
 	return galleries
 
 
