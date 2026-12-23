@@ -36,6 +36,20 @@ rust:
     # A new file in place of the old one, so a Godot that has the old one loaded keeps it whole.
     cmp -s "$from" "$to" || { cp "$from" "$to.tmp" && mv -f "$to.tmp" "$to"; }
 
+# Check the format of the Rust extension, lint it and run its own tests. The checkouts share the
+# target dir (`just rust`), so the crate is built again each time.
+rust-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export CARGO_TARGET_DIR={{ quote(cargo_target / "check") }}
+    mkdir -p "$CARGO_TARGET_DIR"
+    exec 9>"$CARGO_TARGET_DIR/.miho-lock"
+    flock 9
+    cargo fmt --check --manifest-path rust/Cargo.toml
+    cargo clean --quiet -p miho_native --manifest-path rust/Cargo.toml
+    cargo clippy --quiet --all-targets --manifest-path rust/Cargo.toml -- -D warnings
+    cargo test --quiet --manifest-path rust/Cargo.toml
+
 # Build the Rust extension for the web, as an Emscripten side module.
 rust-web:
     #!/usr/bin/env bash
@@ -200,8 +214,8 @@ mcp: rust import
 strings:
     rg -o --no-filename '"[^"]*[가-힣][^"]*"' src | sort -u
 
-# Format and lint GDScript, and check the members used on project classes.
-lint: types
+# Format and lint GDScript and Rust, run the Rust tests, and check the members used on project classes.
+lint: types rust-check
     gdformat --check src tests tools
     gdlint src tests tools
 
