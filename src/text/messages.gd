@@ -118,7 +118,7 @@ static func shown(line: Dictionary) -> Array:
 		line.shown = {}
 	if not line.shown.has(key):
 		var runs: Array = line.variants.get(code, line.variants[&"ko"])
-		line.shown[key] = Keywords.paint(
+		line.shown[key] = WordColors.paint(
 			runs if line.n == 1 else runs + [[" ×%d" % line.n, Palette.DIM]]
 		)
 	return line.shown[key]

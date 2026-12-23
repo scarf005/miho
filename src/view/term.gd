@@ -51,7 +51,7 @@ var zone := {}
 var zone_centres := {}
 var info: Array = []:
 	set(v):
-		info = Keywords.lines(v)
+		info = WordColors.lines(v)
 		pin = {}
 ## Set by the game: the spell the box of `info` is about, as a scene (SpellScene.of), or empty.
 ## Its example plays in the box, in a world that lives as long as the box does.
@@ -68,7 +68,7 @@ var subject := ""
 ## drawn under.
 var hint: Array = []:
 	set(v):
-		hint = Keywords.lines(v)
+		hint = WordColors.lines(v)
 var hint_at := Vector2.ZERO
 ## The box Shift keeps where it is (WordHover.hold): {lines, fit, word} of the hover
 ## box that was open (`word` its `subject`), drawn as it was and read for its words.
@@ -99,7 +99,7 @@ var log_lines: Array = []
 ## `hover` (-1 for none) the rows lit.
 var panel := {}:
 	set(v):
-		panel = Keywords.panel(v)
+		panel = WordColors.panel(v)
 		hint = []
 		pin = {}
 		panel_set.emit(panel)

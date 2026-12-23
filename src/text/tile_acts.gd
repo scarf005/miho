@@ -1,12 +1,12 @@
 class_name TileActs
 extends RefCounted
 ## What is done to a tile, gas or fire in the 도감: read off by doing it to one on the
-## stand-in floor (Codex.stage), so a change to a rule moves the text. The hover does not
+## stand-in floor (Stage.world), so a change to a rule moves the text. The hover does not
 ## tell these; it is what stands there now.
 
 ## The tiles whose own notes tell what a hit does to them (Info._notes).
 const HIT_TOLD := [World.SCREEN, World.JAR, World.CENSER, World.DRUM]
-const AT := Codex.AT
+const AT := Stage.AT
 
 ## What has been read off, by language and by what was asked.
 static var _read := {}
@@ -95,7 +95,7 @@ static func _fire() -> Array:
 	var out := []
 	var doused := []
 	for deed: Array in _water() + _spells():
-		var w := Codex.stage()
+		var w := Stage.world()
 		w.burning[AT] = World.BURN_ROUNDS
 		deed[1].call(w)
 		if not w.burning.has(AT) and deed.size() < 3:
@@ -108,7 +108,7 @@ static func _fire() -> Array:
 static func _gas(kind: int) -> Array:
 	var makers := []
 	for deed: Array in _spells():
-		var w := Codex.stage()
+		var w := Stage.world()
 		deed[1].call(w)
 		if Gas.at(w, AT).x == kind:
 			makers.append(deed[0])
@@ -139,7 +139,7 @@ static func _rows(rows: Dictionary) -> Array:
 static func _changes(t: int, deeds: Array) -> Dictionary:
 	var out := {}
 	for deed: Array in deeds:
-		var w := Codex.stage()
+		var w := Stage.world()
 		w.set_tile(AT, t)
 		deed[1].call(w)
 		var left := _left(w, t)
@@ -159,7 +159,7 @@ static func _left(w: World, t: int) -> String:
 static func _burnt(t: int) -> int:
 	if Tiles.burns[t] == 0:
 		return Tiles.DEFAULT.burns_to
-	var w := Codex.stage()
+	var w := Stage.world()
 	w.set_tile(AT, t)
 	w.burning[AT] = 1
 	Terrain.burn(w, [])

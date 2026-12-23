@@ -16,7 +16,7 @@ func before_all() -> void:
 
 ## An open hall with Miho at ME, all of it seen.
 func _world() -> World:
-	var w := Codex.stage()
+	var w := Stage.world()
 	w.seen.resize(w.tiles.size())
 	w.seen.fill(1)
 	w.known.resize(w.tiles.size())
@@ -155,7 +155,7 @@ func _hovers_lose_no_line(view: Vector2, zooms: Array) -> void:
 func test_a_row_breaks_between_its_parts_and_indents_the_rest() -> void:
 	var parts := ["가나다 라", "마바사", "아자차"]
 	var row := Info._row(parts.map(func(p: String): return [[p, Color.WHITE]]))
-	var room := 2.0 * Term.text_cells(parts[0]) + Term.text_cells(Codex.SEP) + 0.1
+	var room := 2.0 * Term.text_cells(parts[0]) + Term.text_cells(Info.SEP) + 0.1
 	var rows := Codex.flow([row], room).map(func(r): return Info.plain([r]))
 	assert_eq(rows, ["가나다 라 · 마바사", "  아자차"])
 

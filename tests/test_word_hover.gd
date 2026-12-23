@@ -169,7 +169,7 @@ func test_an_english_name_is_a_word_in_any_case_and_not_inside_a_longer_one() ->
 
 func test_a_creature_in_the_log_tells_what_its_entry_tells_on_the_storey_shown() -> void:
 	var t := _term()
-	var w := Codex.stage()
+	var w := Stage.world()
 	w.depth = 7
 	t.world = w
 	t.log_lines = [[[["도깨비가 ", Palette.TEXT]], 1.0]]

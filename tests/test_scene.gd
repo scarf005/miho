@@ -3,7 +3,7 @@ extends GutTest
 
 
 func test_every_view_script_compiles() -> void:
-	for dir in ["res://src/game", "res://src/text", "res://src/view"]:
+	for dir in ["res://src/game", "res://src/i18n", "res://src/text", "res://src/view"]:
 		for file in DirAccess.get_files_at(dir):
 			if file.ends_with(".gd"):
 				var script: GDScript = load(dir.path_join(file))

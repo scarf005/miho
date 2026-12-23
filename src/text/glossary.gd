@@ -113,7 +113,7 @@ static func rows() -> Dictionary:
 		[
 			(
 				Lang.t("물 밖에서 맞으면 적 옆의 빈 %s 끌려간다.")
-				% StepGuard.toward(Lang.t(Tiles.of(World.SHALLOW, "name")))
+				% Lang.toward(Lang.t(Tiles.of(World.SHALLOW, "name")))
 			),
 			"풀린 뒤에야 다시 묶을 수 있다."
 		],

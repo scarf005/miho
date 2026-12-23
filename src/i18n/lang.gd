@@ -138,3 +138,8 @@ static func capitalize(runs: Array) -> void:
 ## in the plural, and only here do a format's value and its unit meet.
 static func singular(text: String) -> String:
 	return _one.sub(text, "1$1 $2", true) if active() == &"en" else text
+
+
+## `word` with 로 after a vowel or ㄹ, else 으로; the word alone in another language.
+static func toward(word: String) -> String:
+	return word + particle(word, "으로", "로")  # i18n: keep

@@ -33,6 +33,8 @@ const ALIGHT := 3
 ## frozen (`shatter`).
 const FROZEN_WET := 2
 const SHATTER := 2
+## The tag of a creature that nothing puts to sleep.
+const NO_SLEEP := "잠들지 않음"
 ## What each status is called, by its key (`of`).
 const NAME := {&"wet": "젖음", &"alight": "불붙음", &"frozen": "얼어붙음"}
 ## The event that tells each condition besides a status ends, by Ailments field.

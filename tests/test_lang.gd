@@ -118,17 +118,17 @@ func test_a_world_played_with_the_same_actions_ends_the_same_in_both_languages()
 
 func test_keywords_colour_the_english_word_and_the_log_keeps_both_languages() -> void:
 	Lang.use(&"en")
-	var runs := Keywords.runs("Flammable. Combustible.", Palette.TEXT)
+	var runs := WordColors.runs("Flammable. Combustible.", Palette.TEXT)
 	assert_eq(runs[0], ["Flammable", Palette.FIRE_TAG, Palette.FLAMMABLE])
 	assert_eq(runs[2], ["Combustible", Palette.FIRE_TAG, Palette.FIERCE_BACK])
 	assert_eq(
-		Keywords.runs("Flammables", Palette.TEXT),
+		WordColors.runs("Flammables", Palette.TEXT),
 		[["Flammables", Palette.TEXT]],
 		"only whole words"
 	)
 	Lang.use(&"ko")
-	assert_eq(Keywords.runs("Flammable", Palette.TEXT), [["Flammable", Palette.TEXT]])
-	assert_eq(Keywords.runs("가연성", Palette.TEXT)[0][2], Palette.FLAMMABLE)
+	assert_eq(WordColors.runs("Flammable", Palette.TEXT), [["Flammable", Palette.TEXT]])
+	assert_eq(WordColors.runs("가연성", Palette.TEXT)[0][2], Palette.FLAMMABLE)
 
 
 func test_korean_particles_do_not_reach_english_lines() -> void:

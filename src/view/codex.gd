@@ -6,7 +6,7 @@ extends RefCounted
 ## entry reads as its hover does, from the same Info and SpellInfo functions,
 ## less the lines about how it stands now (state, sight, light): a creature
 ## from `foe`, a feature of the floor on the tile AT of a stand-in world
-## (`stage`, an unlit hall with Miho at ME). The entries come from the data
+## (Stage). The entries come from the data
 ## tables, so a new kind appears with no change here. Beside the detail, an entry with
 ## a scene (CodexScene) plays it (CodexSim) where the screen has room.
 ## `key` returns &"close" or nothing.
@@ -15,10 +15,6 @@ const TABS := ["적", "주문", "조합", "물건", "지형지물", "상태이�
 ## The cell where the detail starts.
 ## Where the detail starts at least; a name too long for the list pushes it right.
 const SIDE_X := 13.0
-const ME := Vector2i(4, 8)
-const AT := Vector2i(5, 8)
-## The run between the parts of a row (`flow` breaks only at it).
-const SEP := " · "
 ## Rows an example keeps for the parts to pick from; a longer list scrolls.
 const LEAST_CHOICES := 3
 
@@ -42,29 +38,6 @@ var list := ListNav.new()
 var scroll := 0
 ## The screen in cells: columns, rows.
 var room := Vector2i(40, 18)
-
-
-## An unlit hall walled all round, Miho at ME, full health.
-static func stage() -> World:
-	var w := World.new()
-	w.tiles.resize(Grid.W * Grid.H)
-	w.tiles.fill(World.FLOOR)
-	for x in Grid.W:
-		w.tiles[x] = World.WALL
-		w.tiles[Grid.W * (Grid.H - 1) + x] = World.WALL
-	for y in Grid.H:
-		w.tiles[Grid.W * y] = World.WALL
-		w.tiles[Grid.W * y + Grid.W - 1] = World.WALL
-	var me := Actor.new()
-	me.id = w.new_id()
-	me.kind = &"miho"
-	me.faction = Actor.FOX
-	me.hp = Bestiary.info(&"miho").hp
-	me.max_hp = me.hp
-	me.pos = ME
-	w.actors.append(me)
-	w.sense()
-	return w
 
 
 ## The entries of a tab: {glyph, color, name, lines}, `lines` a Callable
@@ -275,7 +248,7 @@ static func _terrain_entries() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for t in Tiles.ROWS:
 		if Tiles.of(t, "name") != "":
-			var tile := func(w: World): w.set_tile(AT, t)
+			var tile := func(w: World): w.set_tile(Stage.AT, t)
 			var glyph: Array = Palette.TILES[t]
 			out.append(_feature(glyph[0], glyph[1], Tiles.of(t, "name"), tile, t))
 			var kept := func(): return TileActs.jar() if t == World.JAR else []
@@ -329,14 +302,14 @@ static func detail(entry: Dictionary, at := 0) -> Array:
 	return entry.lines.call() if stages.is_empty() else stages[posmod(at, stages.size())].call()
 
 
-## `lines` cut to rows `width` cells wide. A line of parts with a SEP run
+## `lines` cut to rows `width` cells wide. A line of parts with a Info.SEP run
 ## between them breaks only between its parts, the rest of it indented under the
 ## first. Any other line breaks after a space, or inside a word wider than the row.
 ## Its known words are coloured first, since a name of two words is cut in two here.
 static func flow(lines: Array, width: float) -> Array:
 	var out := []
-	for line: Array in Keywords.lines(lines):
-		if line.any(func(run: Array): return run[0] == SEP):
+	for line: Array in WordColors.lines(lines):
+		if line.any(func(run: Array): return run[0] == Info.SEP):
 			out.append_array(_by_parts(line, width))
 		else:
 			out.append_array(_by_words(line, width))
@@ -346,7 +319,7 @@ static func flow(lines: Array, width: float) -> Array:
 static func _by_parts(line: Array, width: float) -> Array:
 	var parts := [[]]
 	for run: Array in line:
-		if run[0] == SEP:
+		if run[0] == Info.SEP:
 			parts.append([])
 		else:
 			parts.back().append(run)
@@ -355,7 +328,7 @@ static func _by_parts(line: Array, width: float) -> Array:
 	var x := 0.0
 	for part: Array in parts:
 		var size := Term.text_cells("".join(part.map(func(run): return run[0])))
-		var sep := Term.text_cells(SEP) if x > 0.0 else 0.0
+		var sep := Term.text_cells(Info.SEP) if x > 0.0 else 0.0
 		if x > 0.0 and x + sep + size > width:
 			out.append(row)
 			row = [["  ", Palette.DIM]]
@@ -369,7 +342,7 @@ static func _by_parts(line: Array, width: float) -> Array:
 			x = 0.0
 			continue
 		if sep > 0.0:
-			row.append([SEP, Palette.DIM])
+			row.append([Info.SEP, Palette.DIM])
 		row.append_array(part)
 		x += sep + size
 	if not row.is_empty():
@@ -678,7 +651,7 @@ static func _shape(kind: StringName) -> Callable:
 	return func(): return SpellInfo.shape(kind)
 
 
-## A feature of the floor: the hover over tile AT after `change` has set it up.
+## A feature of the floor: the hover over tile Stage.AT after `change` has set it up.
 static func _feature(
 	glyph: String, color: Color, name: String, change: Callable, key: Variant = null
 ) -> Dictionary:
@@ -686,10 +659,10 @@ static func _feature(
 
 
 static func _ground(change: Callable) -> Array:
-	var w := stage()
+	var w := Stage.world()
 	change.call(w)
 	w.sense()
-	return Info.terrain_facts(w, AT)
+	return Info.terrain_facts(w, Stage.AT)
 
 
 ## Like `_feature`, for what lies on a plain floor tile (fire, hot ground, gas):
@@ -705,21 +678,21 @@ static func _extras() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	out.append(_feature(Palette.STAIRS[0], Palette.STAIRS[1], Lang.t("계단"), _stairs))
 	out.append(_feature(Palette.DOWN[0], Palette.DOWN[1], Lang.t("내려가는 계단"), _down))
-	var fire := func(w: World): w.burning[AT] = World.BURN_ROUNDS
+	var fire := func(w: World): w.burning[Stage.AT] = World.BURN_ROUNDS
 	out.append(_mark(Palette.BURNING[0], Palette.BURNING[1], "불", fire, &"burning"))
 	out.back().lines = func(): return _ground(fire).slice(1) + TileActs.fire()
 	var fierce := func(w: World):
-		w.set_tile(AT, World.STRAW)
-		w.burning[AT] = World.BURN_ROUNDS
+		w.set_tile(Stage.AT, World.STRAW)
+		w.burning[Stage.AT] = World.BURN_ROUNDS
 	var flame: Array = Palette.FIERCE_BURNING
 	out.append(_mark(flame[0], flame[1], "맹렬한 불", fierce, &"fierce"))
 	out.back().lines = func(): return _ground(fierce).slice(1) + TileActs.fire()
 	for kind in Compounds.HOT.size():
-		var heat := func(w: World): w.hot[AT] = Vector2i(kind, Compounds.HOT_ROUNDS)
+		var heat := func(w: World): w.hot[Stage.AT] = Vector2i(kind, Compounds.HOT_ROUNDS)
 		var row := StringName("hot%d" % kind)
 		out.append(_mark(Palette.HOT[0], Palette.HOT[1], Compounds.HOT[kind].name, heat, row))
 	for kind in Gas.ROWS:
-		var gas := func(w: World): Gas.put(w, AT, kind, Gas.MAX)
+		var gas := func(w: World): Gas.put(w, Stage.AT, kind, Gas.MAX)
 		var look: Array = Palette.GAS[kind]
 		var row := StringName("gas%d" % kind)
 		out.append(_mark(look[0], look[1], Gas.of(kind, "name"), gas, row))
@@ -730,24 +703,24 @@ static func _extras() -> Array[Dictionary]:
 
 
 static func _stairs(w: World) -> void:
-	w.stairs = AT
+	w.stairs = Stage.AT
 
 
 static func _down(w: World) -> void:
-	w.down = AT
+	w.down = Stage.AT
 
 
 static func _elixir(w: World) -> void:
-	w.elixir = AT
+	w.elixir = Stage.AT
 
 
 static func _peach(w: World) -> void:
-	w.peaches.append(AT)
+	w.peaches.append(Stage.AT)
 
 
 static func _kimchi(w: World) -> void:
-	w.sites.append({kind = Jars.KIMCHI, at = AT})
+	w.sites.append({kind = Jars.KIMCHI, at = Stage.AT})
 
 
 static func _scroll(w: World) -> void:
-	w.sites.append({kind = &"scroll", at = AT, card = Cards.FIRE})
+	w.sites.append({kind = &"scroll", at = Stage.AT, card = Cards.FIRE})
