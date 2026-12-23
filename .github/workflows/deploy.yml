@@ -4,7 +4,12 @@ on:
   push: { tags: ["*", "!web-template-*"] }
 
 jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    with: { full: true }
+
   deploy:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +25,7 @@ jobs:
           buildNumber: ${{ github.ref_name }}
 
   downloads:
+    needs: check
     runs-on: ubuntu-latest
     env: { MIHO_CARGO_TARGET: rust/target }
     strategy:

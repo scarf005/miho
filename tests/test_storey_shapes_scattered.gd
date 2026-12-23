@@ -22,7 +22,7 @@ func test_the_broken_building_has_holes_in_its_floor_but_none_in_a_rooms_middle(
 		for w: World in storeys:
 			holed += 1 if _sky_by_floor(w) >= HOLES else 0
 			for r: Rect2i in w.rooms:
-				assert_ne(w.tile(FloorGen._centre(r)), World.SKY, "%s %s" % [_label(w), r])
+				assert_ne(w.tile(Carve.centre(r)), World.SKY, "%s %s" % [_label(w), r])
 		var share := 1.0 if kind == Skeletons.BROKEN else HOLED
 		assert_gte(holed, storeys.size() * share, "%s storeys with holes" % kind)
 
@@ -64,12 +64,12 @@ func test_two_ways_counts_planks_but_the_route_left_by_fire_does_not() -> void:
 	w.tiles.fill(World.SKY)
 	var home := Rect2i(2, 2, 6, 20)
 	var goal := Rect2i(30, 2, 6, 20)
-	FloorGen._fill(w, home, World.FLOOR)
-	FloorGen._fill(w, goal, World.FLOOR)
-	FloorGen._fill(w, Rect2i(8, 5, 22, 1), World.BOARD)
-	FloorGen._fill(w, Rect2i(8, 15, 22, 1), World.BOARD)
+	Carve.fill(w, home, World.FLOOR)
+	Carve.fill(w, goal, World.FLOOR)
+	Carve.fill(w, Rect2i(8, 5, 22, 1), World.BOARD)
+	Carve.fill(w, Rect2i(8, 15, 22, 1), World.BOARD)
 	w.rooms.assign([home, goal])
 	assert_true(Skeletons.two_ways(w, home, goal))
 	assert_false(Skeletons.routes_hold(w, Skeletons.SCATTERED, home, goal), "both planks")
-	FloorGen._fill(w, Rect2i(8, 15, 22, 1), World.BRIDGE)
+	Carve.fill(w, Rect2i(8, 15, 22, 1), World.BRIDGE)
 	assert_true(Skeletons.routes_hold(w, Skeletons.SCATTERED, home, goal), "one of stone")

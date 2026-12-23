@@ -9,33 +9,7 @@ permissions: { contents: read }
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    env: { MIHO_CARGO_TARGET: rust/target }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: extractions/setup-just@v3
-      - uses: astral-sh/setup-uv@v6
-      - name: ripgrep
-        run: sudo apt-get install -y ripgrep
-      - name: Godot
-        run: |
-          version=4.7.2
-          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/$version-stable/Godot_v$version-stable_linux.x86_64.zip"
-          unzip -q godot.zip -d "$HOME/godot"
-          echo "GODOT=$HOME/godot/Godot_v$version-stable_linux.x86_64" >> "$GITHUB_ENV"
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cargo/registry
-            rust/target
-          key: check-${{ hashFiles('rust/Cargo.lock', 'rust/src/**') }}
-          restore-keys: check-
-      - name: Lint
-        run: |
-          uv tool install gdtoolkit==4.5.0
-          just lint
-      - name: Tests
-        run: just test-check
+    uses: ./.github/workflows/check.yml
 
   build:
     # Playwright 1.52 has no Chromium for ubuntu-latest (26.04).

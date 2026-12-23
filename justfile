@@ -36,6 +36,20 @@ rust:
     # A new file in place of the old one, so a Godot that has the old one loaded keeps it whole.
     cmp -s "$from" "$to" || { cp "$from" "$to.tmp" && mv -f "$to.tmp" "$to"; }
 
+# Check the format of the Rust extension, lint it and run its own tests. The checkouts share the
+# target dir (`just rust`), so the crate is built again each time.
+rust-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export CARGO_TARGET_DIR={{ quote(cargo_target / "check") }}
+    mkdir -p "$CARGO_TARGET_DIR"
+    exec 9>"$CARGO_TARGET_DIR/.miho-lock"
+    flock 9
+    cargo fmt --check --manifest-path rust/Cargo.toml
+    cargo clean --quiet -p miho_native --manifest-path rust/Cargo.toml
+    cargo clippy --quiet --all-targets --manifest-path rust/Cargo.toml -- -D warnings
+    cargo test --quiet --manifest-path rust/Cargo.toml
+
 # Build the Rust extension for the web, as an Emscripten side module.
 rust-web:
     #!/usr/bin/env bash
@@ -193,16 +207,15 @@ test-unit unit log jobs="":
     flock "$XDG_RUNTIME_DIR/miho-test.lock" systemd-run --user --wait --collect --slice=bnwork.slice --unit={{ unit }} --working-directory="$PWD" -E MIHO_TEST_JOBS={{ jobs }} -p RuntimeMaxSec=1200 -p MemoryMax=12G -p MemorySwapMax=0 -p StandardOutput=append:{{ log }} -p StandardError=append:{{ log }} {{ just_executable() }} test
 
 # Serve the game to an AI agent over MCP on stdio (see .mcp.json).
-mcp: rust
-    {{ godot }} --headless --path . --import >&2
+mcp: rust import
     {{ godot }} --headless --no-header --path . -s src/mcp/server.gd
 
 # List every Korean string in the game, to read them all at once.
 strings:
     rg -o --no-filename '"[^"]*[가-힣][^"]*"' src | sort -u
 
-# Format and lint GDScript, and check the members used on project classes.
-lint: types
+# Format and lint GDScript and Rust, run the Rust tests, and check the members used on project classes.
+lint: types rust-check
     gdformat --check src tests tools
     gdlint src tests tools
 

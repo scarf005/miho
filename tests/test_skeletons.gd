@@ -32,10 +32,10 @@ func _rooms_joined_by(rows: Array) -> World:
 	var w := World.new()
 	w.tiles.resize(Grid.W * Grid.H)
 	w.tiles.fill(World.WALL)
-	FloorGen._fill(w, Rect2i(2, 2, 4, 20), World.FLOOR)
-	FloorGen._fill(w, Rect2i(40, 2, 4, 20), World.FLOOR)
+	Carve.fill(w, Rect2i(2, 2, 4, 20), World.FLOOR)
+	Carve.fill(w, Rect2i(40, 2, 4, 20), World.FLOOR)
 	for y: int in rows:
-		FloorGen._fill(w, Rect2i(6, y, 34, 1), World.FLOOR)
+		Carve.fill(w, Rect2i(6, y, 34, 1), World.FLOOR)
 	return w
 
 
@@ -62,7 +62,7 @@ func _far_rooms() -> World:
 		Rect2i(7, 10, 34, 1),
 		Rect2i(7, 7, 1, 4),
 	]:
-		FloorGen._fill(w, r, World.FLOOR)
+		Carve.fill(w, r, World.FLOOR)
 	return w
 
 
@@ -71,7 +71,7 @@ func test_a_loop_opens_where_the_walk_round_is_long_and_not_beside_it_afterwards
 	var far := [Vector2i(5, 2), Vector2i.RIGHT, 0, 1]
 	var near := [Vector2i(5, 6), Vector2i.RIGHT, 0, 1]
 	var links := []
-	var left := FloorGen._loops(w, [far, near], links)
+	var left := Carve.loops(w, [far, near], links)
 	assert_ne(w.tile(far[0]), World.WALL, "a long walk round")
 	assert_eq(w.tile(near[0]), World.WALL, "the first loop made this walk short")
 	assert_eq(left, [near])
@@ -83,11 +83,11 @@ func test_a_loop_never_opens_between_places_no_walk_joins() -> void:
 	var w := World.new()
 	w.tiles.resize(Grid.W * Grid.H)
 	w.tiles.fill(World.WALL)
-	FloorGen._fill(w, Rect2i(1, 1, 1, Grid.H - 2), World.FLOOR)
-	FloorGen._fill(w, Rect2i(3, 1, 1, Grid.H - 2), World.FLOOR)
+	Carve.fill(w, Rect2i(1, 1, 1, Grid.H - 2), World.FLOOR)
+	Carve.fill(w, Rect2i(3, 1, 1, Grid.H - 2), World.FLOOR)
 	var spots := [[Vector2i(2, 5), Vector2i.RIGHT, 0, 1]]
 	var links := []
-	assert_eq(FloorGen._loops(w, spots, links), spots)
+	assert_eq(Carve.loops(w, spots, links), spots)
 	assert_eq(links, [])
 
 
@@ -98,8 +98,8 @@ func test_a_second_bridge_is_cut_only_across_a_long_walk() -> void:
 	var west := Rect2i(1, 2, 8, 22)
 	var east := Rect2i(15, 2, 8, 22)
 	for r in [west, east]:
-		FloorGen._fill(w, r, World.WALL)
-		FloorGen._fill(w, r.grow(-1), World.FLOOR)
+		Carve.fill(w, r, World.WALL)
+		Carve.fill(w, r.grow(-1), World.FLOOR)
 	var links := []
 	assert_true(FloorGen.link_far(w, west, east, 4, links), "the first joins them")
 	assert_eq(links, [], "the first is no loop")

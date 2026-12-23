@@ -1,7 +1,7 @@
 //! Board primitives the rules call many times a round: breadth-first search,
 //! shadowcast sight and light, a round of gas, what Miho senses and the loops of
 //! storey generation. GDScript reaches them through Grid.search, Sight.field,
-//! Light.spread/field, Gas.spread, World.sense and FloorGen, passing masks (one
+//! Light.spread/field, Gas.spread, World.sense, Carve and FloorGen, passing masks (one
 //! byte per tile, row by row) instead of callables, so no call goes back to
 //! GDScript per tile. Results match the GDScript originals bit for bit: saved
 //! runs replay their actions, so the same order, tie-breaks and float precision
@@ -217,7 +217,7 @@ fn search(from: Vector2i, open: &[u8], limit: i32, b: Board, dist: &mut [i32], p
     }
 }
 
-/// The tile kinds and chances of FloorGen._doorway.
+/// The tile kinds and chances of Carve.doorway.
 struct Doorway {
     floor: u8,
     door: u8,
@@ -248,7 +248,7 @@ struct Walls<H: Fn(usize) -> bool> {
 }
 
 impl<H: Fn(usize) -> bool> Walls<H> {
-    /// FloorGen._walled: (x, y) is wall, with wall and no hidden door on both sides of it
+    /// Carve.walled: (x, y) is wall, with wall and no hidden door on both sides of it
     /// across (ax, ay). A tile off the board counts as plain wall.
     fn walled(&self, t: &[u8], (x, y): (i32, i32), (ax, ay): (i32, i32)) -> bool {
         let plain = |x: i32, y: i32| {
@@ -467,7 +467,7 @@ impl Native {
         true
     }
 
-    /// FloorGen._fill: `tiles` with the tiles of `r` set to `t`.
+    /// Carve.fill: `tiles` with the tiles of `r` set to `t`.
     #[func]
     fn fill(mut tiles: PackedByteArray, r: Rect2i, t: i32, width: i32) -> PackedByteArray {
         let out = tiles.as_mut_slice();
@@ -529,7 +529,7 @@ impl Native {
         tiles
     }
 
-    /// FloorGen._walled: the tile `at` is wall, with wall and no hidden door (a key of
+    /// Carve.walled: the tile `at` is wall, with wall and no hidden door (a key of
     /// `secrets`) on both sides of it across `across`.
     #[func]
     fn walled(
@@ -554,7 +554,7 @@ impl Native {
         walls.walled(tiles.as_slice(), (at.x, at.y), (across.x, across.y))
     }
 
-    /// FloorGen._doorway: `tiles` with a doorway at tile number `at`. `kinds` are the tile
+    /// Carve.doorway: `tiles` with a doorway at tile number `at`. `kinds` are the tile
     /// kinds wall, floor, door and open door, as `doorways` takes them. The doorway holds a
     /// door at the chance `doors`, open at the chance `open_doors`.
     #[func]
@@ -583,7 +583,7 @@ impl Native {
         tiles
     }
 
-    /// FloorGen._doorways: doorways in the walls between `parts` (rooms, then galleries);
+    /// Carve.doorways: doorways in the walls between `parts` (rooms, then galleries);
     /// parts a walk over `open` already joins count as one. `kinds` are the tile kinds wall,
     /// floor, door and open door; `secrets` the hidden doors (World.secrets). [tiles, the
     /// spots left as 4 ints each: tile, 0 across x or 1 across y, part, part].
@@ -1636,4 +1636,118 @@ fn strength(i: usize, at: Vector2i, radius: i32, b: Board) -> f32 {
     let y = (i as i32 / b.w - at.y) as f32;
     let d = (x * x + y * y).sqrt() as f64;
     f64::max(0.0, 1.0 - (1.0 - FADE) * d / r) as f32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const W: i32 = 56;
+    const H: i32 = 28;
+    const LEN: usize = (W * H) as usize;
+
+    /// The board of a storey, a mask of it with one tile in `one_in` set, and the dice.
+    fn drawn(seed: u64, one_in: u64) -> (Board, Vec<u8>, Rng) {
+        let mut rng = Rng(seed);
+        let mask = (0..LEN).map(|_| (rng.below(one_in) == 0) as u8).collect();
+        (Board::new(LEN, W).unwrap(), mask, rng)
+    }
+
+    fn tile(b: Board, rng: &mut Rng) -> Vector2i {
+        let (x, y) = b.at(rng.below(LEN as u64) as usize);
+        Vector2i::new(x, y)
+    }
+
+    #[test]
+    fn a_board_has_no_tile_off_its_edges() {
+        let b = Board::new(LEN, W).unwrap();
+        assert_eq!(b.get(W - 1, H - 1), Some(LEN - 1));
+        for (x, y) in [(-1, 0), (0, -1), (W, 0), (0, H)] {
+            assert_eq!(b.get(x, y), None);
+        }
+        assert!(Board::new(LEN, 0).is_none());
+        assert!(Board::bits(65, 65).is_none());
+    }
+
+    #[test]
+    fn the_searches_by_bits_agree_with_the_one_by_tiles() {
+        for seed in 1..40 {
+            let (b, shut, mut rng) = drawn(seed, 3);
+            let open: Vec<u8> = shut.iter().map(|&s| 1 - s).collect();
+            let rows = rows_of(&open, b);
+            let from = tile(b, &mut rng);
+            let (mut dist, mut parent) = (vec![-1; LEN], vec![-1; LEN]);
+            search(from, &open, -1, b, &mut dist, &mut parent);
+            let reached = flood(&rows, b, (from.x, from.y));
+            for (i, &d) in dist.iter().enumerate() {
+                let (x, y) = b.at(i);
+                assert_eq!(
+                    walk(&rows, b, (from.x, from.y), (x, y)),
+                    d,
+                    "seed {seed} tile {i}"
+                );
+                assert_eq!(
+                    reached[y as usize] >> x & 1 == 1,
+                    d >= 0,
+                    "seed {seed} tile {i}"
+                );
+                if d > 0 {
+                    assert_eq!(dist[parent[i] as usize], d - 1);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn sight_is_the_same_from_both_ends() {
+        for seed in 1..10 {
+            let (b, opaque, mut rng) = drawn(seed, 6);
+            let from = tile(b, &mut rng);
+            let seen = sight(from, 40, &opaque, b);
+            for (i, &s) in seen.iter().enumerate() {
+                let (x, y) = b.at(i);
+                let to = Vector2i::new(x, y);
+                assert_eq!(
+                    sees(from, to, 40, &opaque, b),
+                    s == 1,
+                    "seed {seed} tile {i}"
+                );
+                if opaque[i] == 0 && opaque[b.index(from.x, from.y)] == 0 {
+                    assert_eq!(
+                        sees(to, from, 40, &opaque, b),
+                        s == 1,
+                        "seed {seed} tile {i}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_wall_hides_what_is_behind_it_and_light_fades() {
+        let b = Board::new(LEN, W).unwrap();
+        let mut opaque = vec![0; LEN];
+        for y in 0..H {
+            opaque[b.index(20, y)] = 1;
+        }
+        let light = spread(Vector2i::new(10, 10), 12, &opaque, b);
+        assert_eq!(light[b.index(10, 10)], 1.0);
+        assert!(light[b.index(12, 10)] > light[b.index(16, 10)]);
+        assert!(light[b.index(20, 10)] > 0.0);
+        assert_eq!(light[b.index(21, 10)], 0.0);
+    }
+
+    #[test]
+    fn gas_stays_where_it_is_held() {
+        let (b, shut, _) = drawn(5, 3);
+        let hold: Vec<u8> = shut.iter().map(|&s| 1 - s).collect();
+        let amount: Vec<u8> = hold.iter().map(|&h| h * 4).collect();
+        let none = vec![0; LEN];
+        let out = gas(&amount, &none, &none, &hold, &[0], &[255], 9, b);
+        assert!(!out.is_empty());
+        for row in out.chunks(4) {
+            assert_eq!(hold[row[0] as usize], 1);
+            assert_eq!(row[1], 4, "an even gas that does not decay stays even");
+        }
+    }
 }

@@ -2,7 +2,7 @@ extends GutTest
 ## The burst of an orb is drawn as the orb touches, whatever it hurts or kills first.
 
 const E := Vector2i(1, 0)
-const ME := Codex.ME
+const ME := Stage.ME
 
 
 func _game(w: World) -> Node:
@@ -15,7 +15,7 @@ func _game(w: World) -> Node:
 
 
 func _stage() -> World:
-	var w := Codex.stage()
+	var w := Stage.world()
 	w.depth = 5
 	w.tails = 20
 	w.cards.assign(Cards.ALL)

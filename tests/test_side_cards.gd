@@ -3,7 +3,7 @@ extends GutTest
 
 
 func _term() -> Term:
-	var w := Codex.stage()
+	var w := Stage.world()
 	w.seen.resize(w.tiles.size())
 	w.seen.fill(1)
 	w.known.resize(w.tiles.size())

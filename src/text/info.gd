@@ -40,7 +40,9 @@ const FUSE := "근접신관"
 ## The state of a sleeper (Actor.asleep), and the tag of a creature that never
 ## sleeps (Actor.sleeps).
 const ASLEEP := "자는 중"
-const NO_SLEEP := "잠들지 않음"
+const NO_SLEEP := Status.NO_SLEEP
+## The run between the parts of a row (Codex.flow breaks only at it).
+const SEP := " · "
 ## The conditions a creature or Miho holds besides the statuses (Status), by the
 ## name `_conditions` shows, one `이름: 값` line each: the 도감's 상태이상.
 const CONDITIONS := {
@@ -331,7 +333,7 @@ static func _row(parts: Array) -> Array:
 	var out := []
 	for part: Array in parts:
 		if not out.is_empty():
-			out.append([Codex.SEP, Palette.DIM])
+			out.append([SEP, Palette.DIM])
 		out.append_array(part)
 	return out
 

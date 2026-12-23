@@ -91,13 +91,13 @@ func _entry(e: Dictionary) -> Array:
 
 ## The hover over each way a tile of kind `t` lies, and its notes.
 func _tile(t: int) -> Array:
-	var w := Codex.stage()
-	w.set_tile(Codex.AT, t)
+	var w := Stage.world()
+	w.set_tile(Stage.AT, t)
 	w.sense()
 	var notes := []
 	for flags in 8:
 		notes.append(Info._notes(t, flags & 1 != 0, flags & 2 != 0, flags & 4 != 0))
-	return [t, Info.terrain_facts(w, Codex.AT), Info.terrain(w, Codex.AT), notes]
+	return [t, Info.terrain_facts(w, Stage.AT), Info.terrain(w, Stage.AT), notes]
 
 
 ## The hover over a creature of `kind`, beside Miho on the storey of a fixed seed.

@@ -2,7 +2,7 @@ extends GutTest
 ## The map shakes when the ground gives way, once a round, and nowhere else.
 
 const E := Vector2i(1, 0)
-const ME := Codex.ME
+const ME := Stage.ME
 const QUAKE := {t = &"quake", at = ME, tiles = []}
 const SINK := {t = &"become", at = ME, tiles = [], tile = World.SKY}
 const WAIT := {t = &"drum", at = ME, wet = false}
@@ -18,7 +18,7 @@ func _game(w: World) -> Node:
 
 
 func _stage() -> World:
-	var w := Codex.stage()
+	var w := Stage.world()
 	w.depth = 5
 	w.tails = 20
 	w.cards.assign(Cards.ALL)

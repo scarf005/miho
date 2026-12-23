@@ -282,11 +282,11 @@ func _nook(sky: bool) -> World:
 	var w := World.new()
 	w.tiles.resize(Grid.W * Grid.H)
 	w.tiles.fill(World.SKY)
-	FloorGen._fill(w, Rect2i(2, 2, 21, 13), World.WALL)
+	Carve.fill(w, Rect2i(2, 2, 21, 13), World.WALL)
 	if sky:
-		FloorGen._fill(w, Rect2i(17, 2, 6, 2), World.SKY)
-	FloorGen._fill(w, HALL, World.FLOOR)
-	FloorGen._fill(w, NOOK, World.FLOOR)
+		Carve.fill(w, Rect2i(17, 2, 6, 2), World.SKY)
+	Carve.fill(w, HALL, World.FLOOR)
+	Carve.fill(w, NOOK, World.FLOOR)
 	w.tiles[Grid.index(Vector2i(16, 7))] = World.FLOOR
 	w.tiles[Grid.index(Vector2i(19, 5))] = World.FLOOR
 	w.rooms.assign([HALL, NOOK])

@@ -111,13 +111,8 @@ func holds_back(m: Main, action: Dictionary) -> bool:
 static func question(w: World, d: Vector2i, touch: bool) -> String:
 	var to := w.player().pos + d
 	var name := Lang.t("불" if w.burning.has(to) else Tiles.of(w.tile(to), "name"))
-	var text := Lang.t("%s 갈까?") % toward(name)
+	var text := Lang.t("%s 갈까?") % Lang.toward(name)
 	return text if touch else text + " Y/N"
-
-
-## `word` with 로 after a vowel or ㄹ, else 으로; the word alone in another language.
-static func toward(word: String) -> String:
-	return word + Lang.particle(word, "으로", "로")  # i18n: keep
 
 
 ## Whether a creature is in sight that was not at the last fresh key press.

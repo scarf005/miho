@@ -152,6 +152,27 @@ const STOREY: Array[String] = [
 	"vent_levels",
 	"outside",
 ]
+## The other World fields `clone` copies as they are. It copies the creatures, the projectiles,
+## the dice and the storeys kept its own way, and leaves out `events` and `forecast`.
+const RUN: Array[String] = [
+	"depth",
+	"pungent",
+	"strong",
+	"flares",
+	"next_id",
+	"rounds",
+	"tails",
+	"regrow",
+	"elixir_held",
+	"elixir_asked",
+	"cheats",
+	"cards",
+	"outcome",
+	"seen",
+	"dim",
+	"heard",
+	"scent",
+]
 
 var depth := 1
 var tiles := PackedByteArray()
@@ -276,39 +297,23 @@ static func create(seed_value: int) -> World:
 
 func clone() -> World:
 	var w := World.new()
-	w.depth = depth
-	for f in STOREY:
+	for f in STOREY + RUN:
 		w.set(f, copied(get(f)))
-	w.pungent = pungent
-	w.strong = strong.duplicate()
 	w.storeys = storeys.duplicate()
 	for a in actors:
 		w.actors.append(a.clone())
 	for s in shots:
 		w.shots.append(s.clone())
-	w.next_id = next_id
-	w.rounds = rounds
-	w.tails = tails
-	w.regrow = regrow
-	w.elixir_held = elixir_held
-	w.elixir_asked = elixir_asked
-	w.cheats = cheats.duplicate()
-	w.cards = cards.duplicate()
-	w.outcome = outcome
 	w.rng.seed = rng.seed
 	w.rng.state = rng.state
-	w.seen = seen.duplicate()
-	w.dim = dim.duplicate()
-	w.heard = heard.duplicate()
-	w.scent = scent.duplicate()
 	return w
 
 
-## A table of a storey as its own copy: a list or a table with what it holds, a mask.
+## A field as its own copy: a list or a table with what it holds, a packed array.
 static func copied(v: Variant) -> Variant:
 	if v is Array or v is Dictionary:
 		return v.duplicate(true)
-	return v.duplicate() if v is PackedByteArray else v
+	return v.duplicate() if typeof(v) >= TYPE_PACKED_BYTE_ARRAY else v
 
 
 ## A copy holding only what Miho knows: creatures and projectiles out of her

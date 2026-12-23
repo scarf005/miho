@@ -126,7 +126,7 @@ static func _doing(t: Term, a: Actor) -> String:
 ## where the spells start, `plans`, each [spell, direction], and `fits`, whether by name.
 static func _third(t: Term, a: Actor, width: float) -> Dictionary:
 	var doing := _doing(t, a)
-	var runs := Keywords.runs(doing, Palette.ALERT[maxi(a.brain.alert, 1)])
+	var runs := WordColors.runs(doing, Palette.ALERT[maxi(a.brain.alert, 1)])
 	var plans: Array = a.magic.intent.map(func(p): return [Bestiary.spell(a.kind, p.cards), p.dir])
 	var wide: float = plans.reduce(func(n, p): return n + _named(t, p), 0.0)
 	var x := t.text_cells(doing) + 0.5

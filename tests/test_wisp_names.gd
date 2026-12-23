@@ -29,13 +29,13 @@ func test_no_creature_spell_is_named_by_its_metal_and_its_wisp() -> void:
 
 
 func test_each_of_two_wisps_is_named_alone_in_the_log_and_the_hover() -> void:
-	var w := Codex.stage()
+	var w := Stage.world()
 	w.depth = 5
 	w.tails = 20
 	w.cards.assign(Cards.ALL)
-	w.tiles[Grid.index(Codex.ME + Vector2i(2, 2))] = World.LANTERN
+	w.tiles[Grid.index(Stage.ME + Vector2i(2, 2))] = World.LANTERN
 	w.sense()
-	var foe := FloorGen.spawn(w, &"dokkaebi", Codex.ME + Vector2i(2, 0))
+	var foe := FloorGen.spawn(w, &"dokkaebi", Stage.ME + Vector2i(2, 0))
 	foe.hp = 99
 	foe.magic.cooldown = 99
 	var before := w.clone()
@@ -53,7 +53,7 @@ func test_each_of_two_wisps_is_named_alone_in_the_log_and_the_hover() -> void:
 
 
 func test_one_of_two_flying_is_named_alone_in_its_hover_and_on_the_death_screen() -> void:
-	var w := Codex.stage()
+	var w := Stage.world()
 	var two := Spell.make([Cards.ORB, Cards.ORB, Cards.ORB, Cards.ORB])
 	assert_string_contains(two.title(), "2발", "the spell keeps its count where it is cast")
 	var s := Flight.spawn(w, w.player(), two, Vector2i(1, 0), 0)

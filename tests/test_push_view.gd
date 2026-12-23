@@ -3,7 +3,7 @@ extends GutTest
 ## clashes as it does, slides fast and stops soft, and a slam into a wall shakes the map.
 
 const E := Vector2i(1, 0)
-const ME := Codex.ME
+const ME := Stage.ME
 const JET := [Cards.WATER, Cards.WATER, Cards.WATER]
 
 
@@ -18,7 +18,7 @@ func _game(w: World) -> Node:
 
 ## Open floor, a foe two tiles east of Miho; a wall `wall` tiles east of her when set.
 func _stage(wall := 0) -> Dictionary:
-	var w := Codex.stage()
+	var w := Stage.world()
 	w.depth = 5
 	w.tails = 20
 	w.cards.assign(Cards.ALL)

@@ -82,11 +82,11 @@ static func spell_word(cards: Array) -> String:
 	return "+" + recipe_text(Spell.make(cards).slots)
 
 
-## A run of `text` that stands for `spells`, those of one name (Keywords.tag), so that the
+## A run of `text` that stands for `spells`, those of one name (WordColors.tag), so that the
 ## word of it tells their recipes whatever the name could mean.
 static func tagged(text: String, color: Color, spells: Array) -> Array:
 	var words := spells.map(func(s): return spell_word(s.cards))
-	return [text, color, Keywords.RECIPES.join(PackedStringArray(words))]
+	return [text, color, WordColors.RECIPES.join(PackedStringArray(words))]
 
 
 ## A creature's spell in the 도감: its name and talismans, then every number. What it costs

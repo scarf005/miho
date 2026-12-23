@@ -57,7 +57,7 @@ func _assert_within(facts: Array, hover: Array, what: String) -> void:
 
 func test_a_foes_facts_are_its_hover_less_how_it_stands() -> void:
 	for kind in Codex.foes():
-		var w := Codex.stage()
+		var w := Stage.world()
 		var a := FloorGen.spawn(w, kind, FAR)
 		var hover := Info.creature(w, a)
 		# 재등장 is told on the first 저승사자 only, and on every one in the 도감.
@@ -73,7 +73,7 @@ func test_a_foes_facts_are_its_hover_less_how_it_stands() -> void:
 
 
 func test_the_hover_of_a_creature_keeps_its_state_lines() -> void:
-	var w := Codex.stage()
+	var w := Stage.world()
 	var hover := _text(Info.creature(w, FloorGen.spawn(w, &"dokkaebi", FAR)))
 	for part in ["순찰 중", "당신을 볼 수 없다", "기습 피해: 3"]:
 		assert_string_contains(hover, part)
@@ -133,24 +133,24 @@ func test_the_items_are_the_elixir_the_peach_and_the_element_talismans() -> void
 	assert_true(names.has("영약") and names.has("복숭아"))
 	for c in Cards.ELEMENTS:
 		assert_true(names.has(Cards.NAME[c] + " 부적"), c)
-	var w := Codex.stage()
-	w.elixir = Codex.AT
+	var w := Stage.world()
+	w.elixir = Stage.AT
 	w.sense()
-	assert_eq(_text(Codex.detail(_entry(3, "영약"))), _text(Info.terrain_facts(w, Codex.AT)))
+	assert_eq(_text(Codex.detail(_entry(3, "영약"))), _text(Info.terrain_facts(w, Stage.AT)))
 	assert_string_contains(_text(Codex.detail(_entry(3, "복숭아"))), "최대 체력: +")
 
 
 func test_the_hover_of_a_tile_is_its_facts_then_its_light() -> void:
-	var w := Codex.stage()
+	var w := Stage.world()
 	w.sense()
-	var facts := Info.terrain_facts(w, Codex.AT)
-	var hover := Info.terrain(w, Codex.AT)
+	var facts := Info.terrain_facts(w, Stage.AT)
+	var hover := Info.terrain(w, Stage.AT)
 	assert_eq(hover.slice(0, facts.size()), facts)
 	assert_eq(hover.size(), facts.size() + 1)
 	assert_string_contains(_text(hover.slice(facts.size())), "어두움")
-	w.set_tile(Codex.AT, World.WALL)
+	w.set_tile(Stage.AT, World.WALL)
 	assert_eq(
-		Info.terrain(w, Codex.AT), Info.terrain_facts(w, Codex.AT, true), "a wall has no light line"
+		Info.terrain(w, Stage.AT), Info.terrain_facts(w, Stage.AT, true), "a wall has no light line"
 	)
 
 
@@ -161,13 +161,13 @@ func test_every_named_tile_is_its_hover_facts() -> void:
 		if name == "":
 			continue
 		assert_true(names.has(name), name)
-		var w := Codex.stage()
-		w.set_tile(Codex.AT, t)
+		var w := Stage.world()
+		w.set_tile(Stage.AT, t)
 		w.sense()
-		var facts := _text(Info.terrain_facts(w, Codex.AT))
+		var facts := _text(Info.terrain_facts(w, Stage.AT))
 		var told := facts + ("\n" + _text(TileActs.jar()) if t == World.JAR else "")
 		assert_string_starts_with(_text(Codex.detail(_entry(4, name))), told, name)
-		var hover := _text(Info.terrain(w, Codex.AT))
+		var hover := _text(Info.terrain(w, Stage.AT))
 		if Tiles.of(t, "crumbles") < 0:
 			assert_true(hover.begins_with(facts), name)
 		else:
@@ -220,14 +220,14 @@ func test_the_glossary_tells_each_shared_rule_once_by_its_tag() -> void:
 	assert_eq(_names(tab).size(), terms.size())
 	for term: String in terms:
 		assert_eq(_text(Codex.detail(_entry(tab, term))), term + ".\n" + "\n".join(terms[term]))
-	var w := Codex.stage()
-	w.set_tile(Codex.AT, World.BOARD)
-	assert_true(_text(Info.terrain_facts(w, Codex.AT)).split("\n").has("가연성."))
+	var w := Stage.world()
+	w.set_tile(Stage.AT, World.BOARD)
+	assert_true(_text(Info.terrain_facts(w, Stage.AT)).split("\n").has("가연성."))
 	assert_false(
-		_text(Info.terrain_facts(w, Codex.AT)).contains("재"), "the burn rule is not repeated"
+		_text(Info.terrain_facts(w, Stage.AT)).contains("재"), "the burn rule is not repeated"
 	)
-	w.set_tile(Codex.AT, World.TRAP_FIRE)
-	assert_true(_text(Info.terrain_facts(w, Codex.AT)).split("\n").has("함정."))
+	w.set_tile(Stage.AT, World.TRAP_FIRE)
+	assert_true(_text(Info.terrain_facts(w, Stage.AT)).split("\n").has("함정."))
 
 
 func test_the_codex_key_is_slash_and_help_keeps_shift_slash() -> void:

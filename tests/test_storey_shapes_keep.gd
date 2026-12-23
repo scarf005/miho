@@ -70,8 +70,8 @@ func test_each_wall_of_the_keep_has_one_way_in_on_the_side_opposite_the_next() -
 	for seed_value in 30:
 		var w := Built.world(seed_value)
 		var core := _drawn(Skeletons.KEEP, w)
-		var mid := FloorGen._centre(core)
-		var gates := _gates(w, FloorGen._centre(w.rooms[0]), mid)
+		var mid := Carve.centre(core)
+		var gates := _gates(w, Carve.centre(w.rooms[0]), mid)
 		var label := "seed %d %s" % [seed_value, gates]
 		assert_eq(gates.size(), 2, label)
 		var a: Vector2i = gates[0] - mid
@@ -102,8 +102,8 @@ func test_the_citadel_holds_its_exit_in_a_keep_on_an_island_of_sky_with_one_brid
 			if w.tiles[i] == World.BRIDGE:
 				bridges.append(i)
 		assert_gt(bridges.size(), 0, label)
-		var mid := Grid.index(FloorGen._centre(core))
-		var from := FloorGen._centre(w.rooms[0])
+		var mid := Grid.index(Carve.centre(core))
+		var from := Carve.centre(w.rooms[0])
 		var open := Masks.floor_of(w)
 		assert_gte(Grid.search(from, open).dist[mid], 0, label)
 		for i in bridges:
@@ -116,9 +116,9 @@ func test_the_citadel_starts_in_a_room_by_its_ring_when_its_first_wings_come_up_
 	for seed_value in [480, 829, 841]:
 		var w := Built.world(seed_value)
 		var core := _drawn(Skeletons.CITADEL, w)
-		var from := FloorGen._centre(w.rooms[0])
+		var from := Carve.centre(w.rooms[0])
 		assert_ne(w.rooms[0], core, str(seed_value))
-		assert_gt(Grid.search(from, Masks.floor_of(w)).dist[Grid.index(FloorGen._centre(core))], 0)
+		assert_gt(Grid.search(from, Masks.floor_of(w)).dist[Grid.index(Carve.centre(core))], 0)
 
 
 func test_the_boss_of_the_citadel_stands_with_the_elixir() -> void:

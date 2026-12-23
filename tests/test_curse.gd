@@ -465,7 +465,7 @@ func test_a_creature_dying_on_a_rising_body_does_not_stop_it() -> void:
 
 func test_every_curse_named_in_a_jars_entry_is_coloured_whole() -> void:
 	var bad := ""
-	for row: Array in Keywords.lines(Codex.flow(TileActs.jar(), 60.0)):
+	for row: Array in WordColors.lines(Codex.flow(TileActs.jar(), 60.0)):
 		for run: Array in row:
 			if run[1] == Palette.BAD:
 				bad += run[0]

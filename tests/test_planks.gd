@@ -19,9 +19,9 @@ func _world(depth := 2) -> World:
 		w.depth = below
 		Storeys.leave(w)
 	w.tiles.fill(World.SKY)
-	FloorGen._fill(w, Rect2i(1, 1, 10, 20), World.FLOOR)
-	FloorGen._fill(w, Rect2i(16, 1, 10, 20), World.FLOOR)
-	FloorGen._fill(w, Rect2i(11, ROW, 5, 1), World.BOARD)
+	Carve.fill(w, Rect2i(1, 1, 10, 20), World.FLOOR)
+	Carve.fill(w, Rect2i(16, 1, 10, 20), World.FLOOR)
+	Carve.fill(w, Rect2i(11, ROW, 5, 1), World.BOARD)
 	var me := Actor.new()
 	me.id = w.new_id()
 	me.kind = &"miho"

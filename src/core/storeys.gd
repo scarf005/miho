@@ -64,6 +64,7 @@ static func enter(w: World, depth: int) -> void:
 	w.depth = depth
 	w.scent.clear()
 	w.strong.clear()
+	w.flares.clear()
 	var riding := Guise.shadows(w, w.player())
 	for s in w.shots:
 		s.gone = true

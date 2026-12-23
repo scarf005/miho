@@ -164,19 +164,8 @@ const CARVES := 100
 ## The skeleton a storey is built on when its own never comes out sound: one that builds on
 ## every storey (RunPlan.FIRST), the first among them.
 const FALLBACK := Skeletons.AVENUE
-## A room is at least ROOM_LEAST tiles across; one that fits in ROOM_MOST stays
-## whole at the chance WHOLE, and is cut again otherwise.
-const ROOM_LEAST := 3
-const ROOM_MOST := Vector2i(12, 8)
-const WHOLE := 0.4
 ## The chance that a pavilion's first cut is a gallery.
 const GALLERIES := 0.6
-## The most doorways opened beyond those that join every room, and the least walk
-## between the two sides of one, or of a bridge beyond the first of a pair; the share
-## of doorways that hold a sliding door.
-const LOOPS := 6
-const APART := 14
-const DOORS := 0.6
 ## A hidden door joins two rooms at least this many steps apart without it.
 const SHORTCUT := 10
 const FOE_DISTANCE := 12
@@ -204,11 +193,7 @@ const MIN_HEIGHT := 14
 ## First and last row a bridge may cross on; every pavilion spans them.
 const BRIDGE_ROWS := Vector2i(10, 17)
 const WINDOWS := 0.35
-## The share of doors that start open.
-const OPEN_DOORS := 0.3
 
-## The tile kinds Native.doorways and Native.doorway deal in.
-static var _door_kinds := PackedByteArray([World.WALL, World.FLOOR, World.DOOR, World.DOOR_OPEN])
 ## Vacancy.mask's options for a bare tile: plain floor, not the start.
 static var _bare_opts := {ground = Vacancy.only(World.FLOOR), clear = 0}
 
@@ -288,11 +273,11 @@ static func _build(
 			and Skeletons.routes_hold(w, skeleton, w.rooms[0], goal)
 		):
 			break
-	w.start = _centre(w.rooms[0])
+	w.start = Carve.centre(w.rooms[0])
 	if outside:
 		if not goal.has_area():
-			goal = _farthest(w, w.start)
-		w.start = Outside.doorstep(w, _centre(goal))
+			goal = farthest(w, w.start)
+		w.start = Outside.doorstep(w, Carve.centre(goal))
 	me.pos = w.start
 	var home := rooms_by(w, w.start)
 	var kept := Outside.home(w) if outside else home
@@ -301,13 +286,13 @@ static func _build(
 	if goal.has_area():
 		w.rooms.append(goal)
 	else:
-		goal = _farthest(w, w.start)
+		goal = farthest(w, w.start)
 	w.elixir = Vector2i(-1, -1)
 	w.stairs = Vector2i(-1, -1)
 	if w.depth >= World.FLOORS:
-		w.elixir = _centre(goal)
+		w.elixir = Carve.centre(goal)
 	else:
-		w.stairs = _centre(goal)
+		w.stairs = Carve.centre(goal)
 	w.down = w.start if w.depth >= 2 else Vector2i(-1, -1)
 	var element := RunPlan.element(w.rng.seed, w.depth, skeleton)
 	_lanterns(w, home, goal, RunPlan.light(w.rng.seed, w.depth))
@@ -326,10 +311,6 @@ static func _build(
 		if spot.x >= 0:
 			w.peaches.append(spot)
 	return set_room
-
-
-static func _centre(r: Rect2i) -> Vector2i:
-	return r.position + r.size / 2
 
 
 ## Empties the storey of everything but Miho: every tile `fill`, no creature, projectile, room,
@@ -379,9 +360,9 @@ static func clear(w: World, fill: int) -> void:
 static func _carve(w: World, skeleton: StringName, concept := &"") -> Dictionary:
 	clear(w, World.SKY)
 	var plan := Skeletons.draw(w, skeleton, concept)
-	var hidden: Array = _loops(w, plan.spots, plan.links) + plan.get("sealed", [])
+	var hidden: Array = Carve.loops(w, plan.spots, plan.links) + plan.get("sealed", [])
 	shuffle(w.rng, hidden)
-	_hide_doors(w, hidden)
+	hide_doors(w, hidden)
 	_windows(w)
 	return plan
 
@@ -392,11 +373,11 @@ static func pavilions(w: World) -> Dictionary:
 	var blocks := _pavilions(w)
 	var galleries: Array[Rect2i] = []
 	for b in blocks:
-		_fill(w, b, World.WALL)
-		_fill(w, b.grow(-1), World.FLOOR)
-		_split(w, b.grow(-1), galleries, w.rng.randf() < GALLERIES)
-	w.rooms.sort_custom(func(a: Rect2i, b: Rect2i): return _centre(a).x < _centre(b).x)
-	var plan := {spots = _doorways(w, galleries), links = [], goal = Rect2i()}
+		Carve.fill(w, b, World.WALL)
+		Carve.fill(w, b.grow(-1), World.FLOOR)
+		Carve.split(w, b.grow(-1), galleries, w.rng.randf() < GALLERIES)
+	w.rooms.sort_custom(func(a: Rect2i, b: Rect2i): return Carve.centre(a).x < Carve.centre(b).x)
+	var plan := {spots = Carve.doorways(w, galleries), links = [], goal = Rect2i()}
 	for i in range(1, blocks.size()):
 		var leap := _leap(blocks[i - 1], blocks[i])
 		var rows := _bridge_rows(w, blocks[i - 1], blocks[i], leap >= LEAP.x and leap <= LEAP.y)
@@ -407,17 +388,17 @@ static func pavilions(w: World) -> Dictionary:
 
 
 ## A bridge on row y between `west` and `east`, when it joins what is not yet joined
-## or saves a walk of at least APART steps; the second joins `links`. False when it
+## or saves a walk of at least Carve.APART steps; the second joins `links`. False when it
 ## stays uncut.
 static func link_far(w: World, west: Rect2i, east: Rect2i, y: int, links: Array) -> bool:
 	var a := Vector2i(west.end.x - 2, y)
 	var b := Vector2i(east.position.x + 1, y)
 	var dist: int = Grid.distance(a, Masks.floor_of(w), b)
-	if dist >= 0 and dist < APART:
+	if dist >= 0 and dist < Carve.APART:
 		return false
 	if dist >= 0:
 		links.append({at = a + Vector2i.RIGHT * 2, a = a, b = b})
-	_bridge(w, west, east, y)
+	Carve.bridge(w, west, east, y)
 	return true
 
 
@@ -451,95 +432,6 @@ static func _pavilions(w: World) -> Array[Rect2i]:
 	return out
 
 
-## Cuts the floor `r` into rooms with walls one tile thick: across its longer
-## side (measured against `most`) while each part keeps ROOM_LEAST, until a
-## part fits in `most` and stays whole at the chance WHOLE. A `gallery` cut
-## is two walls with a hall one tile wide between them.
-static func _split(
-	w: World, r: Rect2i, galleries: Array[Rect2i], gallery := false, most := ROOM_MOST
-) -> void:
-	var wide := r.size.x * most.y >= r.size.y * most.x
-	var span := r.size.x if wide else r.size.y
-	var fits := r.size.x <= most.x and r.size.y <= most.y
-	gallery = gallery and span >= 2 * ROOM_LEAST + 3
-	var cut := 3 if gallery else 1
-	if span < 2 * ROOM_LEAST + cut or (fits and w.rng.randf() < WHOLE):
-		w.rooms.append(r)
-		return
-	var at := w.rng.randi_range(ROOM_LEAST, span - ROOM_LEAST - cut)
-	var axis := Vector2i(1, 0) if wide else Vector2i(0, 1)
-	var across := Vector2i.ONE - axis
-	var wall := Rect2i(r.position + axis * at, axis * cut + across * r.size)
-	_fill(w, wall, World.WALL)
-	if gallery:
-		var hall := Rect2i(wall.position + axis, axis + across * r.size)
-		_fill(w, hall, World.FLOOR)
-		galleries.append(hall)
-	_split(w, Rect2i(r.position, r.size - axis * (span - at)), galleries, false, most)
-	_split(
-		w,
-		Rect2i(r.position + axis * (at + cut), r.size - axis * (at + cut)),
-		galleries,
-		false,
-		most
-	)
-
-
-## Doorways in the walls between rooms and galleries. Parts a walk already joins count
-## as one. In a random order, a
-## wall tile with two different parts on opposite sides and wall on the other two
-## opens when it joins parts not yet joined, until all are one. DOORS of them hold a
-## sliding door, OPEN_DOORS of those open. Returns the tiles left that could still
-## have been doorways: [tile, across, part, part], where parts below w.rooms.size()
-## are rooms.
-static func _doorways(w: World, galleries: Array[Rect2i]) -> Array:
-	var parts := w.rooms.duplicate()
-	parts.append_array(galleries)
-	var cut := Native.doorways(
-		parts,
-		w.tiles,
-		Masks.floor_of(w),
-		w.secrets.keys(),
-		w.rng,
-		_door_kinds,
-		DOORS,
-		OPEN_DOORS,
-		Grid.W
-	)
-	w.tiles = cut[0]
-	var spots: PackedInt32Array = cut[1]
-	var left := []
-	for i in range(0, spots.size(), 4):
-		var across := Vector2i.DOWN if spots[i + 1] == 1 else Vector2i.RIGHT
-		left.append([Grid.at(spots[i]), across, spots[i + 2], spots[i + 3]])
-	return left
-
-
-## Up to `most` more doorways on `spots` (from _doorways), each only where the walk
-## between its two sides is at least APART steps, so that a hunted fox has somewhere
-## to slip away. Each joins `links`. Returns the spots left.
-static func _loops(w: World, spots: Array, links: Array, most := LOOPS) -> Array:
-	var open := Masks.floor_of(w)
-	var cut := 0
-	var left := []
-	for s: Array in spots:
-		var p: Vector2i = s[0]
-		var d: Vector2i = s[1]
-		if cut < most and _walled(w, p, d) and Grid.distance(p - d, open, p + d) >= APART:
-			_doorway(w, p)
-			open[Grid.index(p)] = 1
-			links.append({at = p, a = p - d, b = p + d})
-			cut += 1
-		else:
-			left.append(s)
-	return left
-
-
-## A doorway at p: a sliding door at the chance DOORS (open at OPEN_DOORS), else bare.
-static func _doorway(w: World, p: Vector2i) -> void:
-	w.tiles = Native.doorway(w.tiles, Grid.index(p), w.rng, _door_kinds, DOORS, OPEN_DOORS)
-
-
 ## Shuffles `a` with a generator of the world's, so that a seed builds the same storey.
 static func shuffle(rng: RandomNumberGenerator, a: Array) -> void:
 	for i in range(a.size() - 1, 0, -1):
@@ -549,20 +441,15 @@ static func shuffle(rng: RandomNumberGenerator, a: Array) -> void:
 		a[j] = t
 
 
-## p is a wall with wall on both sides across `across`, and no hidden door there.
-static func _walled(w: World, p: Vector2i, across: Vector2i) -> bool:
-	return Native.walled(w.tiles, w.secrets, p, across, World.WALL, Grid.W)
-
-
 ## The hidden doors of storey `depth`: two, and one more every third storey.
 static func hidden_doors(depth: int) -> int:
 	return 2 + (depth - 1) / 3
 
 
-## `hidden_doors` of them, on tiles of `spots` (from _doorways)
+## `hidden_doors` of them, on tiles of `spots` (from Carve.doorways)
 ## between two rooms at least SHORTCUT steps apart, neither the start room
 ## (rooms[0]), where one would be found, and let light in, at once.
-static func _hide_doors(w: World, spots: Array) -> void:
+static func hide_doors(w: World, spots: Array) -> void:
 	var open := Masks.floor_of(w)
 	for s: Array in spots:
 		if w.secrets.size() >= hidden_doors(w.depth):
@@ -572,7 +459,7 @@ static func _hide_doors(w: World, spots: Array) -> void:
 		var a := room_at(w, p - d)
 		var b := room_at(w, p + d)
 		var rooms := a.has_area() and b.has_area() and a != w.rooms[0] and b != w.rooms[0]
-		if rooms and _walled(w, p, d):
+		if rooms and Carve.walled(w, p, d):
 			var dist: PackedInt32Array = Grid.search(p - d, open).dist
 			if dist[Grid.index(p + d)] >= SHORTCUT:
 				w.secrets[p] = true
@@ -630,25 +517,16 @@ static func _ledges(w: World, west: Rect2i, east: Rect2i, rows: Array[int]) -> v
 		var spots: Array[Vector2i] = []
 		for y in range(top, bottom):
 			var p := Vector2i(side[0], y)
-			if w.tile(p + side[1]) == World.FLOOR and _walled(w, p, side[1]):
+			if w.tile(p + side[1]) == World.FLOOR and Carve.walled(w, p, side[1]):
 				spots.append(p)
 		if spots.is_empty():
 			return
 		doors.append(spots[w.rng.randi_range(0, spots.size() - 1)])
 	for p in doors:
-		_doorway(w, p)
+		Carve.doorway(w, p)
 	for y in range(top, bottom):
 		w.tiles[Grid.index(Vector2i(west.end.x, y))] = World.BOARD
 		w.tiles[Grid.index(Vector2i(east.position.x - 1, y))] = World.BOARD
-
-
-## A plank across the sky on row y from `west` to `east`, through an opening
-## in each of their outer walls.
-static func _bridge(w: World, west: Rect2i, east: Rect2i, y: int) -> void:
-	for x in range(west.end.x, east.position.x):
-		w.tiles[Grid.index(Vector2i(x, y))] = World.BRIDGE
-	w.tiles[Grid.index(Vector2i(west.end.x - 1, y))] = World.FLOOR
-	w.tiles[Grid.index(Vector2i(east.position.x, y))] = World.FLOOR
 
 
 ## A window on some outer wall tiles that face the sky on one side only with
@@ -662,7 +540,7 @@ static func _windows(w: World) -> void:
 
 ## Walls over the windows an event room left with no sky on one side or no room
 ## on the other (a room laid over the sky inside it floors it), and over any beside a
-## hidden door, which stands in plain wall (`_walled`).
+## hidden door, which stands in plain wall (`Carve.walled`).
 static func _shut_windows(w: World) -> void:
 	for i in w.tiles.size():
 		if w.tiles[i] != World.WINDOW:
@@ -678,21 +556,17 @@ static func _shut_windows(w: World) -> void:
 			w.tiles[i] = World.WALL
 
 
-static func _fill(w: World, r: Rect2i, t: int) -> void:
-	w.tiles = Native.fill(w.tiles, r, t, Grid.W)
-
-
 ## Whether every open tile is reachable from the first room, walking round the
 ## tiles in `blocked`, through whatever opens in time (Tiles.opens) and through
 ## the sealing walls of treasure rooms (World.seals); and every lantern of a
 ## sealing wall can be stood beside while the wall stands.
 static func connected(w: World, blocked: Array = []) -> bool:
-	if not Native.whole(_centre(w.rooms[0]), Masks.opened(w, blocked), Grid.W):
+	if not Native.whole(Carve.centre(w.rooms[0]), Masks.opened(w, blocked), Grid.W):
 		return false
 	if w.seals.is_empty():
 		return true
 	var shut := Masks.floor_of(w, blocked, func(_p): return false)
-	var reach: PackedInt32Array = Grid.search(_centre(w.rooms[0]), shut).dist
+	var reach: PackedInt32Array = Grid.search(Carve.centre(w.rooms[0]), shut).dist
 	return w.seals.values().all(
 		func(ls):
 			return ls.all(
@@ -701,11 +575,12 @@ static func connected(w: World, blocked: Array = []) -> bool:
 	)
 
 
-static func _farthest(w: World, from: Vector2i) -> Rect2i:
+## The room whose middle is the longest walk from `from`.
+static func farthest(w: World, from: Vector2i) -> Rect2i:
 	var dist: PackedInt32Array = Grid.search(from, Masks.floor_of(w)).dist
 	var best := w.rooms[0]
 	for r in w.rooms:
-		if dist[Grid.index(_centre(r))] > dist[Grid.index(_centre(best))]:
+		if dist[Grid.index(Carve.centre(r))] > dist[Grid.index(Carve.centre(best))]:
 			best = r
 	return best
 
@@ -865,7 +740,7 @@ static func _creatures(w: World, element: StringName) -> void:
 			if spot.x < 0:
 				_place(w, kind)
 			else:
-				var a := _arrive(w, kind, spot)
+				var a := arrive(w, kind, spot)
 				a.ties.leader = lead.id
 
 
@@ -882,11 +757,11 @@ static func _place(w: World, kind: StringName) -> Actor:
 		spot = _by_lantern(w)
 	if spot.x < 0:
 		spot = _random_spot(w, FOE_DISTANCE, Vector2i(-1, -1), Bestiary.ground(kind))
-	return _arrive(w, kind, spot) if spot.x >= 0 else null
+	return arrive(w, kind, spot) if spot.x >= 0 else null
 
 
 ## A creature of `kind` at `at`, charging for a random while.
-static func _arrive(w: World, kind: StringName, at: Vector2i) -> Actor:
+static func arrive(w: World, kind: StringName, at: Vector2i) -> Actor:
 	var a := spawn(w, kind, at)
 	a.magic.cooldown = w.rng.randi_range(1, Bestiary.info(kind).get("cd", 1))
 	return a
@@ -931,7 +806,7 @@ static func patrol_point(w: World, a: Actor) -> Vector2i:
 	var maze := Labyrinth.site(w)
 	if not maze.is_empty() and maze.area.has_point(a.brain.home):
 		return Labyrinth.patrol_point(w, maze)
-	return _centre(w.rooms[w.rng.randi_range(0, w.rooms.size() - 1)])
+	return Carve.centre(w.rooms[w.rng.randi_range(0, w.rooms.size() - 1)])
 
 
 ## The tile nearest `from` across the `open` tiles (floor when none are given) that is

@@ -11,8 +11,8 @@ func _told(name: String) -> String:
 
 
 func _tile(t: int) -> World:
-	var w := Codex.stage()
-	w.set_tile(Codex.AT, t)
+	var w := Stage.world()
+	w.set_tile(Stage.AT, t)
 	return w
 
 
@@ -20,7 +20,7 @@ func _shot(w: World, cards: Array) -> Shot:
 	var s := Shot.new()
 	s.spell = Spell.make(cards)
 	s.caster = w.player().id
-	s.pos = Codex.AT
+	s.pos = Stage.AT
 	s.dir = Vector2i.RIGHT
 	return s
 
@@ -30,7 +30,7 @@ func _laid(t: int) -> Dictionary:
 	var out := {}
 	for c: StringName in Cards.compounds():
 		var w := _tile(t)
-		var at: Array[Vector2i] = [Codex.AT]
+		var at: Array[Vector2i] = [Stage.AT]
 		Compounds.ground(w, _shot(w, Cards.COMPOUND[c].made), c, at)
 		out[c] = w
 	return out
@@ -69,7 +69,7 @@ func test_each_compound_that_changes_a_tile_is_told_on_its_entry_and_no_other() 
 			told[other] = _labels(text, SpellInfo.becomes(other))
 		var laid := _laid(t)
 		for c: StringName in laid:
-			var to: int = laid[c].tile(Codex.AT)
+			var to: int = laid[c].tile(Stage.AT)
 			var label := Lang.t(Cards.NAME[c])
 			if to != t:
 				if not told[to].has(label):
@@ -101,9 +101,9 @@ func test_what_a_tile_blocks_is_one_line_on_every_entry() -> void:
 func test_water_puts_out_a_lantern_and_a_veil_and_the_entry_tells_what_is_left() -> void:
 	for t in [World.LANTERN, World.VEIL]:
 		var w := _tile(t)
-		Terrain.wash(w, Codex.AT)
-		assert_ne(w.tile(Codex.AT), t)
-		var told := _labels(_told(Tiles.of(t, "name")), SpellInfo.becomes(w.tile(Codex.AT)))
+		Terrain.wash(w, Stage.AT)
+		assert_ne(w.tile(Stage.AT), t)
+		var told := _labels(_told(Tiles.of(t, "name")), SpellInfo.becomes(w.tile(Stage.AT)))
 		assert_has(told, "물 주문", str(t))
 	assert_does_not_have(_labels(_told("바닥"), SpellInfo.becomes(World.FLOOR)), "물 주문")
 
@@ -112,70 +112,70 @@ func test_only_bare_floor_takes_the_pool_of_a_water_orb() -> void:
 	for t in [World.FLOOR, World.GRASS]:
 		var w := _tile(t)
 		var s := _shot(w, [Cards.ORB, Cards.WATER])
-		Terrain.touch(w, s, Codex.AT, Vector2i(-1, -1))
+		Terrain.touch(w, s, Stage.AT, Vector2i(-1, -1))
 		var told := _labels(_told(Tiles.of(t, "name")), SpellInfo.becomes(World.SHALLOW))
-		assert_eq(told.has("물 구슬"), w.tile(Codex.AT) == World.SHALLOW, str(t))
+		assert_eq(told.has("물 구슬"), w.tile(Stage.AT) == World.SHALLOW, str(t))
 
 
 func test_an_orb_on_a_wall_on_a_door_and_on_a_lantern_leaves_what_the_entry_tells() -> void:
 	for t in [World.WALL, World.WALL_CRACKED, World.DOOR, World.LANTERN, World.WINDOW]:
 		var w := _tile(t)
-		Terrain.smash(w, _shot(w, [Cards.ORB]), Codex.AT, t)
-		var told := _labels(_told(Tiles.of(t, "name")), SpellInfo.becomes(w.tile(Codex.AT)))
+		Terrain.smash(w, _shot(w, [Cards.ORB]), Stage.AT, t)
+		var told := _labels(_told(Tiles.of(t, "name")), SpellInfo.becomes(w.tile(Stage.AT)))
 		assert_has(told, "구슬", str(t))
 
 
 func test_an_orb_of_earth_or_metal_brings_a_whole_wall_down_and_the_entry_tells_so() -> void:
 	for c: StringName in [Cards.EARTH, Cards.METAL]:
 		var w := _tile(World.WALL)
-		Terrain.smash(w, _shot(w, [Cards.ORB, c]), Codex.AT, World.WALL)
-		var told := _labels(_told("벽"), SpellInfo.becomes(w.tile(Codex.AT)))
+		Terrain.smash(w, _shot(w, [Cards.ORB, c]), Stage.AT, World.WALL)
+		var told := _labels(_told("벽"), SpellInfo.becomes(w.tile(Stage.AT)))
 		assert_has(told, Lang.t(Cards.NAME[c]) + " 구슬")
 	assert_does_not_have(_labels(_told("금 간 벽"), SpellInfo.becomes(World.RUBBLE)), "흙 구슬")
 
 
 func test_walking_into_a_lantern_leaves_what_the_entry_tells() -> void:
 	var w := _tile(World.LANTERN)
-	Terrain.knock(w, w.player(), Codex.AT)
-	assert_has(_labels(_told("등불"), SpellInfo.becomes(w.tile(Codex.AT))), "부딪침")
+	Terrain.knock(w, w.player(), Stage.AT)
+	assert_has(_labels(_told("등불"), SpellInfo.becomes(w.tile(Stage.AT))), "부딪침")
 	assert_false(_told("벽").contains("부딪침:"), "a wall is not knocked")
 
 
 func test_what_is_stepped_on_or_off_is_told_by_what_it_becomes() -> void:
 	for t in [World.REEDS, World.LEAVES]:
 		var w := _tile(t)
-		Terrain.trample(w, Codex.AT)
+		Terrain.trample(w, Stage.AT)
 		assert_string_contains(
-			_told(Tiles.of(t, "name")), "밟으면: " + SpellInfo.becomes(w.tile(Codex.AT))
+			_told(Tiles.of(t, "name")), "밟으면: " + SpellInfo.becomes(w.tile(Stage.AT))
 		)
 	var w := _tile(World.BOARD_ROTTEN)
-	Terrain.crumble(w, w.player(), Codex.AT)
-	assert_string_contains(_told("낡은 마루"), "떠나면: " + SpellInfo.becomes(w.tile(Codex.AT)))
+	Terrain.crumble(w, w.player(), Stage.AT)
+	assert_string_contains(_told("낡은 마루"), "떠나면: " + SpellInfo.becomes(w.tile(Stage.AT)))
 	assert_false(_told("바닥").contains("밟으면:"))
 
 
 func test_a_rotten_board_burns_away_to_what_its_entry_tells() -> void:
 	var w := _tile(World.BOARD_ROTTEN)
-	w.burning[Codex.AT] = 1
+	w.burning[Stage.AT] = 1
 	Terrain.burn(w, [])
-	assert_string_contains(_told("낡은 마루"), "불탄 뒤: " + Tiles.of(w.tile(Codex.AT), "name"))
+	assert_string_contains(_told("낡은 마루"), "불탄 뒤: " + Tiles.of(w.tile(Stage.AT), "name"))
 	assert_false(_told("마루").contains("불탄 뒤:"), "the glossary tells of the rest")
 
 
 func test_a_tile_gas_cannot_lie_on_tells_so_unless_it_is_solid() -> void:
 	for t in [World.DOOR, World.WINDOW, World.SKY, World.FLOOR]:
 		var w := _tile(t)
-		Gas.put(w, Codex.AT, Gas.FOG, 1)
-		assert_eq(_blocks_gas(Tiles.of(t, "name")), not w.gas.has(Codex.AT), str(t))
+		Gas.put(w, Stage.AT, Gas.FOG, 1)
+		assert_eq(_blocks_gas(Tiles.of(t, "name")), not w.gas.has(Stage.AT), str(t))
 	assert_false(_blocks_gas("벽"), "a wall is taken for granted")
 
 
 func test_what_never_takes_fire_is_tagged_and_the_tag_tells_it() -> void:
 	for t: int in Tiles.ROWS:
 		var w := _tile(t)
-		Terrain.ignite(w, Codex.AT, true)
+		Terrain.ignite(w, Stage.AT, true)
 		var tagged := _told(Tiles.of(t, "name")).split("\n").has("소화.")
-		assert_eq(tagged, not w.burning.has(Codex.AT), str(t))
+		assert_eq(tagged, not w.burning.has(Stage.AT), str(t))
 	var told := "\n".join(Glossary.rows()["소화"])
 	for spec in Compounds.HOT:
 		assert_string_contains(told, spec.name)
@@ -184,11 +184,11 @@ func test_what_never_takes_fire_is_tagged_and_the_tag_tells_it() -> void:
 func test_the_entry_of_fire_tells_what_puts_it_out_and_what_it_breathes() -> void:
 	var laid := {}
 	for c: StringName in Cards.compounds():
-		var w := Codex.stage()
-		w.burning[Codex.AT] = World.BURN_ROUNDS
-		var at: Array[Vector2i] = [Codex.AT]
+		var w := Stage.world()
+		w.burning[Stage.AT] = World.BURN_ROUNDS
+		var at: Array[Vector2i] = [Stage.AT]
 		Compounds.ground(w, _shot(w, Cards.COMPOUND[c].made), c, at)
-		laid[Lang.t(Cards.NAME[c])] = not w.burning.has(Codex.AT)
+		laid[Lang.t(Cards.NAME[c])] = not w.burning.has(Stage.AT)
 	for name in ["불", "맹렬한 불"]:
 		var told := _labels(_told(name), "꺼짐")
 		assert_has(told, "물 주문")
@@ -201,10 +201,10 @@ func test_the_entry_of_a_gas_tells_which_spells_lay_it() -> void:
 	for kind: int in Gas.ROWS:
 		var makers := []
 		for c: StringName in Cards.compounds():
-			var w := Codex.stage()
-			var at: Array[Vector2i] = [Codex.AT]
+			var w := Stage.world()
+			var at: Array[Vector2i] = [Stage.AT]
 			Compounds.ground(w, _shot(w, Cards.COMPOUND[c].made), c, at)
-			if Gas.at(w, Codex.AT).x == kind:
+			if Gas.at(w, Stage.AT).x == kind:
 				makers.append(Lang.t(Cards.NAME[c]))
 		var name: String = Gas.of(kind, "name")
 		var told := _told(name)
@@ -215,17 +215,17 @@ func test_the_entry_of_a_gas_tells_which_spells_lay_it() -> void:
 
 
 func test_a_gas_that_blows_up_tells_the_blast_in_the_codex_and_keeps_it_off_the_map_hover() -> void:
-	var w := Codex.stage()
+	var w := Stage.world()
 	var foe := Codex.foe(Codex.foes()[0])
 	foe.id = w.new_id()
 	foe.faction = Actor.HEAVEN
-	foe.pos = Codex.AT
+	foe.pos = Stage.AT
 	foe.hp = 99
 	w.actors.append(foe)
-	Gas.put(w, Codex.AT, Gas.MARSH, Gas.MAX)
+	Gas.put(w, Stage.AT, Gas.MARSH, Gas.MAX)
 	w.sense()
-	var hover := Info.plain(Info.terrain(w, Codex.AT))
-	Gas.light(w, Codex.AT)
+	var hover := Info.plain(Info.terrain(w, Stage.AT))
+	Gas.light(w, Stage.AT)
 	assert_eq(foe.hp, 99 - Gas.BLAST)
 	assert_gt(foe.ailments.alight, 0)
 	var told := _told(Gas.of(Gas.MARSH, "name"))
@@ -238,7 +238,7 @@ func test_a_gas_that_blows_up_tells_the_blast_in_the_codex_and_keeps_it_off_the_
 
 
 func test_steam_wets_whoever_stands_in_it_for_as_long_as_its_entry_tells() -> void:
-	var w := Codex.stage()
+	var w := Stage.world()
 	Status.soak(w, w.player())
 	var told := _told(Gas.of(Gas.STEAM, "name"))
 	assert_string_contains(told, "젖음: %d초" % w.player().ailments.wet)

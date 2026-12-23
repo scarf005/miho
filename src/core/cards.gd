@@ -237,7 +237,7 @@ const COMPOUND := {
 		made = [WATER, FIRE, METAL],
 		shape = [Spray.LINE, 5],
 		sound = &"hiss",
-		told = [["잠듦", "맞은 적"], ["면역", Info.NO_SLEEP]],
+		told = [["잠듦", "맞은 적"], ["면역", Status.NO_SLEEP]],
 		calm = true,
 	},
 	&"talon":

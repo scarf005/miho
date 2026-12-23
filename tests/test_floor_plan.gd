@@ -82,7 +82,7 @@ func test_rooms_are_at_least_three_wide_and_a_wall_apart() -> void:
 		assert_gte(w.rooms.size(), FloorGen.MIN_ROOMS, _label(w))
 		var faults := []
 		for a in w.rooms:
-			if mini(a.size.x, a.size.y) < FloorGen.ROOM_LEAST:
+			if mini(a.size.x, a.size.y) < Carve.ROOM_LEAST:
 				faults.append(a)
 			for b in w.rooms:
 				if a != b and a.grow(1).intersects(b):

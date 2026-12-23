@@ -24,7 +24,7 @@ const CRACKED := 0.25
 
 static func draw(w: World) -> Dictionary:
 	var area := Rect2i(1, 1, Grid.W - 2, Grid.H - 2)
-	FloorGen._fill(w, area, World.WALL)
+	Carve.fill(w, area, World.WALL)
 	_rooms(w, area.grow(-2), _bites(w, area))
 	_delve(w, area.grow(-1))
 	_join(w)
@@ -53,7 +53,7 @@ static func _rooms(w: World, area: Rect2i, bites: Array[Rect2i]) -> void:
 		)
 		var clear := func(o): return not o.grow(2).intersects(r)
 		if w.rooms.all(clear) and bites.all(clear):
-			FloorGen._fill(w, r, World.FLOOR)
+			Carve.fill(w, r, World.FLOOR)
 			w.rooms.append(r)
 
 
@@ -69,7 +69,7 @@ static func _bites(w: World, area: Rect2i) -> Array[Rect2i]:
 		var r := Rect2i(area.position + (area.size - size) * corner, size)
 		if w.rng.randf() < BITES:
 			out.append(r)
-			FloorGen._fill(w, r, World.SKY)
+			Carve.fill(w, r, World.SKY)
 	return out
 
 
@@ -129,8 +129,8 @@ static func _around(tiles: PackedByteArray, i: int) -> Vector2i:
 ## straight line along each axis.
 static func _join(w: World) -> void:
 	for r in w.rooms:
-		var from := FloorGen._centre(w.rooms[0])
-		var to := FloorGen._centre(r)
+		var from := Carve.centre(w.rooms[0])
+		var to := Carve.centre(r)
 		if Grid.distance(from, Masks.floor_of(w), to) >= 0:
 			continue
 		var p := from
@@ -183,7 +183,7 @@ static func _hide_doors(w: World, thin: Array) -> void:
 		if w.secrets.size() >= FloorGen.hidden_doors(w.depth):
 			return
 		if (
-			FloorGen._walled(w, p, d)
+			Carve.walled(w, p, d)
 			and not w.rooms[0].grow(2).has_point(p)
 			and Grid.distance(p - d, open, p + d) >= FloorGen.SHORTCUT
 		):

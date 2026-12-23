@@ -3,7 +3,7 @@ extends RefCounted
 ## The skeletons a storey is built on: what its tiles and rooms look like before
 ## anything is laid in them (FloorGen). Every plan draws rooms on World.rooms, the
 ## start room first, and returns {spots, links, goal}: the wall tiles left that
-## could still be doorways (FloorGen._doorways), the far links it cut, and the room
+## could still be doorways (Carve.doorways), the far links it cut, and the room
 ## that holds the exit (empty for the room farthest from the start). Halls are not
 ## on World.rooms, so nothing is laid in them and they stay walkable.
 ##
@@ -194,8 +194,8 @@ static func routes_hold(w: World, skeleton: StringName, home: Rect2i, goal: Rect
 	if ONE_WAY.has(skeleton):
 		return true
 	var left := Masks.floor_of(w, w.traps.keys() + planks(w), func(_p): return false)
-	var from := FloorGen._centre(home)
-	return two_ways(w, home, goal) and Grid.distance(from, left, FloorGen._centre(goal)) >= 0
+	var from := Carve.centre(home)
+	return two_ways(w, home, goal) and Grid.distance(from, left, Carve.centre(goal)) >= 0
 
 
 ## The tiles of the storey that burn away to sky (Terrain.plank).
@@ -215,7 +215,7 @@ static func far_ends(w: World) -> Rect2i:
 	var homes := w.rooms.duplicate()
 	FloorGen.shuffle(w.rng, homes)
 	for home: Rect2i in homes.slice(0, ENDS_TRIED):
-		var goal := FloorGen._farthest(w, FloorGen._centre(home))
+		var goal := FloorGen.farthest(w, Carve.centre(home))
 		if goal != home and two_ways(w, home, goal):
 			_first(w, home)
 			return goal
@@ -233,12 +233,12 @@ static func _ruin(w: World) -> Dictionary:
 	var from := hall.end.x + 1 if on_west else 1
 	var field := Rect2i(from, 1, Grid.W - 2 - wide - 1, Grid.H - 2)
 	var galleries := BrokenFloor.raise(w, hall)
-	FloorGen._doorways(w, galleries)
+	Carve.doorways(w, galleries)
 	var blocks := Scattered.plant(w, field)
 	var plan := {spots = [], links = [], goal = Rect2i()}
 	blocks.append(hall)
 	Scattered.join(w, blocks, plan.links)
-	plan.sealed = FloorGen._loops(w, FloorGen._doorways(w, galleries), plan.links)
+	plan.sealed = Carve.loops(w, Carve.doorways(w, galleries), plan.links)
 	BrokenFloor.tear(w, hall)
 	if not planks(w).is_empty():
 		plan.goal = far_ends(w)
@@ -288,7 +288,7 @@ static func _ring(w: World, deep := RING_HALL, hollow := false) -> Dictionary:
 	for r in [home, goal]:
 		halls.any(func(h): return _door(w, r, h))
 	_first(w, home)
-	var plan := {spots = FloorGen._doorways(w, halls), links = [], goal = goal}
+	var plan := {spots = Carve.doorways(w, halls), links = [], goal = goal}
 	_cross(w, court, plan.links, 1 if hollow else 2)
 	return plan
 
@@ -298,11 +298,11 @@ static func _ring(w: World, deep := RING_HALL, hollow := false) -> Dictionary:
 static func _ring_walls(w: World, outer: Rect2i, deep := RING_HALL, open := false) -> Dictionary:
 	var inside := outer.grow(-1)
 	var court := inside.grow(-deep - (0 if open else 1))
-	FloorGen._fill(w, outer, World.WALL)
-	FloorGen._fill(w, inside, World.FLOOR)
+	Carve.fill(w, outer, World.WALL)
+	Carve.fill(w, inside, World.FLOOR)
 	if not open:
-		FloorGen._fill(w, court.grow(1), World.WALL)
-	FloorGen._fill(w, court, World.SKY)
+		Carve.fill(w, court.grow(1), World.WALL)
+	Carve.fill(w, court, World.SKY)
 	var halls: Array[Rect2i] = [
 		Rect2i(inside.position, Vector2i(inside.size.x, deep)),
 		Rect2i(inside.position.x, inside.end.y - deep, inside.size.x, deep),
@@ -323,9 +323,9 @@ static func _moonlight(w: World, inside: Rect2i, court: Rect2i) -> void:
 ## pools in its rooms and shallows round them.
 static func _flooded(w: World) -> Dictionary:
 	var x := w.rng.randi_range(BLOCK_STEP + 1, BLOCK_STEP + 3)
-	_tower(w, x, Grid.W - 2 * x - 1, FloorGen.ROOM_MOST, BLOCK_STEP)
+	_tower(w, x, Grid.W - 2 * x - 1, Carve.ROOM_MOST, BLOCK_STEP)
 	var plan := {spots = [], links = [], goal = Rect2i()}
-	plan.sealed = BrokenFloor._loop(w, FloorGen._doorways(w, []), plan.links)
+	plan.sealed = BrokenFloor._loop(w, Carve.doorways(w, []), plan.links)
 	PondGarden.pools(w)
 	plan.goal = far_ends(w)
 	return plan
@@ -338,9 +338,9 @@ static func _timber(w: World) -> Dictionary:
 	var x := w.rng.randi_range(BLOCK_STEP + 1, BLOCK_STEP + 3)
 	_tower(w, x, Grid.W - 2 * x - 1, TIMBER_ROOM, BLOCK_STEP)
 	var plan := {spots = [], links = [], goal = Rect2i()}
-	var left := BrokenFloor._loop(w, FloorGen._doorways(w, []), plan.links)
+	var left := BrokenFloor._loop(w, Carve.doorways(w, []), plan.links)
 	FloorGen.shuffle(w.rng, left)
-	FloorGen._hide_doors(w, left)
+	FloorGen.hide_doors(w, left)
 	for i in w.tiles.size():
 		if w.tiles[i] != World.WALL or w.rng.randf() >= TIMBER_WOOD:
 			continue
@@ -381,14 +381,14 @@ static func _cross(w: World, court: Rect2i, links: Array, edge: int) -> void:
 	var last := court.end + Vector2i.ONE * (edge - 1)
 	var to := Vector2i(last.x, mid.y) if along else Vector2i(mid.x, last.y)
 	var dir: Vector2i = Vector2i.RIGHT if along else Vector2i.DOWN
-	if Grid.distance(from, Masks.floor_of(w), to) < FloorGen.APART:
+	if Grid.distance(from, Masks.floor_of(w), to) < Carve.APART:
 		return
 	links.append({at = from + dir, a = from, b = to})
 	var p := from + dir
 	while p != to:
 		w.tiles[Grid.index(p)] = World.BRIDGE if court.has_point(p) else World.FLOOR
 		p += dir
-	FloorGen._fill(w, Rect2i(mid - Vector2i.ONE, Vector2i(3, 3)), World.FLOOR)
+	Carve.fill(w, Rect2i(mid - Vector2i.ONE, Vector2i(3, 3)), World.FLOOR)
 
 
 ## The avenue: a straight hall between a room at each end, a row of rooms along each
@@ -398,8 +398,8 @@ static func _avenue(w: World) -> Dictionary:
 	var ends: Array[Rect2i] = [_avenue_end(w, true, y), _avenue_end(w, false, y)]
 	var hall_x: int = ends[0].end.x + 1
 	var hall := Rect2i(hall_x, y, ends[1].position.x - 1 - hall_x, AVENUE_HALL)
-	FloorGen._fill(w, hall.grow(1), World.WALL)
-	FloorGen._fill(w, hall, World.FLOOR)
+	Carve.fill(w, hall.grow(1), World.WALL)
+	Carve.fill(w, hall, World.FLOOR)
 	for side: Array in [[y - 1, Vector2i.UP], [hall.end.y, Vector2i.DOWN]]:
 		var from := Vector2i(hall_x - 1, side[0])
 		var to := Vector2i(hall.end.x, side[0])
@@ -415,7 +415,7 @@ static func _avenue(w: World) -> Dictionary:
 		ends.reverse()
 	_first(w, ends[0])
 	_avenue_lamps(w, hall, ends[0])
-	return {spots = FloorGen._doorways(w, [hall]), links = [], goal = ends[1]}
+	return {spots = Carve.doorways(w, [hall]), links = [], goal = ends[1]}
 
 
 ## The room at an end of the avenue, west or east, round the hall's rows from y.
@@ -426,8 +426,8 @@ static func _avenue_end(w: World, west: bool, y: int) -> Rect2i:
 	var low := w.rng.randi_range(AVENUE_REACH.x, AVENUE_REACH.y)
 	var x := off if west else Grid.W - off - width
 	var wall := Rect2i(x, y - top, width, top + AVENUE_HALL + low)
-	FloorGen._fill(w, wall, World.WALL)
-	FloorGen._fill(w, wall.grow(-1), World.FLOOR)
+	Carve.fill(w, wall, World.WALL)
+	Carve.fill(w, wall.grow(-1), World.FLOOR)
 	w.rooms.append(wall.grow(-1))
 	return wall.grow(-1)
 
@@ -467,7 +467,7 @@ static func _towers(w: World) -> Dictionary:
 	if absi(home.get_center().y - goal.get_center().y) < TOWER_ENDS:
 		return {spots = [], links = [], goal = Rect2i()}
 	_first(w, home)
-	var plan := {spots = FloorGen._doorways(w, []), links = [], goal = goal}
+	var plan := {spots = Carve.doorways(w, []), links = [], goal = goal}
 	var crossed: Array[int] = []
 	var picks: Array = [ends[0], ends[1]]
 	var between := rows.filter(func(s): return s[0] > low[0] + 2 and s[0] < high[0] - 2)
@@ -492,7 +492,7 @@ static func _landing_room(w: World, s: Array, in_west: bool) -> Rect2i:
 ## wide with its west wall at x, cut into rooms of `most` at the largest, a floor standing
 ## out of the middle by up to `step` on each side.
 static func _tower(
-	w: World, x: int, width: int, most := FloorGen.ROOM_MOST, step := TOWER_STEP
+	w: World, x: int, width: int, most := Carve.ROOM_MOST, step := TOWER_STEP
 ) -> Array[Rect2i]:
 	var no_galleries: Array[Rect2i] = []
 	var y := w.rng.randi_range(1, 3)
@@ -505,9 +505,9 @@ static func _tower(
 		var out := w.rng.randi_range(0, step)
 		var wide := width + out + w.rng.randi_range(0, step)
 		var r := Rect2i(x - out, y, wide, tall + 1)
-		FloorGen._fill(w, r, World.WALL)
-		FloorGen._fill(w, r.grow(-1), World.FLOOR)
-		FloorGen._split(w, r.grow(-1), no_galleries, false, most)
+		Carve.fill(w, r, World.WALL)
+		Carve.fill(w, r.grow(-1), World.FLOOR)
+		Carve.split(w, r.grow(-1), no_galleries, false, most)
 		floors.append(r)
 		y += tall
 	return floors
@@ -546,11 +546,11 @@ static func _wing(
 		if length - at - width < LOT.x:
 			width = length - at
 		if w.rng.randf() >= gaps:
-			var deep := w.rng.randi_range(FloorGen.ROOM_LEAST, mini(room, DEEP))
+			var deep := w.rng.randi_range(Carve.ROOM_LEAST, mini(room, DEEP))
 			var near := from + along * at
 			row.append(_lot(w, near, near + along * width, out, deep))
-			if room - deep - 1 >= FloorGen.ROOM_LEAST and w.rng.randf() < BEHIND:
-				var back := w.rng.randi_range(FloorGen.ROOM_LEAST, mini(room - deep - 1, DEEP))
+			if room - deep - 1 >= Carve.ROOM_LEAST and w.rng.randf() < BEHIND:
+				var back := w.rng.randi_range(Carve.ROOM_LEAST, mini(room - deep - 1, DEEP))
 				_lot(w, near + out * (deep + 1), near + along * width + out * (deep + 1), out, back)
 		at += width
 	return row
@@ -561,8 +561,8 @@ static func _wing(
 static func _lot(w: World, a: Vector2i, b: Vector2i, out: Vector2i, deep: int) -> Rect2i:
 	var far := b + out * (deep + 1)
 	var wall := Rect2i(a.min(far), (a - far).abs() + Vector2i.ONE)
-	FloorGen._fill(w, wall, World.WALL)
-	FloorGen._fill(w, wall.grow(-1), World.FLOOR)
+	Carve.fill(w, wall, World.WALL)
+	Carve.fill(w, wall.grow(-1), World.FLOOR)
 	w.rooms.append(wall.grow(-1))
 	return wall.grow(-1)
 
@@ -572,7 +572,7 @@ static func _door(w: World, a: Rect2i, b: Rect2i) -> bool:
 	var spots := _door_spots(w, a, b)
 	if spots.is_empty():
 		return false
-	FloorGen._doorway(w, spots[w.rng.randi_range(0, spots.size() - 1)])
+	Carve.doorway(w, spots[w.rng.randi_range(0, spots.size() - 1)])
 	return true
 
 

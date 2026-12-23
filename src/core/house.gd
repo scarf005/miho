@@ -39,8 +39,8 @@ static func build(w: World) -> void:
 	)
 	var hut := Rect2i(middle - HUT / 2 + shift, HUT)
 	var inside := hut.grow(-1)
-	FloorGen._fill(w, hut, World.WOOD_WALL)
-	FloorGen._fill(w, inside, World.BOARD)
+	Carve.fill(w, hut, World.WOOD_WALL)
+	Carve.fill(w, inside, World.BOARD)
 	var floor_tiles: Array[Vector2i] = []
 	for y in range(inside.position.y, inside.end.y):
 		for x in range(inside.position.x, inside.end.x):

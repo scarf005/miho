@@ -160,7 +160,7 @@ static func _entrances(w: World) -> Array[Dictionary]:
 			if w.tile(p + d) == World.SKY:
 				out.append({start = p + d, door = Vector2i(-1, -1), inside = p})
 		for d in Placement.SIDES:
-			if FloorGen._walled(w, p + d, d) and w.tile(p + d * 2) == World.SKY:
+			if Carve.walled(w, p + d, d) and w.tile(p + d * 2) == World.SKY:
 				out.append({start = p + d * 2, door = p + d, inside = p})
 	return out
 

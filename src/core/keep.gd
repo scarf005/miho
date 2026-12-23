@@ -46,7 +46,7 @@ static func draw(w: World) -> Dictionary:
 	var door := _door(w, mid, side)
 	_door(w, inner, -side)
 	Skeletons._first(w, _farthest(rooms, door))
-	return {spots = [], links = [], goal = core, sealed = FloorGen._doorways(w, [])}
+	return {spots = [], links = [], goal = core, sealed = Carve.doorways(w, [])}
 
 
 ## The citadel: a ring with rooms east and west of it, a keep of one band in its court,
@@ -73,7 +73,7 @@ static func citadel(w: World) -> Dictionary:
 	var home := _farthest(near, landing)
 	ring.halls.any(func(h): return Skeletons._door(w, home, h))
 	Skeletons._first(w, home)
-	var left := FloorGen._doorways(w, ring.halls)
+	var left := Carve.doorways(w, ring.halls)
 	var keep := func(s: Array) -> bool: return ring.court.has_point(s[0])
 	return {
 		spots = left.filter(func(s): return not keep.call(s)),
@@ -111,7 +111,7 @@ static func _inset(w: World, wall: Rect2i, more: int) -> Rect2i:
 ## The innermost room, inside wall `inner`.
 static func _core(w: World, inner: Rect2i) -> Rect2i:
 	var core := inner.grow(-1)
-	FloorGen._fill(w, core, World.FLOOR)
+	Carve.fill(w, core, World.FLOOR)
 	w.rooms.append(core)
 	return core
 
@@ -119,13 +119,13 @@ static func _core(w: World, inner: Rect2i) -> Rect2i:
 ## The walls `outer` and `inner` and the rooms of the band between them, with doorways
 ## all round it; returns the rooms.
 static func _band(w: World, outer: Rect2i, inner: Rect2i) -> Array[Rect2i]:
-	FloorGen._fill(w, outer, World.WALL)
-	FloorGen._fill(w, outer.grow(-1), World.FLOOR)
+	Carve.fill(w, outer, World.WALL)
+	Carve.fill(w, outer.grow(-1), World.FLOOR)
 	var top := outer.position.y + 1
 	var tall := outer.size.y - 2
 	for x in [inner.position.x, inner.end.x - 1]:
-		FloorGen._fill(w, Rect2i(x, top, 1, tall), World.WALL)
-	FloorGen._fill(w, inner, World.WALL)
+		Carve.fill(w, Rect2i(x, top, 1, tall), World.WALL)
+	Carve.fill(w, inner, World.WALL)
 	var across := inner.size.x - 2
 	var deep := inner.position - outer.position - Vector2i.ONE
 	var ring := _cut(w, Rect2i(inner.position.x + 1, top, across, deep.y))
@@ -150,12 +150,12 @@ static func _cut(w: World, r: Rect2i) -> Array[Rect2i]:
 	var at := 0
 	while at < length:
 		var piece := w.rng.randi_range(Skeletons.LOT.x, Skeletons.LOT.y)
-		if length - at - piece - 1 < FloorGen.ROOM_LEAST:
+		if length - at - piece - 1 < Carve.ROOM_LEAST:
 			piece = length - at
 		out.append(Rect2i(r.position + along * at, across + along * piece))
 		w.rooms.append(out[-1])
 		if at + piece < length:
-			FloorGen._fill(w, Rect2i(r.position + along * (at + piece), across + along), World.WALL)
+			Carve.fill(w, Rect2i(r.position + along * (at + piece), across + along), World.WALL)
 		at += piece + 1
 	return out
 
@@ -169,7 +169,7 @@ static func _door(w: World, wall: Rect2i, side: Vector2i) -> Vector2i:
 	if spots.is_empty():
 		return wall.position
 	var at: Vector2i = spots[w.rng.randi_range(0, spots.size() - 1)]
-	FloorGen._doorway(w, at)
+	Carve.doorway(w, at)
 	return at
 
 
@@ -185,7 +185,7 @@ static func _spots(w: World, wall: Rect2i, side: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for k in range(1, length - 1):
 		var p := start + along * k
-		if FloorGen.room_at(w, p - side).has_area() and FloorGen._walled(w, p, side):
+		if FloorGen.room_at(w, p - side).has_area() and Carve.walled(w, p, side):
 			out.append(p)
 	return out
 
