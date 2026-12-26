@@ -124,7 +124,7 @@ func test_a_tile_in_sight_tells_its_gas_from_the_rules() -> void:
 	w.sense()
 	var text := Info.plain(Info.terrain(w, at))
 	assert_string_contains(text, "안개: 2/%d" % Gas.MAX)
-	assert_false(text.contains("시야 막음"), "thin gas leaves sight open")
+	assert_false(text.contains("시야를 막"), "thin gas leaves sight open")
 	assert_string_contains(text, "감소: 초당 %d%%" % Gas.of(Gas.FOG, "decay"))
 	assert_false(text.contains("피해"), text)
 	Gas.put(w, at, Gas.FOG, 1)
@@ -141,7 +141,7 @@ func test_steam_tells_its_harm_decay_and_wetting() -> void:
 	assert_string_contains(text, "증기: 4/%d" % Gas.MAX)
 	assert_string_contains(text, "감소: 초당 %d%%" % Gas.of(Gas.STEAM, "decay"))
 	assert_string_contains(text, "초당 피해: %d" % Gas.of(Gas.STEAM, "harm"))
-	assert_string_contains(text, "북: %d초 동안 소음 없음" % Drums.WET_ROUNDS)
+	assert_string_contains(text, "북이 %d초 동안 울리지 않는다." % Drums.WET_ROUNDS)
 
 
 func test_smoke_tells_its_decay() -> void:

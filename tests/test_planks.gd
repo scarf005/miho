@@ -94,8 +94,8 @@ func test_the_hover_tells_what_a_plank_leaves_when_burnt_and_a_board_on_a_floor_
 	var plank_says := Info.plain(Info.terrain_facts(w, AT))
 	var board_says := Info.plain(Info.terrain_facts(w, floor_board))
 	_burn_out(w, AT)
-	assert_string_contains(plank_says, "탄 뒤: %s" % Tiles.of(w.tile(AT), "name"))
-	assert_false(board_says.contains("탄 뒤"), board_says)
+	assert_string_contains(plank_says, SpellInfo.turns("다 타면 {0}이/가 된다.", w.tile(AT)))
+	assert_false(board_says.contains("다 타면"), board_says)
 
 
 func test_a_creature_on_a_plank_falls_when_it_gives_way() -> void:

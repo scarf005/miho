@@ -5,7 +5,6 @@ extends RefCounted
 ## speed, turn, reach, light, sound) follow on one row (`_pack`).
 
 const LABEL := Palette.DIM
-const MUZZLE := ["발사 빛", "쏜 칸"]
 ## The talismans that make each shape but a spray.
 const RECIPE := {
 	Spell.LEAP: Cards.COMPOUND[Cards.VAULT].made,
@@ -208,8 +207,6 @@ static func _told(s: Spell) -> Array:
 		lines = _spray(s)
 		if s.level() > 0:
 			lines.append_array(_reacts(s, s.slots[0]))
-		if s.gun():
-			lines.append(_pair(MUZZLE))
 		return lines + _lines(_sounds(s))
 	lines = _shape(s) + _fuse(Flight.fused(s))
 	if s.edged():
@@ -227,9 +224,7 @@ static func _told(s: Spell) -> Array:
 	if s.swaps():
 		lines.append_array(_swap())
 	if not s.light(Actor.FOX).is_empty():
-		lines.append(_line("빛", _light(s.light(Actor.FOX))))
-	if s.gun():
-		lines.append(_pair(MUZZLE))
+		lines.append(_light(s.light(Actor.FOX)))
 	return lines + _lines(_sounds(s))
 
 
@@ -266,7 +261,6 @@ static func own(kind: StringName) -> Array:
 ## What `s` does cast on Miho herself, with , or a click on her; nothing for a
 ## spell that does not go on her.
 static func ward(s: Spell) -> Array:
-	var on := "자신에게"
 	var kind := Guise.kind(s)
 	if kind == &"":
 		return []
@@ -277,17 +271,15 @@ static func ward(s: Spell) -> Array:
 			_say("마지막으로 처치한 적의 모습으로 둔갑한다."),
 			[[Info._text(Info.NOT_FOOLED), Palette.TEXT]],
 			_say("둔갑한 채로 발톱을 휘둘러 기습할 수 있다."),
-			_line("풀림", Lang.t("적 옆에서 %d초, 주문 사용, 피해") % Guise.BESIDE),
+			[[Info._text(Guise.ENDS), Palette.TEXT]],
 			loud,
 		]
 	if kind == Guise.TALON:
-		var metal: String = Cards.NAME[Cards.METAL]
 		return (
-			[_say("발톱을 쇠처럼 날카롭게 벼린다.")]
+			[_say("발톱을 쇠처럼 날카롭게 벼린다."), [[Info._text(Guise.BLUNTED), Palette.TEXT]]]
 			+ _pack(
 				[
 					_line("발톱 피해", "+%d" % Guise.TALON_HARM),
-					_line(Lang.t("%s 면역인 적") % Lang.t(metal), "+%d" % Guise.TALON_ABSORBED),
 					loud,
 					_line("근접 소음", "%d" % Guise.TALON_LOUD),
 				]
@@ -308,7 +300,7 @@ static func ward(s: Spell) -> Array:
 			+ [loud]
 		)
 	if kind == Guise.VAULT:
-		return [_line(on, name), _say("다음 한 번은 떨어져도 다치지 않는다."), loud]
+		return [_say("자신에게 걸면 다음 한 번은 떨어져도 다치지 않는다."), loud]
 	if kind == Guise.RAISE:
 		return Raise.TOLD.map(func(l): return [[Info._text(l), Palette.TEXT]])
 	var dark: int = Guise.dark(s).light(Actor.FOX).radius
@@ -317,7 +309,7 @@ static func ward(s: Spell) -> Array:
 		_say(
 			"{0} 부적 한 장마다 어둠이 {1}칸 넓어진다.", [Lang.t(Cards.NAME[Cards.WATER]), Spell.DARK_PER_WATER]
 		),
-		_line("풀림", "둘레의 불, 켜진 등불"),
+		_say("어둠 안에서 불이 붙거나 등불이 켜지면 풀린다."),
 	]
 
 
@@ -351,7 +343,7 @@ static func cast(s: Spell) -> Array:
 	if harm > 0:
 		out.append(["피해", str(harm), Palette.HURT])
 	if s.homing():
-		out.append(["회전", Lang.t("칸당 %s") % Lang.t(_turn(s.turn())), Palette.TEXT])
+		out.append(["회전", _turn_rate(s), Palette.TEXT])
 	if s.shape == Spell.SPRAY and Spray.reach(s) > 0:
 		out.append(["범위", Lang.t("%d칸") % Spray.reach(s), Palette.TEXT])
 	return out
@@ -538,10 +530,11 @@ static func _wall() -> String:
 
 ## Where a 도약 goes behind a projectile: "여·구 뒤 맨 끝".
 static func behind() -> String:
-	return (
-		Lang.t("%s 뒤 맨 끝")
-		% "·".join(Cards.FORMS.map(func(c): return Lang.t(Cards.GLYPH[c], "talisman")))
-	)
+	return Lang.t("%s 뒤 맨 끝") % _forms()
+
+
+static func _forms() -> String:
+	return "·".join(Cards.FORMS.map(func(c): return Lang.t(Cards.GLYPH[c], "talisman")))
 
 
 ## A projectile in flight, from what Miho knows of `w`.
@@ -573,7 +566,8 @@ static func shot(w: World, s: Shot) -> Array:
 		lines.append_array(_swap())
 	if s.faction == Actor.FOX and Lure.lures(spell):
 		lines.append_array(_lure(spell))
-	lines.append(_line("빛", _light(spell.light(s.faction))))
+	if not spell.light(s.faction).is_empty():
+		lines.append(_light(spell.light(s.faction)))
 	if spell.burst_noise() > 0:
 		lines.append(_line("충돌 소음", "%d" % spell.burst_noise()))
 	return lines
@@ -612,6 +606,12 @@ static func _turn(degrees: int) -> String:
 	if degrees >= Spell.TURN_STEP * Spell.TURN_FREE:
 		return "제한 없음"
 	return "%d°" % degrees if degrees > 0 else "없음"
+
+
+## How far a homing spell turns: "칸당 45°".
+static func _turn_rate(s: Spell) -> String:
+	var turn := Lang.t(_turn(s.turn()))
+	return turn if s.turn() >= Spell.TURN_STEP * Spell.TURN_FREE else Lang.t("칸당 %s") % turn
 
 
 static func _cost(s: Spell) -> String:
@@ -663,7 +663,7 @@ static func _swap() -> Array:
 	return [
 		[[Lang.t("멈춘 칸으로 이동한다."), color]],
 		[[Lang.t("맞힌 적과 자리를 바꾼다."), color]],
-		_line(noise, Lang.t("두 곳에서 %d") % Leap.SWAP_LOUD, color),
+		_line(noise, "%d" % Leap.SWAP_LOUD, color),
 	]
 
 
@@ -693,7 +693,13 @@ static func _shape(s: Spell) -> Array:
 			1,
 			_say("{0} 부적 한 장마다 {1}칸 더 뛴다.", [Lang.t(Cards.NAME[Cards.WOOD]), Spell.LEAP_PER_WOOD])
 		)
-		return out + [_say("냄새는 착지한 칸에만 남는다."), _line(behind(), Leap.SWAP_NAME)]
+		return (
+			out
+			+ [
+				_say("냄새는 착지한 칸에만 남는다."),
+				_say("{0} 뒤 맨 끝에 넣으면 {1}이/가 된다.", [_forms(), Lang.t(Leap.SWAP_NAME)]),
+			]
+		)
 	var lines := []
 	var mine := s.wisp_name == ""
 	match s.shape:
@@ -714,7 +720,7 @@ static func _shape(s: Spell) -> Array:
 			if not s.gun():
 				lines.append(_say("맞은 적에게 달라붙는다."))
 			lines.append(_harm("발당 피해", s.damage(0)) if s.damage(0) > 0 else _harm("피해", 0))
-			lines.append(_line("회전", Lang.t("칸당 %s") % Lang.t(_turn(s.turn()))))
+			lines.append(_line("회전", _turn_rate(s)))
 			lines.append(_line("사거리", Lang.t("%d칸") % Spell.RANGE))
 			if not Elements.bolt(s):
 				lines.append(_line("지속 시간", Lang.t("%d초") % Spell.WISP_LIFE))
@@ -726,7 +732,7 @@ static func _shape(s: Spell) -> Array:
 			else:
 				lines.append(_say("가장 가까운 적을 쫓아가는 구슬을 던진다."))
 			lines.append_array(_orb_harm(s))
-			lines.append(_line("회전", Lang.t("칸당 %s") % Lang.t(_turn(s.turn()))))
+			lines.append(_line("회전", _turn_rate(s)))
 			lines.append(_line("지속 시간", Lang.t("%d초") % Spell.HOMING_LIFE))
 		Spell.ORB:
 			if s.shots() > 1:
@@ -864,16 +870,20 @@ static func becomes(to: int) -> String:
 	return turned(Tiles.of(to, "name"))
 
 
+## `template` with the name of tile kind `to`: "떠나면 하늘이 된다."
+static func turns(template: String, to: int) -> String:
+	return _say(template, [Lang.t(Tiles.of(to, "name"))])[0][0]
+
+
 ## What turns into what is called `name`, as a tile tells it.
 static func turned(name: String) -> String:
 	var runs := Lang.runs("{0}이/가 됨", [[name, LABEL]], LABEL)
 	return "".join(runs.map(func(r): return r[0]))
 
 
-static func _light(l: Dictionary) -> String:
-	if l.is_empty():
-		return Lang.t("없음")
-	return Lang.t("어둠 %d칸" if Light.level(l.color) <= 0.0 else "%d칸") % l.radius
+## How far a spell lights, or darkens, the tiles round it.
+static func _light(l: Dictionary) -> Array:
+	return _line("어둠" if Light.level(l.color) <= 0.0 else "빛", Lang.t("%d칸") % l.radius)
 
 
 ## What a spell is heard as, as [label, value] lines: when cast, and when it

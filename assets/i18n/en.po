@@ -903,14 +903,8 @@ msgstr "Breaks: orb, push, leap"
 msgid "막음: 길, 시야"
 msgstr "Blocks: path, sight"
 
-msgid "타격: 쓰러짐"
-msgstr "Struck: falls over"
-
 msgid "막음: 길"
 msgstr "Blocks: path"
-
-msgid "타격: 깨짐"
-msgstr "Struck: breaks"
 
 msgid "%s 초당 피해: %d"
 msgstr "%s damage/s: %d"
@@ -941,9 +935,6 @@ msgstr "Combustible."
 
 msgid "가연성."
 msgstr "Flammable."
-
-msgid "시야 막음: %d 이상"
-msgstr "Blocks sight: %d or more"
 
 msgid "불타는 중"
 msgstr "Burning"
@@ -1395,12 +1386,6 @@ msgstr "gnawing"
 msgid "달걀귀신"
 msgstr "Egg Ghost"
 
-msgid "%s 면역인 적"
-msgstr "Immune to %s"
-
-msgid "%s 면역인 적: +%d"
-msgstr "Immune to %s: +%d"
-
 msgid "문을 열었다"
 msgstr "Opened the door"
 
@@ -1623,9 +1608,6 @@ msgstr "%s noise"
 msgid "둘레 %d칸"
 msgstr "the area within %d tiles"
 
-msgid "둘레의 불, 켜진 등불"
-msgstr "Fire around, lit lanterns"
-
 msgid "피해"
 msgstr "Damage"
 
@@ -1736,9 +1718,6 @@ msgstr "Blast"
 
 msgid "%s %d초"
 msgstr "%s %d s"
-
-msgid "어둠 %d칸"
-msgstr "Dark %d tiles"
 
 msgctxt "creature"
 msgid "도"
@@ -2034,12 +2013,6 @@ msgstr "Curse of the Underworld"
 msgid "시선의 저주"
 msgstr "Curse of Eyes"
 
-msgid "%s: %d초 일찍 옴"
-msgstr "%s: comes %d s sooner"
-
-msgid "알림: 오기 %d초 전"
-msgstr "Warning: %d s before it comes"
-
 msgid "이미 오는 중이면 바로 나타난다."
 msgstr "If it is already on its way, it appears at once."
 
@@ -2166,9 +2139,6 @@ msgstr "came out"
 msgid "후각이 뛰어나다"
 msgstr "Keen smell"
 
-msgid "지워짐: 냄새"
-msgstr "Erased: scent"
-
 msgid "냄새가 남지 않음."
 msgstr "Leaves no scent."
 
@@ -2180,9 +2150,6 @@ msgstr "Again"
 
 msgid "다시 볼 수 있게 되었다"
 msgstr "could see again"
-
-msgid "피해 ×%d"
-msgstr "Damage ×%d"
 
 msgid "달라붙음"
 msgstr "Sticks"
@@ -2198,9 +2165,6 @@ msgstr "Damage/s on tiles beside a Dokkaebi fire veil: "
 
 msgid "동시 주술: %d개"
 msgstr "Casts at once: %d"
-
-msgid "두 곳에서 %d"
-msgstr "%d at both places"
 
 msgid "뒤로"
 msgstr "Back"
@@ -2241,9 +2205,6 @@ msgstr "Rooted: %d s"
 msgid "문닫기"
 msgstr "Close"
 
-msgid "물: %d초 동안 소음 없음"
-msgstr "Water: silent for %d s"
-
 msgid "당신은 범위 안의 소음을 모두 들을 수 있다."
 msgstr "You hear every noise in the area."
 
@@ -2256,9 +2217,6 @@ msgstr "Can see you"
 msgid "발견: 밝은 칸 또는 %d칸 안"
 msgstr "Spotted: on a lit tile or within %d tiles"
 
-msgid "발사 빛"
-msgstr "Muzzle light"
-
 msgid "발톱 피해"
 msgstr "Claw damage"
 
@@ -2267,12 +2225,6 @@ msgstr "Claw damage: +%d"
 
 msgid "밝음"
 msgstr "Bright"
-
-msgid "밟으면"
-msgstr "Stepped on"
-
-msgid "밟으면: 묶임 %d초"
-msgstr "Stepped on: rooted for %d s"
 
 msgid "소음: 층 전체"
 msgstr "Noise: whole floor"
@@ -2313,14 +2265,8 @@ msgstr "Talisman altar"
 msgid "부적 칸이 가득 찼다"
 msgstr "The talisman queue is full"
 
-msgid "북: %d초 동안 소음 없음"
-msgstr "Drum: silent for %d s"
-
 msgid "불에 타 쓰러졌다"
 msgstr "Burned to death"
-
-msgid "불탄 뒤: %s"
-msgstr "After burning: %s"
 
 msgid "빈 독"
 msgstr "Empty jar"
@@ -2378,9 +2324,6 @@ msgstr "Blocks sight."
 
 msgid "시체"
 msgstr "Corpse"
-
-msgid "쏜 칸"
-msgstr "Cast tile"
 
 msgid "쏟아졌다"
 msgstr "spilled"
@@ -2454,9 +2397,6 @@ msgstr "Freeze enemies"
 msgid "적 소환"
 msgstr "Summon enemy"
 
-msgid "적 옆에서 %d초, 주문 사용, 피해"
-msgstr "%d s beside an enemy, casting, damage"
-
 msgid "적 이동"
 msgstr "Move enemy"
 
@@ -2495,9 +2435,6 @@ msgstr "Impassable"
 
 msgid "이동 불가."
 msgstr "Impassable."
-
-msgid "넘을 수 있음: 주문, %s"
-msgstr "Crossed by: spells, %s"
 
 msgid "지금"
 msgstr "now"
@@ -2559,12 +2496,6 @@ msgstr "Keypad "
 msgid "키패드 ."
 msgstr "Keypad ."
 
-msgid "타격: %s, 이 칸과 옆 %d칸"
-msgstr "Struck: %s, this tile and the %d beside it"
-
-msgid "타격: 옆 가연성·인화성 칸에 불"
-msgstr "Struck: fire on flammable and combustible tiles beside it"
-
 msgid "관통탄"
 msgstr "Piercing round"
 
@@ -2580,14 +2511,8 @@ msgstr "Red beans"
 msgid "풀려났다"
 msgstr "was freed"
 
-msgid "풀림: 피해, 주문, 적 옆 %d초 연속"
-msgstr "Ends: damage, casting, %d s in a row beside an enemy"
-
 msgid "하나"
 msgstr "One"
-
-msgid "풀림"
-msgstr "Ends"
 
 msgid "허수아비"
 msgstr "Scarecrow"
@@ -2638,9 +2563,6 @@ msgstr "Turns to {0}"
 
 msgid "불: {0}이/가 됨"
 msgstr "Fire: turns to {0}"
-
-msgid "식으면: {0}"
-msgstr "Cools to {0}"
 
 msgid "당신"
 msgstr "you"
@@ -2855,20 +2777,11 @@ msgstr "Harm to a foe right beside you"
 msgid "즉시"
 msgstr "instant"
 
-msgid "밟으면: %s"
-msgstr "Stepped on: %s"
-
-msgid "떠나면: %s"
-msgstr "Stepped off: %s"
-
 msgid "소화"
 msgstr "Douses"
 
 msgid "소화."
 msgstr "Douses."
-
-msgid "불: 폭발"
-msgstr "Fire: explodes"
 
 msgid "폭발 피해: "
 msgstr "Blast damage: "
@@ -3392,9 +3305,6 @@ msgstr "You leave scent only where you land."
 msgid "눈앞에서 둔갑한 당신을 알아보고 쫓아온다."
 msgstr "It knows you if you change shape in front of it, and hunts you."
 
-msgid "다음 한 번은 떨어져도 다치지 않는다."
-msgstr "Your next fall does no harm."
-
 msgid "다음에 입는 피해가 %d배가 된다."
 msgstr "The next damage is multiplied by %d."
 
@@ -3630,3 +3540,75 @@ msgstr "the first enemy"
 msgctxt "reached"
 msgid "적"
 msgstr "the enemies"
+
+msgid "적 옆에 %d초 동안 서 있거나, 주문을 쓰거나, 피해를 입으면 풀린다."
+msgstr "Ends when you stand beside an enemy for %d s, cast a spell or take damage."
+
+msgid "%s 면역인 적에게는 발톱 피해가 +%d로 줄어든다."
+msgstr "Against an enemy immune to %s, claw damage is only +%d."
+
+msgid "어둠 안에서 불이 붙거나 등불이 켜지면 풀린다."
+msgstr "Ends when something catches fire or a lantern is lit in the dark."
+
+msgid "자신에게 걸면 다음 한 번은 떨어져도 다치지 않는다."
+msgstr "Cast on yourself, it makes your next fall harmless."
+
+msgid "{0} 뒤 맨 끝에 넣으면 {1}이/가 된다."
+msgstr "Placed last after {0}, it becomes {1}."
+
+msgid "주문이나 {0}으로/로 넘을 수 있다."
+msgstr "Spells and {0} can cross it."
+
+msgid "{0} 속성인 적과 젖은 적에게는 피해를 {1}배로 준다."
+msgstr "Deals {1} times the damage to enemies of {0} and to wet enemies."
+
+msgid "{0} 속성인 적에게는 젖었을 때만 효과가 있다."
+msgstr "Affects enemies of {0} only when they are wet."
+
+msgid "떠나면 {0}이/가 된다."
+msgstr "Turns to {0} once stepped off."
+
+msgid "밟으면 {0}이/가 된다."
+msgstr "Turns to {0} when stepped on."
+
+msgid "다 타면 {0}이/가 된다."
+msgstr "Burns away to {0}."
+
+msgid "밟으면 %d초 동안 묶인다."
+msgstr "Stepping on it roots you for %d s."
+
+msgid "젖으면 %d초 동안 울리지 않는다."
+msgstr "Makes no sound for %d s once wet."
+
+msgid "북이 %d초 동안 울리지 않는다."
+msgstr "Drums make no sound for %d s."
+
+msgid "냄새를 지운다."
+msgstr "Washes scent away."
+
+msgid "양이 %d 이상이면 시야를 막는다."
+msgstr "Blocks sight at %d or more."
+
+msgid "식으면 {0}이/가 된다."
+msgstr "Cools to {0}."
+
+msgid "불이 닿으면 폭발한다."
+msgstr "Explodes when fire touches it."
+
+msgid "맞거나 부딪치면 쓰러진다."
+msgstr "Falls over when struck or bumped."
+
+msgid "맞거나 부딪치면 깨진다."
+msgstr "Breaks when struck or bumped."
+
+msgid "맞거나 부딪치면 이 칸과 옆 {0}칸에 {1}이/가 깔린다."
+msgstr "When struck or bumped, it spills {1} on this tile and the {0} beside it."
+
+msgid "옆 가연성·인화성 칸에도 불이 붙는다."
+msgstr "Flammable and combustible tiles beside it also catch fire."
+
+msgid "%s 등장이 %d초 빨라진다."
+msgstr "%s comes %d s sooner."
+
+msgid "나타나기 %d초 전에 알 수 있다."
+msgstr "You are warned %d s before it comes."

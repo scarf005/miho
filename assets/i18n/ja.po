@@ -903,14 +903,8 @@ msgstr "壊れる: 玉, 押し出し, 跳躍"
 msgid "막음: 길, 시야"
 msgstr "遮断: 通路, 視界"
 
-msgid "타격: 쓰러짐"
-msgstr "打撃: 倒れる"
-
 msgid "막음: 길"
 msgstr "遮断: 通路"
-
-msgid "타격: 깨짐"
-msgstr "打撃: 割れる"
 
 msgid "%s 초당 피해: %d"
 msgstr "%s 毎秒ダメージ: %d"
@@ -941,9 +935,6 @@ msgstr "引火性。"
 
 msgid "가연성."
 msgstr "可燃性。"
-
-msgid "시야 막음: %d 이상"
-msgstr "視界遮断: %d以上"
 
 msgid "불타는 중"
 msgstr "燃焼中"
@@ -1395,12 +1386,6 @@ msgstr "噛みつき"
 msgid "달걀귀신"
 msgstr "卵鬼"
 
-msgid "%s 면역인 적"
-msgstr "%s無効の敵"
-
-msgid "%s 면역인 적: +%d"
-msgstr "%s無効の敵: +%d"
-
 msgid "문을 열었다"
 msgstr "扉を開けた"
 
@@ -1623,9 +1608,6 @@ msgstr "%s騒音"
 msgid "둘레 %d칸"
 msgstr "周囲%dマス"
 
-msgid "둘레의 불, 켜진 등불"
-msgstr "周囲の火、点いた灯籠"
-
 msgid "피해"
 msgstr "ダメージ"
 
@@ -1736,9 +1718,6 @@ msgstr "爆発"
 
 msgid "%s %d초"
 msgstr "%s %d秒"
-
-msgid "어둠 %d칸"
-msgstr "闇 %dマス"
 
 msgctxt "creature"
 msgid "도"
@@ -2034,12 +2013,6 @@ msgstr "冥府の呪い"
 msgid "시선의 저주"
 msgstr "視線の呪い"
 
-msgid "%s: %d초 일찍 옴"
-msgstr "%s: %d秒早く来る"
-
-msgid "알림: 오기 %d초 전"
-msgstr "通知: 来る%d秒前"
-
 msgid "이미 오는 중이면 바로 나타난다."
 msgstr "すでに向かっている場合はすぐに現れる。"
 
@@ -2166,9 +2139,6 @@ msgstr "出てきた"
 msgid "후각이 뛰어나다"
 msgstr "鼻が利く"
 
-msgid "지워짐: 냄새"
-msgstr "消えるもの: 匂い"
-
 msgid "냄새가 남지 않음."
 msgstr "匂いが残らない。"
 
@@ -2180,9 +2150,6 @@ msgstr "再び"
 
 msgid "다시 볼 수 있게 되었다"
 msgstr "再び見えるようになった"
-
-msgid "피해 ×%d"
-msgstr "ダメージ ×%d"
 
 msgid "달라붙음"
 msgstr "貼り付く"
@@ -2198,9 +2165,6 @@ msgstr "トッケビ火の幕の隣のマスへの毎秒ダメージ: "
 
 msgid "동시 주술: %d개"
 msgstr "同時呪術: %d個"
-
-msgid "두 곳에서 %d"
-msgstr "両方の場所で%d"
 
 msgid "뒤로"
 msgstr "戻る"
@@ -2241,9 +2205,6 @@ msgstr "拘束: %d秒"
 msgid "문닫기"
 msgstr "閉める"
 
-msgid "물: %d초 동안 소음 없음"
-msgstr "水: %d秒間騒音なし"
-
 msgid "당신은 범위 안의 소음을 모두 들을 수 있다."
 msgstr "あなたは範囲内の騒音をすべて聞くことができる。"
 
@@ -2256,9 +2217,6 @@ msgstr "あなたが見える"
 msgid "발견: 밝은 칸 또는 %d칸 안"
 msgstr "発見: 明るいマス、または%dマス以内"
 
-msgid "발사 빛"
-msgstr "発砲光"
-
 msgid "발톱 피해"
 msgstr "爪ダメージ"
 
@@ -2267,12 +2225,6 @@ msgstr "爪ダメージ: +%d"
 
 msgid "밝음"
 msgstr "明るい"
-
-msgid "밟으면"
-msgstr "踏むと"
-
-msgid "밟으면: 묶임 %d초"
-msgstr "踏むと: %d秒間拘束"
 
 msgid "소음: 층 전체"
 msgstr "騒音: 階全体"
@@ -2313,14 +2265,8 @@ msgstr "護符の祭壇"
 msgid "부적 칸이 가득 찼다"
 msgstr "護符欄がいっぱいだ"
 
-msgid "북: %d초 동안 소음 없음"
-msgstr "太鼓: %d秒間騒音なし"
-
 msgid "불에 타 쓰러졌다"
 msgstr "焼け死んだ"
-
-msgid "불탄 뒤: %s"
-msgstr "燃えた後: %s"
 
 msgid "빈 독"
 msgstr "空の甕"
@@ -2378,9 +2324,6 @@ msgstr "視界を遮る。"
 
 msgid "시체"
 msgstr "死体"
-
-msgid "쏜 칸"
-msgstr "放った場所"
 
 msgid "쏟아졌다"
 msgstr "こぼれた"
@@ -2454,9 +2397,6 @@ msgstr "敵を止める"
 msgid "적 소환"
 msgstr "敵を召喚"
 
-msgid "적 옆에서 %d초, 주문 사용, 피해"
-msgstr "敵の隣で%d秒、呪文の使用、ダメージ"
-
 msgid "적 이동"
 msgstr "敵を移動"
 
@@ -2495,9 +2435,6 @@ msgstr "移動不可"
 
 msgid "이동 불가."
 msgstr "移動不可。"
-
-msgid "넘을 수 있음: 주문, %s"
-msgstr "越えられる: 呪文、%s"
 
 msgid "지금"
 msgstr "今"
@@ -2559,12 +2496,6 @@ msgstr "テンキー "
 msgid "키패드 ."
 msgstr "テンキー ."
 
-msgid "타격: %s, 이 칸과 옆 %d칸"
-msgstr "打撃: %s、このマスと隣の%dマス"
-
-msgid "타격: 옆 가연성·인화성 칸에 불"
-msgstr "打撃: 隣の可燃性・引火性のマスに火"
-
 msgid "관통탄"
 msgstr "貫通弾"
 
@@ -2580,14 +2511,8 @@ msgstr "小豆"
 msgid "풀려났다"
 msgstr "解放された"
 
-msgid "풀림: 피해, 주문, 적 옆 %d초 연속"
-msgstr "解除: ダメージ、呪文、敵の隣で%d秒連続"
-
 msgid "하나"
 msgstr "一つ"
-
-msgid "풀림"
-msgstr "解除"
 
 msgid "허수아비"
 msgstr "カカシ"
@@ -2638,9 +2563,6 @@ msgstr "{0}になる"
 
 msgid "불: {0}이/가 됨"
 msgstr "火: {0}になる"
-
-msgid "식으면: {0}"
-msgstr "冷めると: {0}"
 
 msgid "당신"
 msgstr "あなた"
@@ -2855,20 +2777,11 @@ msgstr "すぐ隣の敵へのダメージ"
 msgid "즉시"
 msgstr "即時"
 
-msgid "밟으면: %s"
-msgstr "踏むと: %s"
-
-msgid "떠나면: %s"
-msgstr "離れると: %s"
-
 msgid "소화"
 msgstr "消火"
 
 msgid "소화."
 msgstr "消火。"
-
-msgid "불: 폭발"
-msgstr "火: 爆発"
 
 msgid "폭발 피해: "
 msgstr "爆発ダメージ: "
@@ -3392,9 +3305,6 @@ msgstr "においは着地したマスにだけ残る。"
 msgid "눈앞에서 둔갑한 당신을 알아보고 쫓아온다."
 msgstr "目の前で化けたあなたを見破って追ってくる。"
 
-msgid "다음 한 번은 떨어져도 다치지 않는다."
-msgstr "次の一度は落ちても傷を負わない。"
-
 msgid "다음에 입는 피해가 %d배가 된다."
 msgstr "次に受けるダメージが%d倍になる。"
 
@@ -3630,3 +3540,75 @@ msgstr "最初の敵"
 msgctxt "reached"
 msgid "적"
 msgstr "敵"
+
+msgid "적 옆에 %d초 동안 서 있거나, 주문을 쓰거나, 피해를 입으면 풀린다."
+msgstr "敵の隣に%d秒間立つか、呪文を使うか、ダメージを受けると解ける。"
+
+msgid "%s 면역인 적에게는 발톱 피해가 +%d로 줄어든다."
+msgstr "%s無効の敵には爪ダメージが+%dに減る。"
+
+msgid "어둠 안에서 불이 붙거나 등불이 켜지면 풀린다."
+msgstr "闇の中で火がつくか灯籠がともると解ける。"
+
+msgid "자신에게 걸면 다음 한 번은 떨어져도 다치지 않는다."
+msgstr "自分にかけると、次の一度は落ちても傷つかない。"
+
+msgid "{0} 뒤 맨 끝에 넣으면 {1}이/가 된다."
+msgstr "{0}の後の末尾に入れると{1}になる。"
+
+msgid "주문이나 {0}으로/로 넘을 수 있다."
+msgstr "呪文か{0}で越えられる。"
+
+msgid "{0} 속성인 적과 젖은 적에게는 피해를 {1}배로 준다."
+msgstr "{0}属性の敵と濡れた敵には{1}倍のダメージを与える。"
+
+msgid "{0} 속성인 적에게는 젖었을 때만 효과가 있다."
+msgstr "{0}属性の敵には濡れている時だけ効く。"
+
+msgid "떠나면 {0}이/가 된다."
+msgstr "離れると{0}になる。"
+
+msgid "밟으면 {0}이/가 된다."
+msgstr "踏むと{0}になる。"
+
+msgid "다 타면 {0}이/가 된다."
+msgstr "燃え尽きると{0}になる。"
+
+msgid "밟으면 %d초 동안 묶인다."
+msgstr "踏むと%d秒間拘束される。"
+
+msgid "젖으면 %d초 동안 울리지 않는다."
+msgstr "濡れると%d秒間鳴らない。"
+
+msgid "북이 %d초 동안 울리지 않는다."
+msgstr "太鼓が%d秒間鳴らない。"
+
+msgid "냄새를 지운다."
+msgstr "匂いを消す。"
+
+msgid "양이 %d 이상이면 시야를 막는다."
+msgstr "量が%d以上で視界を遮る。"
+
+msgid "식으면 {0}이/가 된다."
+msgstr "冷めると{0}になる。"
+
+msgid "불이 닿으면 폭발한다."
+msgstr "火に触れると爆発する。"
+
+msgid "맞거나 부딪치면 쓰러진다."
+msgstr "攻撃されるかぶつかられると倒れる。"
+
+msgid "맞거나 부딪치면 깨진다."
+msgstr "攻撃されるかぶつかられると割れる。"
+
+msgid "맞거나 부딪치면 이 칸과 옆 {0}칸에 {1}이/가 깔린다."
+msgstr "攻撃されるかぶつかられると、このマスと隣の{0}マスに{1}が広がる。"
+
+msgid "옆 가연성·인화성 칸에도 불이 붙는다."
+msgstr "隣の可燃性・引火性のマスにも火がつく。"
+
+msgid "%s 등장이 %d초 빨라진다."
+msgstr "%sの出現が%d秒早まる。"
+
+msgid "나타나기 %d초 전에 알 수 있다."
+msgstr "現れる%d秒前にわかる。"

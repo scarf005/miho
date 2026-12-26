@@ -36,7 +36,7 @@ static func rows() -> Dictionary:
 	return {
 		Info.ALLY: ["걸어 들어가 자리를 바꿀 수 있다.", Lang.t("%d칸 안의 아군은 함께 올라간다.") % Storeys.FOLLOW],
 		"밀침": ["벽에 부딪히면 남은 칸 수만큼 벽과 함께 피해를 입는다."],
-		"이동 불가": [Lang.t("넘을 수 있음: 주문, %s") % Lang.t(Spell.SHAPE_NAME[Spell.LEAP])],
+		"이동 불가": [_put("주문이나 {0}으로/로 넘을 수 있다.", [Lang.t(Spell.SHAPE_NAME[Spell.LEAP])])],
 		"가연성":
 		[
 			Lang.t("불이 붙어 %d초 동안 타고 재가 된다.") % World.BURN_ROUNDS,
@@ -167,14 +167,11 @@ static func _flight() -> Array:
 	]
 
 
-## What 전기 does to a creature (Elements.charge), one `이름: 값` line each: the
-## elements that double its harm, wet, and those that make a dry creature immune.
+## What 전기 does to a creature (Elements.charge): the elements that double its harm, as wet
+## does, and those it does nothing to unless wet.
 static func _shocks() -> Array:
-	var twice := Lang.t("피해 ×%d") % Elements.WEAK
-	var out := []
-	for e in Elements.CONDUCTS:
-		out.append("%s %s: %s" % [Lang.t("오행"), Lang.t(Cards.NAME[e]), twice])
-	out.append("%s: %s" % [Lang.t(Status.NAME[&"wet"]), twice])
-	for e in Elements.GROUNDS:
-		out.append("%s %s: %s" % [Lang.t("오행"), Lang.t(Cards.NAME[e]), Lang.t("면역")])
-	return out
+	var names := func(es): return ", ".join(es.map(func(e): return Lang.t(Cards.NAME[e])))
+	return [
+		_put("{0} 속성인 적과 젖은 적에게는 피해를 {1}배로 준다.", [names.call(Elements.CONDUCTS), Elements.WEAK]),
+		_put("{0} 속성인 적에게는 젖었을 때만 효과가 있다.", [names.call(Elements.GROUNDS)]),
+	]

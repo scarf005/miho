@@ -412,7 +412,7 @@ func test_sky_and_deep_water_are_tagged_impassable_and_the_tag_tells_what_crosse
 		w.tiles[Grid.index(p)] = t
 		var text := Info.plain(Info.terrain_facts(w, p))
 		assert_true(text.split("\n").has("이동 불가."), text)
-	assert_has(Glossary.rows()["이동 불가"], "넘을 수 있음: 주문, 멀리뛰기")
+	assert_has(Glossary.rows()["이동 불가"], "주문이나 멀리뛰기로 넘을 수 있다.")
 	w.tiles[Grid.index(p)] = World.SKY
 	var sky := Info.plain(Info.terrain_facts(w, p))
 	assert_string_contains(sky, "추락한 적은 사라진다.\n층당 추락 피해: 1")
@@ -430,8 +430,11 @@ func test_the_hover_of_electricity_is_a_tag_and_the_glossary_tells_its_rows() ->
 	assert_string_contains(text, "\n전기.\n")
 	assert_false(text.contains("젖음"), "the glossary holds it")
 	var rows: Array = Glossary.rows()[Info.ELECTRIC]
-	assert_eq(rows.size(), Elements.CONDUCTS.size() + 1 + Elements.GROUNDS.size())
-	assert_true(rows.any(func(r: String): return r.begins_with("젖음: ")))
+	for e in Elements.CONDUCTS:
+		assert_string_contains(rows[0], Lang.t(Cards.NAME[e]))
+	assert_string_contains(rows[0], "젖은 적")
+	for e in Elements.GROUNDS:
+		assert_string_contains(rows[1], Lang.t(Cards.NAME[e]))
 
 
 func test_a_hunter_tells_that_it_hunts_apart_from_whether_it_sees_you() -> void:
