@@ -87,7 +87,7 @@ static func _tile(t: int) -> Array:
 	out.append_array(_rows(rows))
 	var left := _burnt(t)
 	if left != Tiles.DEFAULT.burns_to:
-		out.append(Lang.t("불탄 뒤: %s") % Lang.t(Tiles.of(left, "name")))
+		out.append(SpellInfo.turns("다 타면 {0}이/가 된다.", left))
 	return out.map(func(line): return [[line, Palette.DIM]])
 
 

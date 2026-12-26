@@ -421,12 +421,13 @@ func _preview_equals_round(form: Array, compounds: Array) -> void:
 				)
 
 
-func test_each_3dan_tells_its_numbers_in_name_value_lines() -> void:
+func test_each_3dan_tells_what_it_does_and_then_its_numbers_on_one_row() -> void:
 	for c: StringName in NEW:
-		var text := Info.plain(SpellInfo.combo(c))
-		for line in text.split("\n").slice(1):
-			assert_string_contains(line, ": ", "name and value: " + line)
-			assert_false(line.ends_with("다"), "no sentences: " + line)
+		var lines := Array(Info.plain(SpellInfo.combo(c)).split("\n").slice(1))
+		var told := lines.filter(func(l: String): return l.ends_with("다."))
+		assert_false(told.is_empty(), "%s: %s" % [c, lines])
+		var numbers := lines.filter(func(l: String): return l.contains(Codex.SEP))
+		assert_lt(numbers.size(), 2, "%s: %s" % [c, lines])
 
 
 func test_a_self_cast_goes_only_to_the_spells_that_change_her() -> void:

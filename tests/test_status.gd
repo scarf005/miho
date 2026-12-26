@@ -197,7 +197,9 @@ func test_the_hover_and_the_log_tell_of_wet() -> void:
 	var before := w.clone()
 	var events := w.act(_cast([FOX, WATER]))
 	var text := Info.plain(Info.creature(w, foe))
-	assert_string_contains(text, "젖음: %d초\n  소음: %d" % [Status.WET - 1, Status.SPLASH])
+	assert_string_contains(
+		text, "젖음: %d초\n  걸을 때 물소리가 난다.\n  소음: %d" % [Status.WET - 1, Status.SPLASH]
+	)
 	assert_false(text.contains(Status.SPLASH_WORD), text)
 	var log := Messages.of(before, w, events).map(Messages.plain)
 	assert_has(log, "장승이 젖었다")
@@ -420,7 +422,7 @@ func test_the_hover_and_the_log_tell_of_ice() -> void:
 	var events := w.act(_cast(FROST))
 	assert_has(Messages.of(before, w, events).map(Messages.plain), "장승이 얼어붙었다")
 	var text := Info.plain(Info.creature(w, foe))
-	assert_string_contains(text, "얼어붙음: %d초\n  다음 피해: ×2" % (Compounds.FROST - 1))
+	assert_string_contains(text, "얼어붙음: %d초\n  다음에 입는 피해가 2배가 된다." % (Compounds.FROST - 1))
 	before = w.clone()
 	events = w.act(_cast([ORB]))
 	assert_has(Messages.of(before, w, events).map(Messages.plain), "장승에게 피해를 2 주었다")

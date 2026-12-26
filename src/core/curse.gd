@@ -50,15 +50,15 @@ const ONLY_THERE := "걸린 층에서만 효과가 있다."
 const TOLD := {
 	REAPER:
 	[
-		["%s: %d초 일찍 옴", Bestiary.KINDS[&"saja"]["name"], SOONER],
-		["알림: 오기 %d초 전", LEAD],
+		["%s 등장이 %d초 빨라진다.", Bestiary.KINDS[&"saja"]["name"], SOONER],
+		["나타나기 %d초 전에 알 수 있다.", LEAD],
 		"이미 오는 중이면 바로 나타난다.",
 		ONLY_THERE,
 	],
 	SIGHT: [["적의 어두운 곳 시야: +%d칸", MORE_SIGHT], ONLY_THERE],
 	BODY:
 	[
-		["시체: %d초 뒤 되살아남", RISE_ROUNDS],
+		["%d초 뒤 시체가 되살아난다.", RISE_ROUNDS],
 		["되살아난 적: %s", Bestiary.KINDS[Raise.WEAK]["name"]],
 		["%d층부터: %s", STRONG_FROM, Bestiary.KINDS[Raise.STRONG]["name"]],
 	],

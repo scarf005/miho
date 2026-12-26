@@ -115,17 +115,11 @@ func test_every_compound_is_listed_with_its_parts() -> void:
 		assert_eq(text, _text(SpellInfo.combo(c)), c)
 		var tails := "꼬리: %d" % Spell.price(parts.size())
 		assert_eq(text.count(tails), 1, "one head line: " + text)
-		var second: Array = ["자신에게:", "지속"] if Guise.ANYWHERE.has(c) else ["오행:", "모양:", "대상:"]
-		assert_true(
-			text.get_slice("\n", 1).split(" ")[0] in second,
-			"the head line is followed by the shape, the target or the one it goes on"
-		)
 
 
 func test_the_leap_compound_is_listed_with_its_three_parts() -> void:
 	var text := _text(Codex.detail(_entry(2, "도약")))
 	assert_eq(text, _text(SpellInfo.combo(Cards.VAULT)))
-	assert_eq(text.get_slice("\n", 1).split(" ")[0], "모양:")
 
 
 func test_the_items_are_the_elixir_the_peach_and_the_element_talismans() -> void:
@@ -184,7 +178,7 @@ func test_the_terrain_also_lists_the_stairs_fire_hot_ground_gas_and_the_fallen()
 	for kind in Gas.ROWS:
 		assert_true(names.has(Gas.of(kind, "name")), str(kind))
 	assert_string_contains(_text(Codex.detail(_entry(4, "불"))), "초당 피해:")
-	assert_string_contains(_text(Codex.detail(_entry(4, "증기"))), "시야 막음")
+	assert_string_contains(_text(Codex.detail(_entry(4, "증기"))), "시야를 막는다.")
 	assert_string_contains(_text(Codex.detail(_entry(4, "시체"))), Info.TRACE)
 	assert_string_contains(_text(Codex.detail(_entry(4, "뜨거운 땅"))), "초 남음")
 	assert_string_contains(_text(Codex.detail(_entry(4, "계단"))), "꼬리: 모두 회복")
@@ -196,9 +190,9 @@ func test_a_gas_entry_tells_what_the_gas_is_not_how_much_of_it_lies_there() -> v
 		var text := _text(Codex.detail(_entry(4, name)))
 		assert_false(text.contains("/%d" % Gas.MAX), name + " has no amount")
 		if Gas.of(kind, "blocks"):
-			assert_string_contains(text, "시야 막음: %d 이상" % Gas.OPAQUE)
+			assert_string_contains(text, "양이 %d 이상이면 시야를 막는다." % Gas.OPAQUE)
 		assert_string_contains(text, "감소")
-		assert_false(text.contains("\n시야 막음."), name + " does not say it blocks sight now")
+		assert_false(text.contains("\n시야를 막음."), name + " does not say it blocks sight now")
 
 
 func test_a_mark_reads_as_the_hover_without_the_floors_name() -> void:

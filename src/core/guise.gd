@@ -101,6 +101,10 @@ const ALARMED := Bestiary.SHARP
 const SEES_THROUGH := Bestiary.CUNNING
 const TALON_HARM := 2
 const TALON_ABSORBED := 1
+## What ends 둔갑, and what 쇠발톱 adds against a creature that absorbs 쇠, as the 도감 tells it
+## (Info.CONDITIONS).
+const ENDS := ["적 옆에 %d초 동안 서 있거나, 주문을 쓰거나, 피해를 입으면 풀린다.", BESIDE]
+const BLUNTED := ["%s 면역인 적에게는 발톱 피해가 +%d로 줄어든다.", Cards.NAME[Cards.METAL], TALON_ABSORBED]
 ## The buffs whose cast is heard CAST_LOUD tiles as a rustle, and a claw under 쇠발톱,
 ## TALON_LOUD.
 const LOUD := [GUISE, TALON, CLOAK, FLAME, VAULT]

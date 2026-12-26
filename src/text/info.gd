@@ -45,24 +45,25 @@ const NO_SLEEP := "잠들지 않음"
 ## name `_conditions` shows, one `이름: 값` line each: the 도감's 상태이상.
 const CONDITIONS := {
 	"묶임": ["움직일 수 없다."],
-	"기절": ["움직일 수도, 주문을 쓸 수도 없다.", "모으던 주문: 취소"],
-	"경계": [["시간: %d초", World.WARY_ROUNDS], "수색 끝: 경계가 끝난 뒤", ["어두운 곳 시야: +%d칸", World.WARY_SIGHT]],
+	"기절": ["움직일 수도, 주문을 쓸 수도 없다.", "모으던 주문이 취소된다."],
+	"경계":
+	[["시간: %d초", World.WARY_ROUNDS], "경계가 끝날 때까지 계속 수색한다.", ["어두운 곳 시야: +%d칸", World.WARY_SIGHT]],
 	Guise.NAME[Guise.GUISE]:
 	[
-		["풀림: 피해, 주문, 적 옆 %d초 연속", Guise.BESIDE],
+		Guise.ENDS,
 		["소음: %d", Guise.CAST_LOUD],
 		NOT_FOOLED,
 	],
 	Guise.NAME[Guise.TALON]:
 	[
 		["발톱 피해: +%d", Guise.TALON_HARM],
-		["%s 면역인 적: +%d", Cards.NAME[Cards.METAL], Guise.TALON_ABSORBED],
+		Guise.BLUNTED,
 		["소음: %d", Guise.CAST_LOUD],
 		["근접 소음: %d", Guise.TALON_LOUD],
 	],
 	Guise.NAME[Guise.CLOAK]:
 	[
-		["보임: %d칸 안, 도깨비불 붙음", Hat.REACH],
+		["%d칸 안에 있거나 도깨비불이 붙었을 때만 보인다.", Hat.REACH],
 		["소음: %d", Guise.CAST_LOUD],
 		CLOAK_SMELT,
 		CLOAK_SHOT,
@@ -74,7 +75,7 @@ const CONDITIONS := {
 	Curse.NAME[Curse.BODY]: Curse.TOLD[Curse.BODY],
 }
 ## How a clever creature looks for Miho under her 은신 (Aim.suspected).
-const SUSPECTS := "은신한 당신을 놓치면: 의심 가는 칸에 도깨비불을 쏨"
+const SUSPECTS := "은신한 당신을 찾아 의심 가는 칸에 도깨비불을 쏜다."
 
 
 ## A status (Status), by its key, as the 도감 tells it: name, time, what it does.
@@ -83,6 +84,7 @@ static func status_facts(key: StringName) -> Array:
 	var lines: Array = [Lang.t("시간: %d초") % time[key]]
 	if key == &"frozen":
 		lines.append(Lang.t("젖은 적 시간: %d초") % (Status.FROZEN_WET * Compounds.FROST))
+		lines.append("움직일 수 없다.")
 	lines.append_array(SpellInfo.status_does(key))
 	return [[[Lang.t(Status.NAME[key]), Palette.STATUS[key][1]]]] + _tags(lines)
 
@@ -441,8 +443,6 @@ static func _immunities(kind: StringName, wet: bool, sleepless: bool) -> Array:
 	return [line] + mixed
 
 
-## What holds it now, with the seconds left: blind, rooted, stunned, wary, and
-## standing in fire unless it eats fire.
 ## How many more looks around its spot a searching creature takes before it
 ## rests (Mind.search); a wary one keeps looking until it is no longer wary.
 static func _search_left(a: Actor) -> String:
@@ -452,6 +452,8 @@ static func _search_left(a: Actor) -> String:
 	return Lang.t("수색: %d번 더") % left
 
 
+## What holds it now, with the seconds left: blind, rooted, stunned, wary, and
+## standing in fire unless it eats fire.
 static func _conditions(w: World, a: Actor) -> Array:
 	var out := []
 	for c in [
@@ -636,7 +638,7 @@ static func _lies(w: World, p: Vector2i, plain: Array) -> Array:
 	if p == w.down:
 		return ["내려가는 계단", [Curse.NAME[Curse.REAPER]]]
 	if p == w.elixir:
-		return ["영약", ["효과: 사람이 됨"]]
+		return ["영약", ["마시고 사람이 될 수 있다."]]
 	if w.peaches.has(p):
 		return ["복숭아", [Lang.t("체력: +%d") % World.HEAL, Lang.t("가득 찼을 때 최대 체력: +%d") % World.HEAL]]
 	if Jars.spots(w).has(p):
@@ -644,7 +646,7 @@ static func _lies(w: World, p: Vector2i, plain: Array) -> Array:
 			Jars.name_of(Jars.KIMCHI),
 			[
 				Lang.t("체력: +%d") % World.HEAL,
-				Lang.t("먹은 뒤 냄새: %d초 동안 진함") % Jars.PUNGENT_ROUNDS,
+				Lang.t("당신의 냄새가 %d초 동안 진해진다.") % Jars.PUNGENT_ROUNDS,
 			]
 		]
 	if Scrolls.card_at(w, p) != &"":
@@ -662,7 +664,7 @@ static func terrain_facts(w: World, p: Vector2i, now := false) -> Array:
 	if now:
 		plain.append_array(_reacts(t, breakable))
 	elif Tiles.of(t, "crumbles") >= 0:
-		plain.append(Lang.t("떠나면: %s") % SpellInfo.becomes(Tiles.of(t, "crumbles")))
+		plain.append(SpellInfo.turns("떠나면 {0}이/가 된다.", Tiles.of(t, "crumbles")))
 	var lies := _lies(w, p, [Tiles.of(t, "name"), plain])
 	var name: String = lies[0]
 	var notes: Array = lies[1]
@@ -717,7 +719,7 @@ static func _drum_line(w: World, p: Vector2i) -> Array:
 		return [
 			[[Lang.t("젖음: %d초") % w.wet[p], Palette.SIDE[0]]], [[Lang.t("소음: 없음"), Palette.SIDE[0]]]
 		]
-	return [[[Lang.t("물: %d초 동안 소음 없음") % Drums.WET_ROUNDS, Palette.DIM]]]
+	return [[[Lang.t("젖으면 %d초 동안 울리지 않는다.") % Drums.WET_ROUNDS, Palette.DIM]]]
 
 
 ## What a kind of tile does, an `이름: 값` line or a tag each; numbers from the
@@ -745,7 +747,7 @@ static func _notes(t: int, breakable: bool, burns: bool, plank: bool) -> Array[S
 		if Tiles.fierce[t] == 0 and spread != roundi(Tiles.DEFAULT.spread * 100):
 			out.append(Lang.t("번질 확률: %d%%") % spread)
 	if plank:
-		out.append(Lang.t("불탄 뒤: %s") % Lang.t(Tiles.of(World.SKY, "name")))
+		out.append(SpellInfo.turns("다 타면 {0}이/가 된다.", World.SKY))
 	return out
 
 
@@ -781,7 +783,7 @@ static func _fixture_notes(t: int) -> Array[String]:
 		World.LANTERN:
 			out.append(Lang.t("빛: %d칸") % Light.LANTERN_RADIUS)
 		World.LANTERN_OUT:
-			out.append(Lang.t("다시 켜짐: 불, 수색하는 적"))
+			out.append(Lang.t("불이나 수색하는 적이 다시 켤 수 있다."))
 		World.BAMBOO:
 			out.append(Lang.t("막음: 시야, 빛"))
 		World.PILLAR:
@@ -791,18 +793,19 @@ static func _fixture_notes(t: int) -> Array[String]:
 			out.append(Lang.t("부서짐: 구슬, 밀침, 도약"))
 		World.SCREEN:
 			out.append(Lang.t("막음: 길, 시야"))
-			out.append(Lang.t("타격: 쓰러짐"))
+			out.append(Lang.t("맞거나 부딪치면 쓰러진다."))
 		World.JAR:
 			out.append(Lang.t("막음: 길"))
-			out.append(Lang.t("타격: 깨짐"))
+			out.append(Lang.t("맞거나 부딪치면 깨진다."))
 		World.CENSER:
 			out.append(Lang.t("막음: 길"))
 			var coals: Dictionary = Compounds.HOT[Compounds.LAVA]
 			out.append(
 				Lang.t("%s 최대 양: %d") % [Lang.t(Gas.of(Gas.INCENSE, "name")), Gas.VENT_LEVEL]
 			)
-			out.append(Lang.t("타격: %s, 이 칸과 옆 %d칸") % [Lang.t(coals.name), Placement.SIDES.size()])
-			out.append(Lang.t("타격: 옆 가연성·인화성 칸에 불"))
+			var spill := [Placement.SIDES.size(), Lang.t(coals.name)]
+			out.append(SpellInfo._say("맞거나 부딪치면 이 칸과 옆 {0}칸에 {1}이/가 깔린다.", spill)[0][0])
+			out.append(Lang.t("옆 가연성·인화성 칸에도 불이 붙는다."))
 			out.append(Lang.t("%s: %d초") % [Lang.t(coals.name), Compounds.HOT_ROUNDS])
 			out.append(Lang.t("%s 초당 피해: %d") % [Lang.t(coals.name), coals.harm])
 		World.STATUE:
@@ -823,18 +826,18 @@ static func _device_notes(t: int) -> Array[String]:
 			out.append(Lang.t("여닫을 때 소음: %d") % Terrain.SLIDE)
 		World.DRUM:
 			out.append(Lang.t("칠 때 소음: 층 전체"))
-			out.append(Lang.t("북소리를 들은 적: 북 친 적이 당신을 마지막으로 본 곳을 수색"))
-			out.append(Lang.t("북 치는 적: 당신을 쫓는 영리한 적, 걸어서 %d칸 안") % Drums.REACH)
+			out.append(Lang.t("북소리를 들은 적은 당신이 마지막으로 보인 곳을 수색한다."))
+			out.append(Lang.t("걸어서 %d칸 안에서 추격을 시작한 영리한 적이 치러 온다.") % Drums.REACH)
 			out.append(Lang.t("찢어짐: 구슬, 부딪침"))
 		World.TRAP_ALARM:
 			out.append(Lang.t("소음: 층 전체"))
 		World.TRAP_COLLAPSE:
-			out.append(Lang.t("작동: 하늘로 추락"))
+			out.append(Lang.t("바닥이 꺼져 하늘로 떨어진다."))
 		World.TRAP_FIRE:
-			out.append(Lang.t("작동: 진행 방향 앞 %d칸에 불") % Traps.FLAME_REACH)
+			out.append(Lang.t("지나가던 방향으로 %d칸까지 불을 뿜는다.") % Traps.FLAME_REACH)
 		World.TRAP_VINE:
 			var side := 2 * Traps.VINE_REACH + 1
-			out.append(Lang.t("작동: 주위 %d×%d 모두 묶임") % [side, side])
+			out.append(Lang.t("주위 %d×%d칸의 생물을 모두 묶는다.") % [side, side])
 			out.append(Lang.t("묶임: %d초") % Traps.ROOT_ROUNDS)
 	return out
 
@@ -852,14 +855,14 @@ static func _ground_notes(t: int) -> Array[String]:
 		World.SKY:
 			out.append(Lang.t("이동 불가."))
 			out.append(Lang.t("막음: 기체"))
-			out.append(Lang.t("사라짐: 추락한 적"))
+			out.append(Lang.t("추락한 적은 사라진다."))
 			out.append(Lang.t("층당 추락 피해: %d") % Fall.DAMAGE)
 		World.THORNS:
 			out.append(Lang.t("지날 때 피해: %d") % Compounds.THORN)
 		World.MUD:
-			out.append(Lang.t("밟으면: 묶임 %d초") % Compounds.MUD)
+			out.append(Lang.t("밟으면 %d초 동안 묶인다.") % Compounds.MUD)
 	if Tiles.of(t, "trample") >= 0:
-		out.append(Lang.t("밟으면: %s") % SpellInfo.becomes(Tiles.of(t, "trample")))
+		out.append(SpellInfo.turns("밟으면 {0}이/가 된다.", Tiles.of(t, "trample")))
 	if Tiles.of(t, "douses"):
 		out.append(Lang.t("소화."))
 	return out
@@ -879,7 +882,7 @@ static func _gas(w: World, p: Vector2i, now := true) -> Array:
 		head.append([": %d/%d" % [g.y, Gas.MAX], Palette.DIM])
 	var out := [head]
 	if Gas.of(g.x, "blocks") and not now:
-		out.append([[Lang.t("시야 막음: %d 이상") % Gas.OPAQUE, Palette.DIM]])
+		out.append([[Lang.t("양이 %d 이상이면 시야를 막는다.") % Gas.OPAQUE, Palette.DIM]])
 	elif Gas.of(g.x, "blocks") and g.y >= Gas.OPAQUE:
 		out.append([[Lang.t("시야를 막음."), Palette.DIM]])
 	out.append([[Lang.t("감소: 초당 %d%%") % Gas.of(g.x, "decay"), Palette.DIM]])
@@ -887,9 +890,9 @@ static func _gas(w: World, p: Vector2i, now := true) -> Array:
 		out.append(_amount("초당 피해: ", Gas.of(g.x, "harm")))
 	if Gas.of(g.x, "wets"):
 		out.append([[Lang.t("젖음: %d초") % Status.WET, Palette.DIM]])
-		out.append([[Lang.t("북: %d초 동안 소음 없음") % Drums.WET_ROUNDS, Palette.DIM]])
+		out.append([[Lang.t("북이 %d초 동안 울리지 않는다.") % Drums.WET_ROUNDS, Palette.DIM]])
 	if Gas.of(g.x, "erases"):
-		out.append([[Lang.t("지워짐: 냄새"), Palette.DIM]])
+		out.append([[Lang.t("냄새를 지운다."), Palette.DIM]])
 	var steam: int = Gas.of(g.x, "boils")
 	if steam >= 0:
 		var became := [[Gas.of(steam, "name"), Palette.GAS[steam][1]]]
@@ -899,9 +902,9 @@ static func _gas(w: World, p: Vector2i, now := true) -> Array:
 	var cooled: int = Gas.of(g.x, "cools")
 	if cooled >= 0:
 		var cools := [[Gas.of(cooled, "name"), Palette.GAS[cooled][1]]]
-		out.append(Lang.runs("식으면: {0}", cools, Palette.DIM))
+		out.append(Lang.runs("식으면 {0}이/가 된다.", cools, Palette.DIM))
 	if Gas.of(g.x, "explodes"):
-		out.append([[Lang.t("불: 폭발"), Palette.DIM]])
+		out.append([[Lang.t("불이 닿으면 폭발한다."), Palette.DIM]])
 		out.append(_amount("폭발 피해: ", Gas.BLAST))
 		out.append([[Lang.t("폭발 소음: %d") % Gas.BLAST_LOUD, Palette.DIM]])
 		out.append([[Lang.t("불붙음: %d초") % Status.ALIGHT, Palette.DIM]])

@@ -303,13 +303,14 @@ func test_hovering_a_plate_tells_its_rule_from_the_constants() -> void:
 	for kind in KINDS:
 		text[kind] = Info.plain(_hover(w, kind))
 	assert_string_contains(text[World.TRAP_ALARM], "소음: 층 전체")
-	assert_string_contains(text[World.TRAP_COLLAPSE], "작동: 하늘로 추락")
-	assert_string_contains(text[World.TRAP_FIRE], "앞 %d칸에 불" % Traps.FLAME_REACH)
-	assert_string_contains(text[World.TRAP_VINE], "주위 3×3 모두 묶임\n묶임: %d초" % Traps.ROOT_ROUNDS)
+	assert_string_contains(text[World.TRAP_COLLAPSE], "하늘로 떨어진다.")
+	assert_string_contains(text[World.TRAP_FIRE], "%d칸까지 불을 뿜는다." % Traps.FLAME_REACH)
+	assert_string_contains(
+		text[World.TRAP_VINE], "주위 3×3칸의 생물을 모두 묶는다.\n묶임: %d초" % Traps.ROOT_ROUNDS
+	)
 	for kind in KINDS:
 		assert_true(text[kind].split("\n").has("함정."), text[kind])
-	assert_has(Glossary.rows()["함정"], "발견: 밝은 칸 또는 %d칸 안" % Traps.REACH)
-	assert_has(Glossary.rows()["함정"], "밟는 적: 추격 중인 적")
+	assert_string_contains(Glossary.rows()["함정"][0], "%d칸 안에 있는 함정만" % Traps.REACH)
 
 
 func _hover(w: World, kind: int) -> Array:

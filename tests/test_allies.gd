@@ -179,7 +179,7 @@ func test_the_log_and_the_hover_tell_a_copy_leaving_and_how_many_stand() -> void
 	var dir := _free(w)
 	var lines := Messages.of(before, w, _cast(w, BUNSIN, dir)).map(Messages.plain)
 	assert_has(lines, "분신이 사라졌다")
-	assert_string_contains(str(SpellInfo.combo(Cards.BUNSIN)), "최대 수")
+	assert_string_contains(str(SpellInfo.combo(Cards.BUNSIN)), "한 층에 %d명까지" % Bunsin.MOST)
 
 
 func test_the_copy_needs_a_free_tile_along_a_line() -> void:

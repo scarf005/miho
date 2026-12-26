@@ -1,11 +1,10 @@
 class_name SpellInfo
 extends RefCounted
 ## Every number of a spell, a talisman or a projectile in flight, as Info
-## lines ([text, Color] runs): its shape, damage, speed, turn, reach, the tails
-## it costs, what each element does, its light and its sound.
+## lines ([text, Color] runs). Sentences tell what it does and where; its numbers (damage,
+## speed, turn, reach, light, sound) follow on one row (`_pack`).
 
 const LABEL := Palette.DIM
-const MUZZLE := ["발사 빛", "쏜 칸"]
 ## The talismans that make each shape but a spray.
 const RECIPE := {
 	Spell.LEAP: Cards.COMPOUND[Cards.VAULT].made,
@@ -19,10 +18,8 @@ const ACCEL := "가속"
 const FAR := "%d칸 이상 날아간 뒤 피해"
 ## The label of the blast harm after MOMENTUM tiles.
 const FAR_BLAST := "%d칸 이상 날아간 뒤 폭발 피해"
-## What a wisp of 쇠 goes through (Spell.pierces), and with two 쇠 (Spell.bores).
+## The word for a round that goes through (Spell.pierces).
 const PIERCE := "관통"
-const THROUGH := "적"
-const THROUGH_ALL := "적 모두, 벽 한 칸"
 ## The guns that are named (Spell.bullet, Spell.bores, Spell.mortar), by their talismans.
 const GUNS := [
 	[Cards.FOX, Cards.METAL],
@@ -30,7 +27,6 @@ const GUNS := [
 	[Cards.ORB, Cards.EARTH, Cards.METAL],
 ]
 const SPRAY_NAME := "뿌리기"
-const FAN_NAME := "부채꼴 %d°"
 ## The tiles a leap and a pond-crossing spell fly over besides creatures.
 const CROSSED := [World.SKY, World.POND]
 ## The tiles roots cannot grow under (Spray: not walkable ground, and bridges).
@@ -49,12 +45,12 @@ static func shape(kind: StringName) -> Array:
 		return [
 			[[Lang.t(SPRAY_NAME), Palette.TEXT]],
 			_line("만드는 법", "오행 부적만"),
-			_line("모양", "투사체 없이 닿는 칸")
+			_say("투사체를 날리지 않고 곧바로 효과를 낸다."),
 		]
 	var s := Spell.make(RECIPE[kind])
 	return (
 		[[[Lang.t(Spell.SHAPE_NAME[kind]), Palette.shot_color(s, Actor.FOX)]], _recipe(s)]
-		+ _shape(s)
+		+ _pack(_shape(s))
 	)
 
 
@@ -128,18 +124,16 @@ static func stage(c: StringName, n: int) -> Array:
 ## the lines it changes.
 static func stacked(c: StringName) -> Array:
 	var lines := card(c, null)
-	var before := spell(Spell.make([c])).slice(1).map(func(l): return Info.plain([l]))
+	var before := _told(Spell.make([c])).map(func(l): return Info.plain([l]))
 	for n in range(2, Spell.MAX_SLOTS + 1):
 		var copies := []
 		copies.resize(n)
 		copies.fill(c)
-		var all := spell(Spell.make(copies))
-		lines.append(all[0])
-		var now: Array = all.slice(1).map(func(l): return Info.plain([l]))
-		for k in now.size():
-			if not before.has(now[k]):
-				lines.append(all[k + 1])
-		before = now
+		var s := Spell.make(copies)
+		var told := _told(s)
+		lines.append(_head(s))
+		lines.append_array(_pack(told.filter(func(l): return not before.has(Info.plain([l])))))
+		before = told.map(func(l): return Info.plain([l]))
 	return lines
 
 
@@ -184,19 +178,13 @@ static func _head(s: Spell) -> Array:
 	)
 
 
-## A spell: name, cost and talismans, then every number.
+## A spell: name, cost and talismans, then what it does and its numbers.
 static func spell(s: Spell) -> Array:
 	var lines := [_head(s)]
 	if Guise.ANYWHERE.has(Guise.kind(s)):
 		return lines + ward(s)
-	if s.has(Cards.BUNSIN) and s.slots.size() == 1:
-		return lines + _does(Cards.BUNSIN)
-	if Forge.around(s):
-		return (
-			lines + _does(&"beacon" if s.has(&"beacon") else Forge.FURNACE) + _fuse(Flight.fused(s))
-		)
 	if s.shape == Spell.LEAP:
-		lines.append_array(_shape(s))
+		lines.append_array(_pack(_shape(s)))
 		var then := s.rest()
 		if then != null:
 			lines.append(
@@ -204,38 +192,61 @@ static func spell(s: Spell) -> Array:
 			)
 			lines.append_array(spell(then).slice(1))
 		return lines + ward(s)
-	lines.append_array(_nature(s))
+	return lines + _nature(s) + _pack(_told(s)) + ward(s)
+
+
+## What a spell that is no leap does: sentences, tags and numbers in the order they are
+## worked out (`_pack` sorts them).
+static func _told(s: Spell) -> Array:
+	if s.has(Cards.BUNSIN) and s.slots.size() == 1:
+		return _does(Cards.BUNSIN)
+	if Forge.around(s):
+		return _does(&"beacon" if s.has(&"beacon") else Forge.FURNACE) + _fuse(Flight.fused(s))
+	var lines := []
 	if s.shape == Spell.SPRAY:
-		lines.append_array(_spray(s))
+		lines = _spray(s)
 		if s.level() > 0:
 			lines.append_array(_reacts(s, s.slots[0]))
-		if not _flame(s):
-			lines.append(_pair(MUZZLE) if s.gun() else _line("빛", "없음"))
-		return lines + _lines(_sounds(s)) + ward(s)
-	lines.append_array(_shape(s))
-	lines.append_array(_fuse(Flight.fused(s)))
+		return lines + _lines(_sounds(s))
+	lines = _shape(s) + _fuse(Flight.fused(s))
 	if s.edged():
 		lines.append_array(blast(s))
 	for e in Cards.ELEMENTS:
 		if s.has(e):
-			lines.append_array(_lines(_effect(s, e), Palette.CARD[e]) + _reacts(s, e, true))
+			lines.append_array(_effect(s, e) + _reacts(s, e, true))
 	if s.has(Cards.WATER):
 		lines.append(_pair(_soak(), Palette.CARD[Cards.WATER]))
 	for c in s.compounds():
 		if s.mortar() and c == &"shrapnel":
-			lines.append_array(_lines(_mortar(s), Palette.card(c)))
-			continue
-		if Guise.ALONE.has(c):
-			continue
-		lines.append(_line(Cards.NAME[c], _carried(s, c), Palette.card(c)))
-		lines.append_array(_does(c))
+			lines.append_array(_mortar(s))
+		elif not Guise.ALONE.has(c):
+			lines.append_array(_does(c, _carried(s, c)))
 	if s.swaps():
 		lines.append_array(_swap())
-	if not (s.gun() and s.light(Actor.FOX).is_empty()):
-		lines.append(_line("빛", _light(s.light(Actor.FOX))))
-	if s.gun():
-		lines.append(_pair(MUZZLE))
-	return lines + _lines(_sounds(s)) + ward(s)
+	if not s.light(Actor.FOX).is_empty():
+		lines.append(_light(s.light(Actor.FOX)))
+	return lines + _lines(_sounds(s))
+
+
+## Lines as a detail lays them out: sentences and tags, each on its own row, then every
+## `이름: 값` line on one row, a " · " between them.
+static func _pack(lines: Array) -> Array:
+	var stats := lines.filter(_is_stat)
+	var out := lines.filter(func(l): return not _is_stat(l))
+	return out if stats.is_empty() else out + [Info._row(stats)]
+
+
+static func _is_stat(line: Array) -> bool:
+	return line[0][0].ends_with(": ")
+
+
+## A sentence: `template` (a message id) with `args` in its `{0}` slots, each with the
+## particle that fits it (Lang.runs).
+static func _say(template: String, args := []) -> Array:
+	var slots := args.map(func(a): return [str(a), Palette.TEXT])
+	var runs := Lang.runs(template, slots, Palette.TEXT)
+	Lang.capitalize(runs)
+	return [["".join(runs.map(func(r): return r[0])), Palette.TEXT]]
 
 
 ## A spell that goes on Miho herself (Guise): its name and talismans, then
@@ -250,73 +261,62 @@ static func own(kind: StringName) -> Array:
 ## What `s` does cast on Miho herself, with , or a click on her; nothing for a
 ## spell that does not go on her.
 static func ward(s: Spell) -> Array:
-	var on := "자신에게"
 	var kind := Guise.kind(s)
 	if kind == &"":
 		return []
 	var name: String = Guise.NAME[kind]
+	var loud := _line(Lang.t("%s 소음") % Lang.t(name), "%d" % Guise.CAST_LOUD)
 	if kind == Guise.GUISE:
 		return [
-			_line(on, name),
-			_line("모습", "마지막으로 처치한 적"),
+			_say("마지막으로 처치한 적의 모습으로 둔갑한다."),
 			[[Info._text(Info.NOT_FOOLED), Palette.TEXT]],
-			_line("발톱", "기습"),
-			_line("풀림", Lang.t("적 옆에서 %d초, 주문 사용, 피해") % Guise.BESIDE),
-			_line(Lang.t("%s 소음") % Lang.t(name), "%d" % Guise.CAST_LOUD),
+			_say("둔갑한 채로 발톱을 휘둘러 기습할 수 있다."),
+			[[Info._text(Guise.ENDS), Palette.TEXT]],
+			loud,
 		]
 	if kind == Guise.TALON:
-		return [
-			_line(on, name),
-			_line("발톱 피해", "+%d" % Guise.TALON_HARM),
-			_line(
-				Lang.t("%s 면역인 적") % Lang.t(Cards.NAME[Cards.METAL]), "+%d" % Guise.TALON_ABSORBED
-			),
-			_line(Lang.t("%s 소음") % Lang.t(name), "%d" % Guise.CAST_LOUD),
-			_line("근접 소음", "%d" % Guise.TALON_LOUD),
-		]
+		return (
+			[_say("발톱을 쇠처럼 날카롭게 벼린다."), [[Info._text(Guise.BLUNTED), Palette.TEXT]]]
+			+ _pack(
+				[
+					_line("발톱 피해", "+%d" % Guise.TALON_HARM),
+					loud,
+					_line("근접 소음", "%d" % Guise.TALON_LOUD),
+				]
+			)
+		)
 	if kind == Guise.CLOAK:
 		return [
-			_line(on, name),
-			_pair(hat_seen()),
+			_say("모습을 감춘다."),
+			[[hat_seen(), Palette.TEXT]],
 			[[Info._text(Info.CLOAK_SMELT), Palette.TEXT]],
 			[[Info._text(Info.CLOAK_SHOT), Palette.TEXT]],
-			_line(Lang.t("%s 소음") % Lang.t(name), "%d" % Guise.CAST_LOUD),
+			loud,
 		]
 	if kind == Guise.FLAME:
 		return (
-			[_line(on, name)]
+			[_say("불여우로 변한다."), [[Info._text(Info.FLAME_THROUGH), Palette.TEXT]]]
 			+ Info.nature(Guise.FLAME_KIND)
-			+ [
-				[[Info._text(Info.FLAME_THROUGH), Palette.TEXT]],
-				_line(Lang.t("%s 소음") % Lang.t(name), "%d" % Guise.CAST_LOUD),
-			]
+			+ [loud]
 		)
 	if kind == Guise.VAULT:
-		return [
-			_line(on, name),
-			_line("다음 낙하 피해", "0"),
-			_line(Lang.t("%s 소음") % Lang.t(name), "%d" % Guise.CAST_LOUD),
-		]
+		return [_say("자신에게 걸면 다음 한 번은 떨어져도 다치지 않는다."), loud]
 	if kind == Guise.RAISE:
 		return Raise.TOLD.map(func(l): return [[Info._text(l), Palette.TEXT]])
 	var dark: int = Guise.dark(s).light(Actor.FOX).radius
 	return [
-		_line(on, name),
-		_line("어둠", Lang.t("둘레 %d칸") % dark),
-		_line(
-			Lang.t("%s 한 장마다") % Lang.t(Cards.NAME[Cards.WATER]),
-			Lang.t("+%d칸") % Spell.DARK_PER_WATER
+		_say("둘레 {0}칸을 어둠으로 덮는다. 바로 옆의 적에게만 보인다.", [dark]),
+		_say(
+			"{0} 부적 한 장마다 어둠이 {1}칸 넓어진다.", [Lang.t(Cards.NAME[Cards.WATER]), Spell.DARK_PER_WATER]
 		),
-		_line("보임", "바로 옆에서만"),
-		_line("풀림", "둘레의 불, 켜진 등불"),
-		_line(Lang.t("%s 소음") % Lang.t(name), "없음"),
+		_say("어둠 안에서 불이 붙거나 등불이 켜지면 풀린다."),
 	]
 
 
 ## When the next 저승사자 comes: on the hover of the one whose fall starts it, in the 도감 (`w` null).
 static func returns(a: Actor, w: World) -> Array:
 	var first := w == null or (a.id == w.first_reaper and w.depth < World.FLOORS)
-	var out := [Lang.t("재등장: %d초 뒤") % World.REAPER_AGAIN, Lang.t("재등장 간격: 매번 절반")]
+	var out := [Lang.t("재등장: %d초 뒤") % World.REAPER_AGAIN, Lang.t("다시 나타날 때마다 간격이 절반으로 준다.")]
 	return (
 		out.slice(0, 2 if w == null else 1).map(Info.labelled)
 		if a.kind == &"saja" and first
@@ -343,13 +343,13 @@ static func cast(s: Spell) -> Array:
 	if harm > 0:
 		out.append(["피해", str(harm), Palette.HURT])
 	if s.homing():
-		out.append(["회전", Lang.t("칸당 %s") % Lang.t(_turn(s.turn())), Palette.TEXT])
+		out.append(["회전", _turn_rate(s), Palette.TEXT])
 	if s.shape == Spell.SPRAY and Spray.reach(s) > 0:
 		out.append(["범위", Lang.t("%d칸") % Spray.reach(s), Palette.TEXT])
 	return out
 
 
-## Shape and effect of a spray, with every number, a short line each.
+## What a spray does and its numbers.
 static func _spray(s: Spell) -> Array:
 	var level := s.level()
 	if level == 0:
@@ -357,203 +357,152 @@ static func _spray(s: Spell) -> Array:
 	var i := level - 1
 	var c := s.slots[0]
 	var color: Color = Palette.CARD[c]
+	var row: Dictionary = Spray.LONE[c]
+	var reach: int = row.reach[i]
 	match c:
 		Cards.FIRE:
 			return [
-				_line("범위", Lang.t("%d칸") % Spray.LONE[Cards.FIRE].reach[i]),
-				_line("모양", Lang.t(FAN_NAME) % Spray.FAN_ANGLE),
-				_line("소음", _noise(s.cast_noise())),
+				_say("{0}에 불길을 내뿜어 가연성·인화성 칸에 불을 붙인다.", [_fan(reach)]),
 				_harm("피해", 0),
-				[[Lang.t("가연성."), Palette.TEXT]],
 			]
 		Cards.WATER:
 			var out := [
-				_line("모양", Lang.t("곧게 %d칸") % Spray.LONE[Cards.WATER].reach[i]),
-				_line("밀침", Lang.t("%d칸") % Spray.LONE[Cards.WATER].push[i], color),
-				_line("꺼짐", "불, 등불", color),
-				_line("맞은 북", "젖음", color),
+				_say("{0}까지 물줄기를 쏘아 적을 밀쳐내고 불과 등불을 끈다.", [_ahead(reach)]),
+				_say("물에 젖은 북은 소리가 나지 않는다."),
+				_line("밀침", Lang.t("%d칸") % row.push[i], color),
 				_pair(_soak(), color),
 			]
 			if level >= Spray.THROUGH_LEVEL:
-				out.insert(1, _line(PIERCE, THROUGH))
+				out.insert(1, _say("물줄기는 적을 관통한다."))
 			return out
 		Cards.METAL:
-			return _gun(level)
+			var shot := (
+				_say("{0}에 {1}을/를 쏜다.", [_fan(reach, row.angle[i]), row.name[i]])
+				if level >= Spray.SHOTGUN_LEVEL
+				else _say("{0}까지 {1}을/를 쏜다.", [_ahead(reach), row.name[i]])
+			)
+			return [shot, _harm("피해", row.harm[i])]
 		Cards.EARTH:
 			var out := [
-				_line("모양", Lang.t("둘레 %d칸") % Spray.LONE[Cards.EARTH].reach[i]),
-				_line("기절", Lang.t("%d초") % Spray.LONE[Cards.EARTH].stun[i], color),
+				_say("땅을 울려 {0}의 적을 기절시킨다.", [_round(reach)]),
+				_line("기절", Lang.t("%d초") % row.stun[i], color),
 			]
 			if level >= Spray.CRACK_LEVEL:
-				out.append(_line("벽", "금이 감", color))
+				out.append(_say("벽에 금을 낸다."))
 			if level >= Spray.FELL_LEVEL:
-				out.append(_line("무너짐", "금 간 벽", color))
+				out.append(_say("금 간 벽을 무너뜨린다."))
 			return out
-	var who := (
-		Lang.t("모두")
-		if Spray.LONE[Cards.WOOD].count[i] == 0
-		else Lang.t("%d명") % Spray.LONE[Cards.WOOD].count[i]
-	)
+	var many: int = row.count[i]
 	return [
-		_line("모양", "땅속 덩굴"),
-		_line("범위", Lang.t("%d칸") % Spray.LONE[Cards.WOOD].reach[i]),
-		_line("대상", Lang.t("보이는 가까운 적 %s") % who),
-		_line("묶임", Lang.t("%d초") % Spray.LONE[Cards.WOOD].rounds[i], color),
-		_line("막는 것", _names(ROOT_STOPS)),
+		(
+			_say("땅속으로 덩굴을 뻗어 {0}칸 안에 보이는 적을 모두 묶는다.", [reach])
+			if many == 0
+			else _say("땅속으로 덩굴을 뻗어 {0}칸 안에 보이는 가까운 적 {1}명을 묶는다.", [reach, many])
+		),
+		_say("덩굴은 {0}을/를 지나지 못한다.", [_names(ROOT_STOPS)]),
+		_line("묶임", Lang.t("%d초") % row.rounds[i], color),
 	]
 
 
-## A fan of radius r, as [label, value] lines.
-static func _fan(r: int, name := "", angle := Spray.FAN_ANGLE) -> Array:
-	return [["모양", name + Lang.t(FAN_NAME) % angle + Lang.t(", 반지름 %d") % r], ["범위", "보이는 칸만"]]
+## The places a spell reaches, as its sentences name them.
+static func _fan(r: int, angle := Spray.FAN_ANGLE) -> String:
+	return Lang.t("앞쪽 %d° 부채꼴 %d칸") % [angle, r]
 
 
-static func _gun(level: int) -> Array:
-	var row: Dictionary = Spray.LONE[Cards.METAL]
-	var name: String = row.name[level - 1]
-	var harm := _harm("피해", row.harm[level - 1])
-	if level >= Spray.SHOTGUN_LEVEL:
-		return (
-			_lines(_fan(row.reach[level - 1], Lang.t(name) + ", ", row.angle[level - 1])) + [harm]
-		)
-	return [_line("모양", Lang.t("%s, 곧게 %d칸") % [Lang.t(name), row.reach[level - 1]]), harm]
+static func _ahead(n: int) -> String:
+	return Lang.t("앞쪽 %d칸") % n
 
 
-## A compound's shape, then what each compound in it does, then the plain
+static func _round(n: int) -> String:
+	return Lang.t("둘레 %d칸") % n
+
+
+## What each compound in a spray does where the one that leads it reaches, then the plain
 ## effect of each lone element.
 static func _compound(s: Spell) -> Array:
-	var shape: Array = Cards.COMPOUND[s.slots[0]].shape
-	var lines := _lines(_form(s))
+	var lines := []
 	for c in s.compounds():
-		lines.append_array(_does(c))
+		lines.append_array(_does(c, _form(s), _first_only(s.slots[0])))
 	var plain := {
-		Cards.FIRE: [["불", "가연성·인화성 칸"], ["불붙음", "나무 적"], ["다시 켜짐", "꺼진 등불"]],
+		Cards.FIRE: [_say("가연성·인화성 칸과 나무 적, 꺼진 등불에 불을 붙인다.")],
 		Cards.WATER:
-		[["꺼짐", "불, 등불"], ["밀침", Lang.t("%d칸") % (Spray.PLAIN_PUSH + s.extra(Cards.WATER))]],
-		Cards.WOOD: [["묶임", Lang.t("%d초") % (Elements.ROOT + s.extra(Cards.WOOD))]],
-		Cards.METAL: [["피해", "%d" % s.count(Cards.METAL)]],
-		Cards.EARTH: [["기절", Lang.t("%d초") % (Elements.STUN + s.extra(Cards.EARTH))]],
+		[_say("적을 밀쳐내고 불과 등불을 끈다."), _pushed(Spray.PLAIN_PUSH + s.extra(Cards.WATER), Cards.WATER)],
+		Cards.WOOD:
+		[
+			_say("적을 묶는다."),
+			_held("묶임", Elements.ROOT + s.extra(Cards.WOOD), Cards.WOOD),
+		],
+		Cards.METAL: [_harm("피해", s.count(Cards.METAL))],
+		Cards.EARTH:
+		[
+			_say("적을 기절시킨다."),
+			_held("기절", Elements.STUN + s.extra(Cards.EARTH), Cards.EARTH),
+		],
 	}
-	if shape[0] == Spray.CLEAVE:
-		plain[Cards.EARTH].append(["벽", "금이 감"])
+	if Cards.COMPOUND[s.slots[0]].shape[0] == Spray.CLEAVE:
+		plain[Cards.EARTH].append(_say("벽에 금을 낸다."))
 	for e in Cards.ELEMENTS:
 		if s.has(e):
-			lines.append_array(_lines(plain[e], Palette.CARD[e]) + _reacts(s, e))
+			lines.append_array(plain[e] + _reacts(s, e))
 	if s.has(Cards.WATER):
 		lines.append(_pair(_soak(), Palette.CARD[Cards.WATER]))
 	return lines
 
 
-## The shape of a spray led by a compound, as [label, value] lines.
-static func _form(s: Spell) -> Array:
-	var lead := s.slots[0]
-	var shape: Array = Cards.COMPOUND[lead].shape
-	var n: int = shape[1] + s.grown(lead)
+static func _pushed(n: int, e: StringName) -> Array:
+	return _line("밀침", Lang.t("%d칸") % n, Palette.CARD[e])
+
+
+static func _held(status: String, n: int, e: StringName) -> Array:
+	return _line(status, Lang.t("%d초") % n, Palette.CARD[e])
+
+
+## Where a spray led by a compound reaches.
+static func _form(s: Spell) -> String:
+	return _area(s.slots[0], s.grown(s.slots[0]))
+
+
+## Where compound `c` reaches when it leads a spray, `grown` tiles farther.
+static func _area(c: StringName, grown := 0) -> String:
+	var shape: Array = Cards.COMPOUND[c].shape
+	var n: int = shape[1] + grown
 	match shape[0]:
 		Spray.FAN_SHAPE:
 			return _fan(n)
 		Spray.LINE:
-			return [["모양", Lang.t("곧게 %d칸") % n]]
+			return _ahead(n)
 		Spray.BURST, Spray.BREACH:
-			var size := _square(shape[2] + s.grown(lead))
-			return [["모양", Lang.t("%d칸 앞 %s") % [shape[1], size]]]
+			return Lang.t("%d칸 앞 %s 범위") % [shape[1], _square(shape[2] + grown)]
 		Spray.ACROSS:
-			var wide: int = shape[2] + s.grown(lead)
-			return [["모양", Lang.t("%d칸 앞에서 직각으로 %d칸") % [shape[1], wide]]]
+			return Lang.t("%d칸 앞 가로 %d칸") % [shape[1], shape[2] + grown]
 		Spray.AROUND:
-			return [["모양", Lang.t("둘레 %d칸") % n]]
+			return _round(n)
 		Spray.BAND:
-			return [["모양", Lang.t("앞으로 %d×%d칸") % [n, shape[2]]]]
+			return Lang.t("앞쪽 %d×%d칸") % [n, shape[2]]
 		Spray.SIGHT:
-			return [["대상", "보이는 적 모두, 당신" if shape.size() > 2 else "보이는 적 모두"]]
-	return [["모양", Lang.t("%d칸 안 첫 벽과 그 양옆") % n]]
+			return Lang.t("시야")
+	return Lang.t("%d칸 안에 있는 첫 벽과 그 양옆") % n
 
 
-## What compound `c` does, as lines in its colour: its numbers, then the tag of 전기.
-static func _does(c: StringName) -> Array:
-	var lines := _lines(compound(c), Palette.card(c))
+## Whether a spray led by compound `c` is a line, which stops at the first creature.
+static func _first_only(c: StringName) -> bool:
+	return Cards.COMPOUND[c].shape[0] == Spray.LINE
+
+
+## What compound `c` does at `where`, and its numbers in its colour; `first` when it
+## reaches the first creature there alone.
+static func _does(c: StringName, where := _area(c), first := false) -> Array:
+	var lines := CompoundInfo.acts(c, where, first).map(func(a): return _say(a[0], a.slice(1)))
 	if Cards.marked(c, "electric"):
 		lines.append([[Lang.t(Info.ELECTRIC) + ".", Palette.TEXT]])
-	return lines
+	return lines + _lines(CompoundInfo.numbers(c), Palette.card(c))
 
 
-## What compound `c` does where it reaches, as [label, value] lines (Compounds):
-## what its row tells (Cards.COMPOUND), or for one whose lines take code, its case.
-static func compound(c: StringName) -> Array:
-	match c:
-		&"frost":
-			var frozen: String = Status.NAME[&"frozen"]
-			return [
-				[frozen, Lang.t("%d초") % Compounds.FROST],
-				[
-					Lang.t("젖은 적 ") + Lang.t(frozen),
-					Lang.t("%d초") % (Status.FROZEN_WET * Compounds.FROST)
-				],
-				[
-					Tiles.of(World.POND, "name"),
-					Lang.t("%s이 됨") % Lang.t(Tiles.of(World.ICE, "name"))
-				]
-			]
-		&"steam":
-			var gas := [
-				Lang.t("%s 양") % Lang.t(Gas.of(Gas.STEAM, "name")),
-				"%d/%d" % [Compounds.STEAM, Gas.MAX]
-			]
-			return [gas, ["초당 피해", "%d" % Gas.of(Gas.STEAM, "harm")], ["맞은 북", "젖음"], _soak()]
-		Forge.FURNACE:
-			return [
-				["대상", Lang.t("%d칸 안 무작위 빈 칸") % Forge.REACH],
-				["체력", "%d" % Bestiary.hp(c, 1)],
-				["쓰는 주문", Spell.make(Forge.ORB).shown()],
-				["발사 간격", Lang.t("%d초") % Forge.FIRE_ROUNDS],
-				["빛", Lang.t("%d칸") % Light.FIRE_RADIUS],
-				["소음", "없음"],
-			]
-		&"swamp":
-			return compound(&"rift") + compound(&"mud") + [["묶임", Lang.t("%d초") % Compounds.SWAMP]]
-		Cards.BUNSIN:
-			var kind := Bestiary.info(c)
-			return [
-				["대상", "옆 빈 칸"],
-				["최대 수", "%d" % Bunsin.MOST],
-				["체력", "%d" % Bestiary.hp(c, 1)],
-				[Lang.t("%s의 꼬리 수") % Lang.t(kind.name), "%d" % Bunsin.TAILS],
-				["발톱 피해", "%d" % kind.melee.damage],
-				["쓰는 주문", Lang.t("당신이 마지막에 던진 것 (꼬리 %d개 이하)") % Bunsin.TAILS],
-			]
-		&"palisade":
-			return [[Lang.t("%s 체력") % Lang.t(_wall()), "%d" % Tiles.of(World.WOOD_WALL, "health")]]
-		&"beacon":
-			return [
-				["모양", Lang.t("%d방향") % Grid.DIRS.size()],
-				["쓰는 주문", Spell.make(Forge.HOMING).shown()],
-				["소음", "%d" % Spell.make(Forge.HOMING).cast_noise()],
-				["충돌 소음", "%d" % Spell.make(Forge.HOMING).burst_noise()],
-			]
-		&"magpie":
-			return [[_names([World.SKY]), Tiles.of(World.BRIDGE, "name")]]
-		&"mist":
-			var name: String = Lang.t("%s 양") % Lang.t(Gas.of(Gas.FOG, "name"))
-			return [[name, "%d/%d" % [Gas.MAX, Gas.MAX]], ["지워짐", "냄새"]]
-		&"rain":
-			var name: String = Lang.t("%s 양") % Lang.t(Gas.of(Gas.FOG, "name"))
-			return _told(c) + [[name, "%d/%d" % [Compounds.RAIN_FOG, Gas.MAX]]]
-	return _told(c)
-
-
-## The lines a compound's row tells (Cards.COMPOUND `told`).
-static func _told(c: StringName) -> Array:
-	return Cards.COMPOUND[c].get("told", []).map(
-		func(l): return [l[0], Lang.t(l[1]) % l[2]] if l.size() > 2 else l
-	)
-
-
-## What a 비격진 does where it ends, as [label, value] lines.
+## What a 비격진 does where it ends.
 static func _mortar(s: Spell) -> Array:
 	return [
-		["폭발 반지름", "%d" % Compounds.reach(s, &"shrapnel")],
-		["폭발 피해", "%d" % (Compounds.MORTAR + s.count(Cards.METAL))],
-		["주위 벽", "금이 감"],
+		_say("멈춘 곳에서 폭발해 {0}칸 안의 적에게 피해를 주고 벽에 금을 낸다.", [Compounds.reach(s, &"shrapnel")]),
+		_harm("폭발 피해", Compounds.MORTAR + s.count(Cards.METAL)),
 	]
 
 
@@ -561,8 +510,8 @@ static func _mortar(s: Spell) -> Array:
 static func _carried(s: Spell, c: StringName) -> String:
 	var r := Compounds.reach(s, c)
 	if c == &"rift":
-		return Lang.t("멈춘 곳에서 %d칸 안 첫 벽과 그 양옆") % r
-	return Lang.t("멈춘 곳 %s") % _square(r)
+		return Lang.t("멈춘 곳에서 %d칸 안에 있는 첫 벽과 그 양옆") % r
+	return Lang.t("멈춘 곳 %s 범위") % _square(r)
 
 
 static func _square(r: int) -> String:
@@ -581,10 +530,11 @@ static func _wall() -> String:
 
 ## Where a 도약 goes behind a projectile: "여·구 뒤 맨 끝".
 static func behind() -> String:
-	return (
-		Lang.t("%s 뒤 맨 끝")
-		% "·".join(Cards.FORMS.map(func(c): return Lang.t(Cards.GLYPH[c], "talisman")))
-	)
+	return Lang.t("%s 뒤 맨 끝") % _forms()
+
+
+static func _forms() -> String:
+	return "·".join(Cards.FORMS.map(func(c): return Lang.t(Cards.GLYPH[c], "talisman")))
 
 
 ## A projectile in flight, from what Miho knows of `w`.
@@ -616,7 +566,8 @@ static func shot(w: World, s: Shot) -> Array:
 		lines.append_array(_swap())
 	if s.faction == Actor.FOX and Lure.lures(spell):
 		lines.append_array(_lure(spell))
-	lines.append(_line("빛", _light(spell.light(s.faction))))
+	if not spell.light(s.faction).is_empty():
+		lines.append(_light(spell.light(s.faction)))
 	if spell.burst_noise() > 0:
 		lines.append(_line("충돌 소음", "%d" % spell.burst_noise()))
 	return lines
@@ -657,6 +608,12 @@ static func _turn(degrees: int) -> String:
 	return "%d°" % degrees if degrees > 0 else "없음"
 
 
+## How far a homing spell turns: "칸당 45°".
+static func _turn_rate(s: Spell) -> String:
+	var turn := Lang.t(_turn(s.turn()))
+	return turn if s.turn() >= Spell.TURN_STEP * Spell.TURN_FREE else Lang.t("칸당 %s") % turn
+
+
 static func _cost(s: Spell) -> String:
 	return Lang.t("꼬리: %d") % s.cost()
 
@@ -678,21 +635,20 @@ static func _alight_on() -> Array:
 	return ["불붙음", Lang.t("%d초") % Status.ALIGHT]
 
 
-## What the hat of 감투 도깨비 and 은신 do to sight (Hat), as [label, value].
-static func hat_seen() -> Array:
-	return ["보임", Lang.t("%d칸 안, 도깨비불 붙음") % Hat.REACH]
+## What the hat of 감투 도깨비 and 은신 do to sight (Hat).
+static func hat_seen() -> String:
+	return Lang.t("%d칸 안에 있거나 도깨비불이 붙었을 때만 보인다.") % Hat.REACH
 
 
-## The numbers of each status (Status) past its name and time, one `이름: 값`
-## line each.
+## What each status (Status) does, past its name and time, a line each.
 static func status_does(key: StringName) -> Array:
 	match key:
 		&"wet":
-			return [Lang.t("소음: %d") % Status.SPLASH]
+			return [Lang.t("걸을 때 물소리가 난다."), Lang.t("소음: %d") % Status.SPLASH]
 		&"alight":
 			return [Lang.t("초당 피해: %d") % World.FIRE_DAMAGE, Lang.t("빛: %d칸") % Light.FIRE_RADIUS]
 		&"frozen":
-			return [Lang.t("다음 피해: ×%d") % Status.SHATTER]
+			return [Lang.t("다음에 입는 피해가 %d배가 된다.") % Status.SHATTER]
 	return []
 
 
@@ -702,14 +658,13 @@ static func _lines(pairs: Array, color := Palette.TEXT) -> Array:
 
 
 static func _swap() -> Array:
-	return _lines(
-		[
-			[Leap.SWAP_NAME, "멈춘 칸으로"],
-			["맞힌 적", "자리 교환"],
-			[Lang.t("%s 소음") % Lang.t(Leap.SWAP_NAME), Lang.t("두 곳에서 %d") % Leap.SWAP_LOUD],
-		],
-		Palette.card(Cards.VAULT)
-	)
+	var color := Palette.card(Cards.VAULT)
+	var noise := Lang.t("%s 소음") % Lang.t(Leap.SWAP_NAME)
+	return [
+		[[Lang.t("멈춘 칸으로 이동한다."), color]],
+		[[Lang.t("맞힌 적과 자리를 바꾼다."), color]],
+		_line(noise, "%d" % Leap.SWAP_LOUD, color),
+	]
 
 
 ## The tag of a proximity fuse (Flight.fused, Shot.fused), told in the glossary.
@@ -717,17 +672,15 @@ static func _fuse(fused: bool) -> Array:
 	return [[[Lang.t(Info.FUSE) + ".", Palette.TEXT]]] if fused else []
 
 
-## What a leap does, whoever casts it: its shape, what it crosses, what stops
+## What a leap does, whoever casts it: how far it goes, what it crosses, what stops
 ## it and the sound of the landing.
 static func leap(s: Spell) -> Array:
 	return [
-		_line("모양", Lang.t("곧게 %d칸") % s.leap()),
-		_line("건너는 것", Lang.t("%s, 생물") % _names(CROSSED)),
-		_line("막는 것", "벽, 닫힌 문, 등불"),
-		_line("부딪친 벽의 피해", "남은 칸 수"),
-		_line("궤적", Gas.of(Gas.STEAM, "name")),
+		_say("앞으로 {0}칸을 뛰어 {1}, 생물을 넘는다.", [s.leap(), _names(CROSSED)]),
+		_say("벽, 닫힌 문, 등불은 넘지 못한다. 부딪친 벽은 남은 칸 수만큼 피해를 입는다."),
+		_say("지나간 자리에 {0}을/를 남긴다.", [Gas.of(Gas.STEAM, "name")]),
+		_say("진흙에는 소리 없이 착지한다."),
 		_line("착지 소음", "%d" % Leap.LOUD),
-		_line("진흙 착지 소음", "없음"),
 	]
 
 
@@ -735,49 +688,59 @@ static func leap(s: Spell) -> Array:
 ## goes and what it is heard as.
 static func _shape(s: Spell) -> Array:
 	if s.shape == Spell.LEAP:
-		var reach := leap(s)
+		var out := leap(s)
+		out.insert(
+			1,
+			_say("{0} 부적 한 장마다 {1}칸 더 뛴다.", [Lang.t(Cards.NAME[Cards.WOOD]), Spell.LEAP_PER_WOOD])
+		)
 		return (
-			[
-				reach[0],
-				_line(
-					"거리",
-					Lang.t("%s 한 장마다 +%d칸") % [Lang.t(Cards.NAME[Cards.WOOD]), Spell.LEAP_PER_WOOD]
-				)
+			out
+			+ [
+				_say("냄새는 착지한 칸에만 남는다."),
+				_say("{0} 뒤 맨 끝에 넣으면 {1}이/가 된다.", [_forms(), Lang.t(Leap.SWAP_NAME)]),
 			]
-			+ reach.slice(1)
-			+ [_line("냄새", "착지한 칸만"), _line(behind(), Leap.SWAP_NAME)]
 		)
 	var lines := []
 	var mine := s.wisp_name == ""
 	match s.shape:
 		Spell.WISP:
-			lines.append(_line("모양", Lang.t("%s %d발") % [Lang.t(s.wisp()), s.shots()]))
+			lines.append(_say("{0}을/를 {1}발 날린다.", [s.wisp(), s.shots()]))
 			if mine:
-				lines.append(_line("대상", "보이는 적, 가까운 적부터 남은 체력만큼"))
-			lines.append(_harm("발당 피해", s.damage(0)) if s.damage(0) > 0 else _harm("피해", 0))
+				lines.append(
+					_say(
+						(
+							"보이는 적에게 가까운 순서로, 쓰러뜨릴 만큼씩 나눠 날아간다."
+							if s.shots() > 1
+							else "보이는 적 중 가장 가까운 적을 쫓아간다."
+						)
+					)
+				)
 			if s.pierces():
-				lines.append(_line(PIERCE, THROUGH_ALL if s.bores() else THROUGH))
-			lines.append(_line("회전", Lang.t("칸당 %s") % Lang.t(_turn(s.turn()))))
+				lines.append(_say("적을 모두 관통하고 벽도 한 칸 뚫는다." if s.bores() else "적을 관통한다."))
 			if not s.gun():
-				lines.append(_line("맞히면", "달라붙음"))
+				lines.append(_say("맞은 적에게 달라붙는다."))
+			lines.append(_harm("발당 피해", s.damage(0)) if s.damage(0) > 0 else _harm("피해", 0))
+			lines.append(_line("회전", _turn_rate(s)))
 			lines.append(_line("사거리", Lang.t("%d칸") % Spell.RANGE))
 			if not Elements.bolt(s):
 				lines.append(_line("지속 시간", Lang.t("%d초") % Spell.WISP_LIFE))
 			if mine and Lure.lures(s):
 				lines.append_array(_lure(s))
 		Spell.HOMING:
-			lines.append(_line("모양", _orbs(s, Spell.SHAPE_NAME[Spell.HOMING])))
-			if mine:
-				lines.append(_line("대상", _arc() if s.shots() > 1 else "가장 가까운 적"))
+			if s.shots() > 1:
+				lines.append(_say("{0} 부채꼴 안의 적을 나눠 쫓아가는 구슬을 {1}발 던진다.", [_arc(), s.shots()]))
+			else:
+				lines.append(_say("가장 가까운 적을 쫓아가는 구슬을 던진다."))
 			lines.append_array(_orb_harm(s))
-			lines.append(_line("회전", Lang.t("칸당 %s") % Lang.t(_turn(s.turn()))))
-			lines.append(_line("남은 시간", Lang.t("%d초") % Spell.HOMING_LIFE))
+			lines.append(_line("회전", _turn_rate(s)))
+			lines.append(_line("지속 시간", Lang.t("%d초") % Spell.HOMING_LIFE))
 		Spell.ORB:
-			lines.append(_line("모양", _orbs(s, Spell.SHAPE_NAME[Spell.ORB])))
-			if mine and s.shots() > 1:
-				lines.append(_line("대상", _arc()))
-			if not Forge.lobbed(s):
-				lines.append(_line("경로", "벽까지 직선"))
+			if s.shots() > 1:
+				lines.append(_say("{0} 부채꼴 안의 적에게 구슬을 {1}발 나눠 던진다.", [_arc(), s.shots()]))
+			elif Forge.lobbed(s):
+				lines.append(_say("곧게 날아가는 구슬을 던진다."))
+			else:
+				lines.append(_say("벽에 닿을 때까지 곧게 날아가는 구슬을 던진다."))
 			lines.append_array(_orb_harm(s))
 	if Forge.lobbed(s):
 		lines.append(_line("사거리", Lang.t("%d칸") % Forge.RANGE))
@@ -787,14 +750,9 @@ static func _shape(s: Spell) -> Array:
 	return lines
 
 
-## An orb's shape, and how many it hurls when it hurls several.
-static func _orbs(s: Spell, shape: String) -> String:
-	return Lang.t("%s %d발") % [Lang.t(shape), s.shots()] if s.shots() > 1 else shape
-
-
-## The creatures the orbs of one cast spread among.
+## The arc the orbs of one cast spread among.
 static func _arc() -> String:
-	return Lang.t("부채꼴 %d° 안의 적") % Homing.ARCS.back()
+	return "%d°" % Homing.ARCS.back()
 
 
 ## What the blast of an orb that ends hurts: its radius and harm, and the harm
@@ -802,7 +760,7 @@ static func _arc() -> String:
 static func blast(s: Spell) -> Array:
 	var near := s.blast(s.damage(0))
 	var far := s.blast(s.damage(Spell.MOMENTUM))
-	var out := [_line("폭발 반지름", "%d" % Grid.NEAR), _harm("폭발 피해", near)]
+	var out := [_say("멈춘 곳에서 폭발해 {0}칸 안의 적에게 피해를 준다.", [Grid.NEAR]), _harm("폭발 피해", near)]
 	if far > near:
 		out.append(_harm(Lang.t(FAR_BLAST) % Spell.MOMENTUM, far))
 	return out
@@ -816,7 +774,7 @@ static func _harm(label: String, n: int) -> Array:
 ## 여우 홀림: what a hovering wisp of 여 alone is heard as (Lure).
 static func _lure(s: Spell) -> Array:
 	var loud := _line("정지 중 소음", Lang.t("%d초마다 %d") % [Lure.EVERY, Lure.loud(s)], Palette.SOUND)
-	return [loud, _line("교활한 적", "던진 곳 수색", Palette.SOUND)]
+	return [loud, [[Lang.t("교활한 적은 던진 곳을 수색한다."), Palette.SOUND]]]
 
 
 ## Whether its fuse sets off its blast before it can strike the foe that set it off.
@@ -833,53 +791,53 @@ static func _orb_harm(s: Spell) -> Array:
 	]
 
 
-## What an element does on a projectile, with its numbers, as [label, value]
-## lines.
+## What an element does on a projectile, and its numbers.
 static func _effect(s: Spell, e: StringName) -> Array:
+	var color: Color = Palette.CARD[e]
 	match e:
 		Cards.FIRE:
-			var out := [["불", "지나간 가연성·인화성 칸"]]
-			if s.orb and not s.edged():
-				out.append(
-					[
-						"폭발",
-						Lang.t("주위 %d칸, 피해 %d") % [Grid.DIRS.size(), World.FIRE_DAMAGE + s.extra(e)]
-					]
+			var out := [
+				(
+					_say("지나간 가연성·인화성 칸과 맞은 나무 적에게 불을 붙인다.")
+					if s.orb
+					else _say("지나간 가연성·인화성 칸과 맞은 적에게 불을 붙인다.")
 				)
-			if s.orb:
-				out.append(["나무 적", Lang.t("%s %d초") % [Lang.t(_alight_on()[0]), Status.ALIGHT]])
-			else:
-				out.append(_alight_on())
-			return out
+			]
+			if s.orb and not s.edged():
+				out.append(_say("멈춘 곳에서 폭발해 주위 {0}칸에 피해를 준다.", [Grid.DIRS.size()]))
+				out.append(_harm("폭발 피해", World.FIRE_DAMAGE + s.extra(e)))
+			return out + [_pair(_alight_on(), color)]
 		Cards.WATER:
-			var out := [["꺼짐", Lang.t("멈춘 곳 %s의 불, 등불") % _square(Grid.NEAR)]]
+			var out := [_say("멈춘 곳 {0} 범위의 불과 등불을 끈다.", [_square(Grid.NEAR)])]
 			if s.orb:
-				out.append(["밀침", Lang.t("%d칸") % (Spray.PLAIN_PUSH + s.extra(e))])
+				out.append(_say("맞은 적을 밀쳐낸다."))
+				out.append(_pushed(Spray.PLAIN_PUSH + s.extra(e), e))
 			return out
 		Cards.WOOD:
 			if s.orb:
-				var health: int = Tiles.of(World.WOOD_WALL, "health")
-				var n := Elements.WALL + s.extra(e)
 				return [
-					[_wall(), Lang.t("멈춘 곳에 직각으로 %d칸") % n],
-					[Lang.t("%s 체력") % Lang.t(_wall()), "%d" % health]
+					_say("멈춘 곳에 {0}을/를 가로로 {1}칸 세운다.", [_wall(), Elements.WALL + s.extra(e)]),
+					_line(
+						Lang.t("%s 체력") % Lang.t(_wall()),
+						"%d" % Tiles.of(World.WOOD_WALL, "health"),
+						color
+					)
 				]
-			return [["묶임", Lang.t("%d초") % (Elements.ROOT + s.extra(e))]]
+			return [_say("맞은 적을 묶는다."), _held("묶임", Elements.ROOT + s.extra(e), e)]
 		Cards.METAL:
-			if s.orb:
-				var fells := ["벽", "한 번에 부술 수 있다"]
-				return (
-					[fells] if s.mortar() else [["밀침", Lang.t("%d칸") % Elements.CANNON_PUSH], fells]
-				)
-			return []
-	var thud := ["멈춘 곳 소음", "%d" % World.THUD]
+			if not s.orb:
+				return []
+			if s.mortar():
+				return [_say("벽을 한 번에 부순다.")]
+			return [_say("맞은 적을 밀쳐내고 벽을 한 번에 부순다."), _pushed(Elements.CANNON_PUSH, e)]
+	var thud := _line("멈춘 곳 소음", "%d" % World.THUD, color)
 	if s.orb:
-		return [["벽", "한 번에 부술 수 있다"], thud]
-	return [["기절", Lang.t("%d초") % (Elements.STUN + s.extra(e))], thud]
+		return [_say("벽을 한 번에 부순다."), thud]
+	return [_say("맞은 적을 기절시킨다."), _held("기절", Elements.STUN + s.extra(e), e), thud]
 
 
 ## What element `e` of `s` makes of the tiles it reaches (Terrain.react), read
-## from the Tiles rows, a sentence a line: "진흙을 바닥으로 바꾼다."; `at_stop` for a
+## from the Tiles rows, in one sentence: "진흙을 바닥으로 바꾼다."; `at_stop` for a
 ## spell that reaches the round where it stops, where an orb of water also floods the floor.
 static func _reacts(s: Spell, e: StringName, at_stop := false) -> Array:
 	var changes := {}
@@ -890,22 +848,31 @@ static func _reacts(s: Spell, e: StringName, at_stop := false) -> Array:
 				changes.get_or_add(change, []).append(Lang.t(Tiles.of(t, "name")))
 	if at_stop and s.orb and e == Cards.WATER:
 		changes.get_or_add(World.SHALLOW, []).append(Lang.t(Tiles.of(World.FLOOR, "name")))
-	var told := "멈춘 곳 {2}의 {0}을/를 {1}으로/로 바꾼다." if at_stop else "{0}을/를 {1}으로/로 바꾼다."
-	var color: Color = Palette.CARD[e]
-	return changes.keys().map(
+	if changes.is_empty():
+		return []
+	var parts: Array = changes.keys().map(
 		func(to):
-			var names := [
-				[", ".join(changes[to]), color],
-				[Tiles.of(to, "name"), color],
-				[_square(Grid.NEAR), Palette.TEXT]
-			]
-			return Lang.runs(told, names, Palette.TEXT)
+			var names := [", ".join(changes[to]), Tiles.of(to, "name")]
+			return _say("{0}을/를 {1}으로/로", names)[0][0]
 	)
+	var all := ", ".join(parts)
+	return [
+		(
+			_say("멈춘 곳 {0} 범위의 {1} 바꾼다.", [_square(Grid.NEAR), all])
+			if at_stop
+			else _say("{0} 바꾼다.", [all])
+		)
+	]
 
 
 ## What turns into tile kind `to`, as a tile tells it: "바닥이 됨".
 static func becomes(to: int) -> String:
 	return turned(Tiles.of(to, "name"))
+
+
+## `template` with the name of tile kind `to`: "떠나면 하늘이 된다."
+static func turns(template: String, to: int) -> String:
+	return _say(template, [Lang.t(Tiles.of(to, "name"))])[0][0]
 
 
 ## What turns into what is called `name`, as a tile tells it.
@@ -914,27 +881,17 @@ static func turned(name: String) -> String:
 	return "".join(runs.map(func(r): return r[0]))
 
 
-## A lone 불's spray, whose 소음 line is in its own lines (`_spray`).
-static func _flame(s: Spell) -> bool:
-	return s.shape == Spell.SPRAY and s.level() > 0 and s.slots[0] == Cards.FIRE
-
-
-static func _noise(n: int) -> String:
-	return str(n) if n > 0 else Lang.t("없음")
-
-
-static func _light(l: Dictionary) -> String:
-	if l.is_empty():
-		return Lang.t("없음")
-	return Lang.t("어둠 %d칸" if Light.level(l.color) <= 0.0 else "%d칸") % l.radius
+## How far a spell lights, or darkens, the tiles round it.
+static func _light(l: Dictionary) -> Array:
+	return _line("어둠" if Light.level(l.color) <= 0.0 else "빛", Lang.t("%d칸") % l.radius)
 
 
 ## What a spell is heard as, as [label, value] lines: when cast, and when it
 ## hits or bursts.
 static func _sounds(s: Spell) -> Array:
 	if s.cast_noise() == 0:
-		return [] if _flame(s) else [["소음", "없음"]]
-	var out := [] if _flame(s) else [["소음", "%d" % s.cast_noise()]]
+		return []
+	var out := [["소음", "%d" % s.cast_noise()]]
 	if s.burst_noise() > 0:
 		out.append(["충돌 소음", "%d" % s.burst_noise()])
 	return out

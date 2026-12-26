@@ -131,9 +131,3 @@ func test_only_reeds_lie_flat_and_leaves_crumble_when_stepped_on() -> void:
 	var turns := {World.REEDS: World.REEDS_FLAT, World.LEAVES: World.FLOOR}
 	for t in 256:
 		assert_eq(Tiles.of(t, "trample"), turns.get(t, -1), str(t))
-
-
-func test_only_the_four_plates_are_traps() -> void:
-	var plates := [World.TRAP_ALARM, World.TRAP_COLLAPSE, World.TRAP_FIRE, World.TRAP_VINE]
-	for t in 256:
-		assert_eq(Tiles.of(t, "trap"), plates.has(t), "trap %d" % t)

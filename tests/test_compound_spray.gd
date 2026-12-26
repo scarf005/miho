@@ -166,7 +166,7 @@ func test_a_spray_preview_equals_the_round() -> void:
 func test_a_talisman_hover_tells_its_range_and_what_the_queue_becomes() -> void:
 	var card := Info.plain(SpellInfo.card(FIRE, Spell.make([FIRE, FIRE])))
 	assert_true(card.begins_with("불 부적 · 꼬리: 1"), card)
-	assert_string_contains(card, "범위: 1칸")
+	assert_string_contains(card, "부채꼴 1칸에")
 	assert_string_contains(card, "넣으면: 불길 · 꼬리: 2")
 
 

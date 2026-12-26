@@ -146,20 +146,20 @@ func test_what_is_stepped_on_or_off_is_told_by_what_it_becomes() -> void:
 		var w := _tile(t)
 		Terrain.trample(w, Codex.AT)
 		assert_string_contains(
-			_told(Tiles.of(t, "name")), "밟으면: " + SpellInfo.becomes(w.tile(Codex.AT))
+			_told(Tiles.of(t, "name")), SpellInfo.turns("밟으면 {0}이/가 된다.", w.tile(Codex.AT))
 		)
 	var w := _tile(World.BOARD_ROTTEN)
 	Terrain.crumble(w, w.player(), Codex.AT)
-	assert_string_contains(_told("낡은 마루"), "떠나면: " + SpellInfo.becomes(w.tile(Codex.AT)))
-	assert_false(_told("바닥").contains("밟으면:"))
+	assert_string_contains(_told("낡은 마루"), SpellInfo.turns("떠나면 {0}이/가 된다.", w.tile(Codex.AT)))
+	assert_false(_told("바닥").contains("밟으면"))
 
 
 func test_a_rotten_board_burns_away_to_what_its_entry_tells() -> void:
 	var w := _tile(World.BOARD_ROTTEN)
 	w.burning[Codex.AT] = 1
 	Terrain.burn(w, [])
-	assert_string_contains(_told("낡은 마루"), "불탄 뒤: " + Tiles.of(w.tile(Codex.AT), "name"))
-	assert_false(_told("마루").contains("불탄 뒤:"), "the glossary tells of the rest")
+	assert_string_contains(_told("낡은 마루"), SpellInfo.turns("다 타면 {0}이/가 된다.", w.tile(Codex.AT)))
+	assert_false(_told("마루").contains("다 타면"), "the glossary tells of the rest")
 
 
 func test_a_tile_gas_cannot_lie_on_tells_so_unless_it_is_solid() -> void:
@@ -229,7 +229,7 @@ func test_a_gas_that_blows_up_tells_the_blast_in_the_codex_and_keeps_it_off_the_
 	assert_eq(foe.hp, 99 - Gas.BLAST)
 	assert_gt(foe.ailments.alight, 0)
 	var told := _told(Gas.of(Gas.MARSH, "name"))
-	assert_string_contains(told, "불: 폭발")
+	assert_string_contains(told, "불이 닿으면 폭발한다.")
 	assert_string_contains(told, "폭발 피해: %d" % (99 - foe.hp))
 	assert_string_contains(told, "폭발 소음: %d" % Gas.BLAST_LOUD)
 	assert_string_contains(told, "불붙음: %d초" % foe.ailments.alight)
